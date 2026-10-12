@@ -69,9 +69,29 @@
         </div>
         {% endif %}
 
+        <div class="comecar__lugar">
+            <div class="comecar__field">
+                <label for="{{ form.cidade.id_for_label }}">Cidade</label>
+                {{ form.cidade }}
+                {% if form.cidade.errors %}<p class="comecar__erro">{{ form.cidade.errors }}</p>{% endif %}
+            </div>
+            <div class="comecar__field">
+                <label for="{{ form.estado.id_for_label }}">UF</label>
+                {{ form.estado }}
+                {% if form.estado.errors %}<p class="comecar__erro">{{ form.estado.errors }}</p>{% endif %}
+            </div>
+        </div>
+        <div class="comecar__field">
+            <label for="{{ form.confirmar_local.id_for_label }}">
+                {{ form.confirmar_local }}
+                Confirmo a cidade e a UF
+            </label>
+            {% if form.confirmar_local.errors %}<p class="comecar__erro">{{ form.confirmar_local.errors }}</p>{% endif %}
+        </div>
         <div class="comecar__field">
             <label for="{{ form.nome.id_for_label }}">Nome do portal</label>
             {{ form.nome }}
+            <p class="comecar__aviso">Sugerimos um nome pela cidade. Você pode alterar antes de criar.</p>
             {% if form.nome.errors %}<p class="comecar__erro">{{ form.nome.errors }}</p>{% endif %}
         </div>
         <div class="comecar__field">
@@ -81,18 +101,6 @@
                 <span>.{{ tenant_base_domain }}</span>
             </div>
             {% if form.slug.errors %}<p class="comecar__erro">{{ form.slug.errors }}</p>{% endif %}
-        </div>
-        <div class="comecar__lugar">
-            <div class="comecar__field">
-                <label for="{{ form.cidade.id_for_label }}">Cidade</label>
-                {{ form.cidade }}
-                {% if form.cidade.errors %}<p class="comecar__erro">{{ form.cidade.errors }}</p>{% endif %}
-            </div>
-            <div class="comecar__field">
-                <label for="{{ form.estado.id_for_label }}">Estado</label>
-                {{ form.estado }}
-                {% if form.estado.errors %}<p class="comecar__erro">{{ form.estado.errors }}</p>{% endif %}
-            </div>
         </div>
         <button class="btn btn-contribuir w-100" type="submit">Criar meu portal gratuitamente</button>
         <p class="comecar__aviso">Sem cartão de crédito. Você poderá evoluir para um plano pago quando quiser.</p>
@@ -118,10 +126,26 @@
     if (!abrir || !form) return;
     abrir.addEventListener('click', function () {
         form.classList.add('is-open');
-        var foco = form.querySelector('input:not([type="hidden"])');
+        var foco = form.querySelector('#{{ form.cidade.id_for_label }}') || form.querySelector('input:not([type="hidden"])');
         if (foco) foco.focus();
         form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+    var cidade = document.getElementById('{{ form.cidade.id_for_label }}');
+    var nome = document.getElementById('{{ form.nome.id_for_label }}');
+    var sugestaoAtual = '';
+    function sugerirNome() {
+        if (!cidade || !nome) return;
+        var texto = (cidade.value || '').trim();
+        var proposta = texto ? ('Notícias de ' + texto) : '';
+        if (!nome.value || nome.value === sugestaoAtual) {
+            nome.value = proposta;
+            sugestaoAtual = proposta;
+        }
+    }
+    if (cidade && nome) {
+        cidade.addEventListener('input', sugerirNome);
+        sugerirNome();
+    }
 })();
 </script>
 {% endblock %}

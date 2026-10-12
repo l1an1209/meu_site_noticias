@@ -166,6 +166,9 @@ class FluxoSaasIntegradoAuditoriaTests(MockResendMixin, TestCase):
         ok = self.client.post(reverse('app_comecar'), {
             'nome': 'Notícias Campinas',
             'slug': 'noticias-campinas',
+            'cidade': 'Campinas',
+            'estado': 'SP',
+            'confirmar_local': 'on',
         })
         self.assertEqual(ok.status_code, 302)
         portal.refresh_from_db()

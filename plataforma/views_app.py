@@ -18,6 +18,7 @@ from noticias.utils_noticia import criar_noticia_de_contribuicao
 from plataforma.forms import (
     AnuncioForm, AparenciaForm, CategoriaForm, ConfigForm, EquipeForm,
     CadastroPortalForm, NoticiaForm, PortalOnboardingForm, SeoForm,
+    nome_sugerido_portal,
 )
 from plataforma.metrics import format_mb, storage_bytes_portal
 from plataforma.models import ConversaAjuda, Membership, Plano, Portal
@@ -27,7 +28,11 @@ from plataforma.permissions import (
 )
 from plataforma.resolvers import resolve_portal_from_host
 from plataforma.security import log_audit, safe_redirect
-from plataforma.services.onboarding import provisionar_portal_gratuito
+from plataforma.services.onboarding import (
+    ACAO_LOCAL_CONFIRMADA,
+    portal_aguarda_confirmacao_local,
+    provisionar_portal_gratuito,
+)
 from plataforma.services.primeiro_acesso import (
     CATEGORIAS, COMPARTILHOU, IDENTIDADE, LIBERADAS, MARCA, VIU,
     adicionar_sugestao, destino_etapa, etapa_primeiro_acesso, garantir_categoria_padrao,
@@ -808,6 +813,7 @@ class AppComecarView(AppAccessMixin, FormView):
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['portal'] = self.request.portal
+        kwargs['exigir_local'] = portal_aguarda_confirmacao_local(self.request.portal)
         return kwargs
 
     def get_initial(self):
@@ -818,10 +824,15 @@ class AppComecarView(AppAccessMixin, FormView):
             nome = ''
         if slug.startswith('setup-'):
             slug = ''
-        return {
-            'nome': nome,
-            'slug': slug,
-        }
+        initial = {'nome': nome, 'slug': slug}
+        if not portal_aguarda_confirmacao_local(portal):
+            return initial
+        cidade = portal.cidade if portal.cidade not in ('', 'Brasil') else ''
+        estado = portal.estado if portal.estado not in ('', 'BR') else ''
+        if not nome and cidade:
+            nome = nome_sugerido_portal(cidade)
+        initial.update({'nome': nome, 'cidade': cidade, 'estado': estado})
+        return initial
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -837,9 +848,14 @@ class AppComecarView(AppAccessMixin, FormView):
         portal.nome = form.cleaned_data['nome']
         portal.slug = form.cleaned_data['slug']
         portal.setup_concluido = True
+        campos = ['nome', 'slug', 'setup_concluido']
+        if form.exigir_local:
+            portal.cidade = (form.cleaned_data.get('cidade') or '')[:80]
+            portal.estado = (form.cleaned_data.get('estado') or '')[:50]
+            campos.extend(['cidade', 'estado'])
         try:
             with transaction.atomic():
-                portal.save(update_fields=['nome', 'slug', 'setup_concluido'])
+                portal.save(update_fields=campos)
         except IntegrityError:
             portal.refresh_from_db()
             form.add_error(
@@ -855,6 +871,14 @@ class AppComecarView(AppAccessMixin, FormView):
             objeto_id=portal.pk,
             detalhes={'slug': portal.slug},
         )
+        if form.exigir_local:
+            log_audit(
+                self.request,
+                ACAO_LOCAL_CONFIRMADA,
+                objeto='Portal',
+                objeto_id=portal.pk,
+                portal=portal,
+            )
         log_audit(self.request, MARCA, objeto='Portal', objeto_id=portal.pk, portal=portal)
         messages.success(
             self.request,

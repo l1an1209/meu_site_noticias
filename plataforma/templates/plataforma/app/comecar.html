@@ -10,10 +10,31 @@
         {% if form.non_field_errors %}
         <div class="alert alert-danger">{{ form.non_field_errors }}</div>
         {% endif %}
+        {% if form.cidade %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ form.cidade.id_for_label }}">Cidade</label>
+            {{ form.cidade }}
+            {% if form.cidade.errors %}<div class="text-danger small mt-1">{{ form.cidade.errors }}</div>{% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ form.estado.id_for_label }}">UF</label>
+            {{ form.estado }}
+            {% if form.estado.errors %}<div class="text-danger small mt-1">{{ form.estado.errors }}</div>{% endif %}
+        </div>
+        <div class="form-check mb-4">
+            {{ form.confirmar_local }}
+            <label class="form-check-label" for="{{ form.confirmar_local.id_for_label }}">{{ form.confirmar_local.label }}</label>
+            {% if form.confirmar_local.errors %}<div class="text-danger small mt-1">{{ form.confirmar_local.errors }}</div>{% endif %}
+        </div>
+        {% endif %}
         <div class="mb-4">
             <label class="form-label fw-semibold" for="{{ form.nome.id_for_label }}">{{ form.nome.label }}</label>
             {{ form.nome }}
+            {% if form.cidade %}
+            <div class="form-text">Sugerido a partir da cidade. Você pode editar.</div>
+            {% else %}
             <div class="form-text">Exemplo: Notícias de Campinas</div>
+            {% endif %}
             {% if form.nome.errors %}<div class="text-danger small mt-1">{{ form.nome.errors }}</div>{% endif %}
         </div>
         <div class="mb-3">
@@ -63,6 +84,21 @@
         atualizar();
     });
     atualizar();
+    {% if form.cidade %}
+    var cidade = document.getElementById('{{ form.cidade.id_for_label }}');
+    var nome = document.getElementById('{{ form.nome.id_for_label }}');
+    var sugestaoAtual = nome ? nome.value : '';
+    function sugerirNome() {
+        if (!cidade || !nome) return;
+        var texto = (cidade.value || '').trim();
+        var proposta = texto ? ('Notícias de ' + texto) : '';
+        if (!nome.value || nome.value === sugestaoAtual) {
+            nome.value = proposta;
+            sugestaoAtual = proposta;
+        }
+    }
+    if (cidade) cidade.addEventListener('input', sugerirNome);
+    {% endif %}
 })();
 </script>
 {% endblock %}

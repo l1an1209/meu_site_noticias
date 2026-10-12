@@ -15,6 +15,19 @@ from plataforma.slugs import gerar_slug_provisorio
 User = get_user_model()
 logger = logging.getLogger('plataforma.onboarding')
 
+ACAO_CONFIRMAR_LOCAL = 'confirmar_local'
+ACAO_LOCAL_CONFIRMADA = 'local_confirmada'
+
+
+def portal_aguarda_confirmacao_local(portal):
+    """Só portais criados por este fluxo pedem cidade e UF. Os antigos não têm a marca."""
+    if portal is None or not portal.pk:
+        return False
+    from plataforma.models import AuditLog
+    if AuditLog.objects.filter(portal=portal, acao=ACAO_LOCAL_CONFIRMADA).exists():
+        return False
+    return AuditLog.objects.filter(portal=portal, acao=ACAO_CONFIRMAR_LOCAL).exists()
+
 
 def resolver_plano(dados_kiwify):
     plano = None
@@ -332,6 +345,13 @@ def provisionar_pagamento_aprovado(payload, request=None):
         kiwify_transaction_id=str(dados_sub['transaction_id'])[:80],
         iniciado_em=dados_sub['start_date'] or now(),
         proximo_vencimento=dados_sub['next_payment'],
+    )
+    log_audit(
+        request,
+        ACAO_CONFIRMAR_LOCAL,
+        objeto='Portal',
+        objeto_id=portal.pk,
+        portal=portal,
     )
     log_audit(
         request,

@@ -52,6 +52,7 @@ class CadastroGratuitoTests(MockResendMixin, TestCase):
             'slug': 'noticias-ana',
             'cidade': 'Campinas',
             'estado': 'SP',
+            'confirmar_local': 'on',
         }, HTTP_HOST='localhost')
         self.assertEqual(resp.status_code, 302, resp.content[:500] if hasattr(resp, 'content') else resp)
         portal = Portal.objects.get(slug='noticias-ana')
@@ -101,6 +102,7 @@ class CadastroGratuitoTests(MockResendMixin, TestCase):
             'slug': 'noticias-ana',
             'cidade': 'Campinas',
             'estado': 'SP',
+            'confirmar_local': 'on',
         }, HTTP_HOST='localhost')
         self.client.logout()
         resp = self.client.post(reverse('app_comecar'), {
@@ -112,6 +114,7 @@ class CadastroGratuitoTests(MockResendMixin, TestCase):
             'slug': 'outro-ana',
             'cidade': 'Campinas',
             'estado': 'SP',
+            'confirmar_local': 'on',
         }, HTTP_HOST='localhost')
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(Cliente.objects.filter(email='ana.gratis@test.com').count(), 1)
@@ -151,6 +154,7 @@ class CadastroGratuitoTests(MockResendMixin, TestCase):
                 'slug': 'portal-dora',
                 'cidade': 'Cacoal',
                 'estado': 'RO',
+                'confirmar_local': 'on',
             }, HTTP_HOST='localhost')
         self.assertEqual(resp.status_code, 302)
         self.assertIn('_auth_user_id', self.client.session)
@@ -198,6 +202,7 @@ class UpgradeKiwifyTests(MockResendMixin, TestCase):
             'slug': 'portal-carla',
             'cidade': 'Vilhena',
             'estado': 'RO',
+            'confirmar_local': 'on',
         }, HTTP_HOST='localhost')
         portal = Portal.objects.get(slug='portal-carla')
         Plano.objects.filter(codigo='basico').update(kiwify_product_id='prod-campinas')

@@ -16,6 +16,19 @@ from plataforma.slugs import SLUGS_RESERVADOS, slug_disponivel
 
 User = get_user_model()
 
+UFS = (
+    'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS',
+    'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC',
+    'SP', 'SE', 'TO',
+)
+
+
+def nome_sugerido_portal(cidade):
+    cidade = (cidade or '').strip()
+    if not cidade:
+        return ''
+    return f'Notícias de {cidade}'[:120]
+
 
 class NoticiaForm(forms.ModelForm):
     class Meta:
@@ -227,12 +240,44 @@ class PortalOnboardingForm(forms.Form):
         }),
     )
 
-    def __init__(self, *args, portal=None, **kwargs):
+    def __init__(self, *args, portal=None, exigir_local=False, **kwargs):
         self.portal = portal
+        self.exigir_local = exigir_local
         super().__init__(*args, **kwargs)
+        if not exigir_local:
+            return
+        self.fields['cidade'] = forms.CharField(
+            label='Cidade',
+            max_length=80,
+            widget=forms.TextInput(attrs={'class': 'form-control form-control-lg'}),
+        )
+        self.fields['estado'] = forms.ChoiceField(
+            label='UF',
+            choices=[('', 'Selecione a UF')] + [(uf, uf) for uf in UFS],
+            widget=forms.Select(attrs={'class': 'form-select form-select-lg'}),
+        )
+        self.fields['confirmar_local'] = forms.BooleanField(
+            label='Confirmo a cidade e a UF deste portal',
+            required=True,
+        )
+
+    def clean(self):
+        cleaned = super().clean()
+        if not self.exigir_local:
+            return cleaned
+        if not cleaned.get('confirmar_local'):
+            self.add_error('confirmar_local', 'Confirme a cidade e a UF antes de continuar.')
+        cidade = (cleaned.get('cidade') or '').strip()
+        if cidade and not (cleaned.get('nome') or '').strip():
+            cleaned['nome'] = nome_sugerido_portal(cidade)
+        elif self.exigir_local and not (cleaned.get('nome') or '').strip():
+            self.add_error('nome', 'Informe o nome do portal.')
+        return cleaned
 
     def clean_nome(self):
         nome = (self.cleaned_data.get('nome') or '').strip()
+        if not nome and self.exigir_local:
+            return ''
         if not nome:
             raise forms.ValidationError('Informe o nome do portal.')
         return nome
@@ -266,7 +311,7 @@ class CadastroPortalForm(forms.Form):
         widget=forms.PasswordInput(attrs={'class': 'form-control', 'autocomplete': 'new-password'}),
     )
     nome = forms.CharField(
-        label='Nome do portal', max_length=120,
+        label='Nome do portal', max_length=120, required=False,
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex.: Notícias de Campinas'}),
     )
     slug = forms.CharField(
@@ -277,9 +322,15 @@ class CadastroPortalForm(forms.Form):
         label='Cidade', max_length=80, required=False,
         widget=forms.TextInput(attrs={'class': 'form-control'}),
     )
-    estado = forms.CharField(
-        label='Estado', max_length=50, required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'SP'}),
+    estado = forms.ChoiceField(
+        label='UF',
+        required=False,
+        choices=[('', 'Selecione a UF')] + [(uf, uf) for uf in UFS],
+        widget=forms.Select(attrs={'class': 'form-control'}),
+    )
+    confirmar_local = forms.BooleanField(
+        label='Confirmo a cidade e a UF',
+        required=False,
     )
     plano = forms.ChoiceField(
         label='Plano',
@@ -332,10 +383,17 @@ class CadastroPortalForm(forms.Form):
             return cleaned
         if not cleaned.get('slug'):
             self.add_error('slug', 'Informe o subdomínio do portal.')
-        if not (cleaned.get('cidade') or '').strip():
+        cidade = (cleaned.get('cidade') or '').strip()
+        if not cidade:
             self.add_error('cidade', 'Informe a cidade.')
         if not (cleaned.get('estado') or '').strip():
-            self.add_error('estado', 'Informe o estado.')
+            self.add_error('estado', 'Informe a UF.')
+        if not cleaned.get('confirmar_local'):
+            self.add_error('confirmar_local', 'Confirme a cidade e a UF antes de criar o portal.')
+        if cidade and not (cleaned.get('nome') or '').strip():
+            cleaned['nome'] = nome_sugerido_portal(cidade)
+        elif not (cleaned.get('nome') or '').strip():
+            self.add_error('nome', 'Informe o nome do portal.')
         if self.usuario is None:
             senha = cleaned.get('senha') or ''
             if not senha:
