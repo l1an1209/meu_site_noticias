@@ -13,72 +13,37 @@ from .mixins import PortalRoleRequiredMixin
 from plataforma.permissions import PAPEIS_MODERACAO, is_platform_master
 
 
-def _qs_noticias():
-    return (
-        Noticia.objects.select_related('categoria')
-        .prefetch_related(
-            Prefetch('fotos', queryset=NoticiaImagem.objects.order_by('ordem', 'id')),
-        )
-        .annotate(
-            _curtidas_count=Count('curtidas', distinct=True),
-            _comentarios_count=Count(
-                'comentarios', filter=Q(comentarios__ativo=True), distinct=True
-            ),
-            _fotos_count=Count('fotos', distinct=True),
-        )
+def _cache_do_portal(portal, nome, builder):
+    """Lista da home do jornal. A chave inclui o id do portal."""
+    chave = cache_key_portal(nome, portal)
+    valor = cache.get(chave)
+    if valor is None:
+        valor = builder()
+        cache.set(chave, valor, 300)
+    return valor
+
+
+def _lista_categorias():
+    return list(
+        Categoria.objects.annotate(num_noticias=Count('noticias')).order_by('nome')
     )
 
 
-class NoticiasBaseMixin:
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        portal = getattr(self.request, 'portal', None)
+def _lista_populares():
+    return list(Noticia.objects.order_by('-visualizacoes')[:5])
 
-        cat_key = cache_key_portal('categorias_sidebar', portal)
-        categorias = cache.get(cat_key)
-        if categorias is None:
-            categorias = list(
-                Categoria.objects.annotate(num_noticias=Count('noticias')).order_by('nome')
-            )
-            cache.set(cat_key, categorias, 300)
 
-        pop_key = cache_key_portal('noticias_populares', portal)
-        populares = cache.get(pop_key)
-        if populares is None:
-            populares = list(Noticia.objects.order_by('-visualizacoes')[:5])
-            cache.set(pop_key, populares, 300)
-
-        dest_key = cache_key_portal('noticias_destaques_v2', portal)
-        destaques = cache.get(dest_key)
-        if destaques is None:
-            destaques = list(
-                Noticia.objects.filter(destaque=True).order_by('-data_publicacao')[:5]
-            )
-            if len(destaques) < 5:
-                ids = [n.id for n in destaques]
-                extras = list(
-                    Noticia.objects.exclude(id__in=ids).order_by('-data_publicacao')[: 5 - len(destaques)]
-                )
-                destaques = destaques + extras
-            cache.set(dest_key, destaques, 300)
-
-        context['categorias'] = categorias
-        context['noticias_populares'] = populares
-        context['noticias_destaques'] = destaques
-        context['manchete_urgente'] = destaques[0] if destaques else None
-        context['ordenacao_atual'] = self.request.GET.get('ordenacao', '-data_publicacao')
-        context['busca'] = self.request.GET.get('q', '').strip()
-        context['total_noticias'] = Noticia.objects.count()
-        return context
-
-    def _usuario_ve_exclusivo(self):
-        user = self.request.user
-        if not user.is_authenticated:
-            return False
-        if is_platform_master(user) or getattr(self.request, 'membership', None):
-            return True
-        perfil = getattr(user, 'perfil', None)
-        return bool(perfil and perfil.is_assinante)
+def _lista_destaques():
+    destaques = list(
+        Noticia.objects.filter(destaque=True).order_by('-data_publicacao')[:5]
+    )
+    if len(destaques) < 5:
+        ids = [n.id for n in destaques]
+        extras = list(
+            Noticia.objects.exclude(id__in=ids).order_by('-data_publicacao')[: 5 - len(destaques)]
+        )
+        destaques = destaques + extras
+    return destaques
 
 
 def _qs_noticias():
@@ -100,32 +65,10 @@ def _qs_noticias():
 class NoticiasBaseMixin:
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-
-        categorias = cache.get('categorias_sidebar')
-        if not categorias:
-            categorias = list(
-                Categoria.objects.annotate(num_noticias=Count('noticias')).order_by('nome')
-            )
-            cache.set('categorias_sidebar', categorias, 300)
-
-        populares = cache.get('noticias_populares')
-        if not populares:
-            populares = list(Noticia.objects.order_by('-visualizacoes')[:5])
-            cache.set('noticias_populares', populares, 300)
-
-        destaques = cache.get('noticias_destaques_v2')
-        if not destaques:
-            destaques = list(
-                Noticia.objects.filter(destaque=True).order_by('-data_publicacao')[:5]
-            )
-            if len(destaques) < 5:
-                ids = [n.id for n in destaques]
-                extras = list(
-                    Noticia.objects.exclude(id__in=ids).order_by('-data_publicacao')[: 5 - len(destaques)]
-                )
-                destaques = destaques + extras
-            cache.set('noticias_destaques_v2', destaques, 300)
-
+        portal = getattr(self.request, 'portal', None)
+        categorias = _cache_do_portal(portal, 'categorias_sidebar', _lista_categorias)
+        populares = _cache_do_portal(portal, 'noticias_populares', _lista_populares)
+        destaques = _cache_do_portal(portal, 'noticias_destaques_v2', _lista_destaques)
         context['categorias'] = categorias
         context['noticias_populares'] = populares
         context['noticias_destaques'] = destaques
