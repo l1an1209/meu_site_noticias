@@ -1,12 +1,6 @@
 {% extends "plataforma/sales_base.html" %}
 {% block title %}Criar portal — PortalUP{% endblock %}
-{% block extra_head %}
-<style>
-.comecar__field { display: block; margin: 0 0 1.05rem; }
-.comecar__field label { display: block; margin: 0 0 0.4rem; font-weight: 600; font-size: 0.9rem; line-height: 1.3; }
-.comecar__field input { display: block; width: 100%; max-width: 100%; box-sizing: border-box; }
-</style>
-{% endblock %}
+{% block extra_head %}{% endblock %}
 {% block sales_nav %}
 <nav class="sales-nav comecar-nav">
     <div class="container">
@@ -52,6 +46,7 @@
         <input type="hidden" name="nome_pessoa" value="{{ form.nome_pessoa.value|default:request.user.get_full_name|default:request.user.username }}">
         <input type="hidden" name="email" value="{{ request.user.email }}">
         {% else %}
+        <p class="comecar__secao">Sua conta</p>
         <div class="comecar__field">
             <label for="{{ form.nome_pessoa.id_for_label }}">Seu nome</label>
             {{ form.nome_pessoa }}
@@ -69,6 +64,7 @@
         </div>
         {% endif %}
 
+        <p class="comecar__secao">Cidade do portal</p>
         <div class="comecar__lugar">
             <div class="comecar__field">
                 <label for="{{ form.cidade.id_for_label }}">Cidade</label>
@@ -81,17 +77,18 @@
                 {% if form.estado.errors %}<p class="comecar__erro">{{ form.estado.errors }}</p>{% endif %}
             </div>
         </div>
-        <div class="comecar__field">
+        <div class="comecar__field comecar__check">
             <label for="{{ form.confirmar_local.id_for_label }}">
                 {{ form.confirmar_local }}
                 Confirmo a cidade e a UF
             </label>
             {% if form.confirmar_local.errors %}<p class="comecar__erro">{{ form.confirmar_local.errors }}</p>{% endif %}
         </div>
+        <p class="comecar__secao">Nome e endereço</p>
         <div class="comecar__field">
             <label for="{{ form.nome.id_for_label }}">Nome do portal</label>
             {{ form.nome }}
-            <p class="comecar__aviso">Sugerimos um nome pela cidade. Você pode alterar antes de criar.</p>
+            <p class="comecar__dica">Sugerimos um nome pela cidade. Você pode alterar antes de criar.</p>
             {% if form.nome.errors %}<p class="comecar__erro">{{ form.nome.errors }}</p>{% endif %}
         </div>
         <div class="comecar__field">

@@ -3,31 +3,33 @@
 {% block heading %}Configure seu portal{% endblock %}
 {% block subheading %}Nome e endereço que seus leitores vão usar{% endblock %}
 {% block content %}
-<div class="ds-card p-4 p-md-5" style="max-width:680px">
-    <p class="mb-4">Antes de começar, escolha o nome do seu portal e o endereço que será usado pelos seus leitores.</p>
+<div class="ds-card p-4 p-md-5 onb">
+    <p class="onb__lead">Antes de começar, escolha o nome do seu portal e o endereço que será usado pelos seus leitores.</p>
     <form method="post" class="js-loading-form" novalidate>
         {% csrf_token %}
         {% if form.non_field_errors %}
         <div class="alert alert-danger">{{ form.non_field_errors }}</div>
         {% endif %}
         {% if form.cidade %}
-        <div class="mb-3">
-            <label class="form-label fw-semibold" for="{{ form.cidade.id_for_label }}">Cidade</label>
-            {{ form.cidade }}
-            {% if form.cidade.errors %}<div class="text-danger small mt-1">{{ form.cidade.errors }}</div>{% endif %}
+        <div class="onb__grid">
+            <div>
+                <label class="form-label fw-semibold" for="{{ form.cidade.id_for_label }}">Cidade</label>
+                {{ form.cidade }}
+                {% if form.cidade.errors %}<div class="text-danger small mt-1">{{ form.cidade.errors }}</div>{% endif %}
+            </div>
+            <div>
+                <label class="form-label fw-semibold" for="{{ form.estado.id_for_label }}">UF</label>
+                {{ form.estado }}
+                {% if form.estado.errors %}<div class="text-danger small mt-1">{{ form.estado.errors }}</div>{% endif %}
+            </div>
         </div>
-        <div class="mb-3">
-            <label class="form-label fw-semibold" for="{{ form.estado.id_for_label }}">UF</label>
-            {{ form.estado }}
-            {% if form.estado.errors %}<div class="text-danger small mt-1">{{ form.estado.errors }}</div>{% endif %}
-        </div>
-        <div class="form-check mb-4">
+        <div class="onb__check">
             {{ form.confirmar_local }}
-            <label class="form-check-label" for="{{ form.confirmar_local.id_for_label }}">{{ form.confirmar_local.label }}</label>
-            {% if form.confirmar_local.errors %}<div class="text-danger small mt-1">{{ form.confirmar_local.errors }}</div>{% endif %}
+            <label for="{{ form.confirmar_local.id_for_label }}">{{ form.confirmar_local.label }}</label>
+            {% if form.confirmar_local.errors %}<div class="text-danger small">{{ form.confirmar_local.errors }}</div>{% endif %}
         </div>
         {% endif %}
-        <div class="mb-4">
+        <div class="mb-3">
             <label class="form-label fw-semibold" for="{{ form.nome.id_for_label }}">{{ form.nome.label }}</label>
             {{ form.nome }}
             {% if form.cidade %}
@@ -46,11 +48,11 @@
             {% if form.slug.help_text %}<div class="form-text">{{ form.slug.help_text }}</div>{% endif %}
             {% if form.slug.errors %}<div class="text-danger small mt-1">{{ form.slug.errors }}</div>{% endif %}
         </div>
-        <div class="alert alert-light border mb-3" role="status">
-            <div class="small text-muted mb-1">Endereço público do portal</div>
+        <div class="onb__preview" role="status">
+            <span>Endereço público do portal</span>
             <strong id="onboarding-preview">https://{{ form.slug.value|default:'noticias-campinas' }}.{{ tenant_base_domain }}</strong>
         </div>
-        <div class="alert alert-info mb-4" role="note">
+        <div class="onb__note" role="note">
             O subdomínio será usado como endereço permanente do seu portal e não poderá ser alterado posteriormente pelo seu usuário. O subdomínio não poderá ser alterado depois.
         </div>
         <button class="btn btn-contribuir" type="submit">Criar meu portal</button>

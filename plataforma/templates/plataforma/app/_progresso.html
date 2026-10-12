@@ -1,6 +1,8 @@
+<p class="primeiro-kicker">Primeiros passos</p>
 <ol class="primeiro-passos">
     {% for chave, rotulo, feito in primeiro_progresso %}
     <li class="{% if feito %}is-done{% elif primeiro_etapa == chave %}is-now{% endif %}">
+        <i class="primeiro-passos__mark" aria-hidden="true"></i>
         <span>{{ rotulo }}</span>
     </li>
     {% endfor %}
