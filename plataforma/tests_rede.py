@@ -115,6 +115,25 @@ class RedeNoticiasTests(TestCase):
         central.refresh_from_db()
         self.assertEqual(central.titulo, 'Feira do produtor neste sábado')
 
+    def test_detalhe_mostra_autor_e_historico(self):
+        central = self._central()
+        self.client.post(reverse('master_rede_editar', args=[central.pk]), {
+            'titulo': central.titulo,
+            'resumo': central.resumo,
+            'conteudo': central.conteudo,
+            'categoria_nome': central.categoria_nome,
+            'cidade': central.cidade,
+            'estado': central.estado,
+            'alcance': central.alcance,
+            'situacao': NoticiaCentral.STATUS_REVISAO,
+            'fonte': central.fonte,
+            'autoria': central.autoria,
+        }, HTTP_HOST='localhost')
+        resp = self.client.get(reverse('master_rede_detalhe', args=[central.pk]), HTTP_HOST='localhost')
+        self.assertContains(resp, 'master.rede')
+        self.assertContains(resp, 'Histórico')
+        self.assertContains(resp, 'rede_editar')
+
     def test_usuario_sem_permissao_nao_entra_no_master(self):
         self.client.force_login(self.comum)
         for nome in ('master_rede', 'master_rede_nova', 'master_home'):

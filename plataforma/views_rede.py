@@ -6,6 +6,7 @@ from django.views import View
 from django.views.generic import CreateView, ListView, UpdateView
 
 from plataforma.forms_rede import NoticiaRedeForm, SelecaoDestinoForm
+from plataforma.models import AuditLog
 from plataforma.models_rede import DistribuicaoNoticia, NoticiaCentral
 from plataforma.security import log_audit
 from plataforma.services.rede import (
@@ -266,6 +267,9 @@ class MasterRedeDetailView(MasterRequiredMixin, View):
             'status_falhou': DistribuicaoNoticia.STATUS_FALHOU,
             'status_excluida': DistribuicaoNoticia.STATUS_EXCLUIDA,
             'status_retirada': DistribuicaoNoticia.STATUS_RETIRADA,
+            'historico': AuditLog.objects.filter(
+                objeto='NoticiaCentral', objeto_id=str(noticia.pk),
+            ).select_related('usuario')[:12],
         }
 
 

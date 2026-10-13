@@ -13,6 +13,7 @@
 {% endif %}
 <div class="rede-layout">
     <div class="ds-card p-3 p-md-4">
+        <p class="small text-muted">Criada por {{ noticia.criado_por|default:"—" }} em {{ noticia.criado_em|date:"d/m/Y H:i" }}. Revisada por {{ noticia.revisado_por|default:"—" }}.</p>
         <p class="section-kicker">Destinos</p>
         <p class="rede-contador">{% if total_destinos == 1 %}1 portal será alcançado{% else %}{{ total_destinos }} portais serão alcançados{% endif %}</p>
         {% if aviso_destinos %}<p class="rede-aviso">{{ aviso_destinos }}</p>{% endif %}
@@ -142,6 +143,16 @@
         </tbody>
     </table>
     </div>
+</div>
+<div class="ds-card p-3 p-md-4 mt-3">
+    <h2 class="h6">Histórico</h2>
+    <ul class="mb-0">
+    {% for item in historico %}
+        <li>{{ item.criado_em|date:"d/m/Y H:i" }} · {{ item.acao }} · {{ item.usuario|default:"—" }}</li>
+    {% empty %}
+        <li>Nenhuma ação registrada.</li>
+    {% endfor %}
+    </ul>
 </div>
 {% endblock %}
 {% block extra_js %}
