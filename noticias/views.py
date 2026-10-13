@@ -148,6 +148,12 @@ class NoticiaListView(NoticiasBaseMixin, ListView):
             context['blocos_categoria'] = blocos
         return context
 
+    def render_to_response(self, context, **response_kwargs):
+        response = super().render_to_response(context, **response_kwargs)
+        from plataforma.services.leitura import registrar_leitura
+        registrar_leitura(self.request, tipo='home', referencia='home')
+        return response
+
 
 class NoticiaDetailView(NoticiasBaseMixin, DetailView):
     model = Noticia
@@ -162,7 +168,12 @@ class NoticiaDetailView(NoticiasBaseMixin, DetailView):
         self.object = self.get_object()
         Noticia.objects.filter(pk=self.object.pk).update(visualizacoes=F('visualizacoes') + 1)
         self.object.refresh_from_db(fields=['visualizacoes'])
-        return super().get(request, *args, **kwargs)
+        response = super().get(request, *args, **kwargs)
+        from plataforma.services.leitura import registrar_leitura
+        registrar_leitura(
+            request, tipo='noticia', noticia=self.object, referencia=str(self.object.pk),
+        )
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -190,7 +201,7 @@ class NoticiaDetailView(NoticiasBaseMixin, DetailView):
             self.request.user.is_authenticated
             and Curtida.objects.filter(noticia=noticia, usuario=self.request.user).exists()
         )
-        context['share_url'] = self.request.build_absolute_uri()
+        context['share_url'] = f"{self.request.scheme}://{self.request.get_host()}{self.request.path}"
         context['share_text'] = noticia.titulo
         return context
 
@@ -213,6 +224,16 @@ class NoticiaPorCategoriaListView(NoticiasBaseMixin, ListView):
         context['categoria'] = self.categoria
         context['categoria_selecionada'] = self.categoria.id
         return context
+
+    def render_to_response(self, context, **response_kwargs):
+        response = super().render_to_response(context, **response_kwargs)
+        from plataforma.services.leitura import registrar_leitura
+        registrar_leitura(
+            self.request,
+            tipo='categoria',
+            referencia=(getattr(self, 'categoria', None) and self.categoria.slug) or 'categoria',
+        )
+        return response
 
 
 class NoticiaVideoListView(NoticiasBaseMixin, ListView):

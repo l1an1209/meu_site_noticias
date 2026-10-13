@@ -1,0 +1,68 @@
+{% extends "plataforma/app/base.html" %}
+{% block title %}Audiência{% endblock %}
+{% block heading %}Audiência dos portais{% endblock %}
+{% block subheading %}Leituras registradas neste servidor. Não inclui o funil comercial.{% endblock %}
+{% block content %}
+<form method="get" class="app-toolbar rede-filtros">
+    <select class="form-select" name="dias" aria-label="Período">
+        <option value="7" {% if dias == 7 %}selected{% endif %}>7 dias</option>
+        <option value="30" {% if dias == 30 %}selected{% endif %}>30 dias</option>
+        <option value="90" {% if dias == 90 %}selected{% endif %}>90 dias</option>
+    </select>
+    <input class="form-control" type="text" name="cidade" value="{{ cidade }}" placeholder="Cidade" aria-label="Cidade">
+    <input class="form-control" type="text" name="portal" value="{{ portal_escolhido }}" placeholder="ID do portal" aria-label="Portal">
+    <button class="btn btn-ds-ghost" type="submit">Filtrar</button>
+</form>
+<p class="text-muted small">Uma visualização é uma abertura de página, sem contar o recarregamento imediato nem robôs comuns. Uma visita é a primeira abertura daquele navegador no portal, no dia. Não guardamos IP. Duas pessoas com o mesmo navegador podem contar como uma.</p>
+{% if vazio %}
+<div class="ds-card p-4">
+    <p class="empty-title">Ainda não há leituras neste período.</p>
+    <p class="mb-0">Os números aparecem quando alguém abre a home ou uma notícia de um portal. Distribuição de matéria não é visita.</p>
+</div>
+{% else %}
+<div class="stat-grid mb-3">
+    <div class="stat-card"><span>Visualizações</span><strong>{{ visualizacoes }}</strong></div>
+    <div class="stat-card"><span>Visitas</span><strong>{{ visitas }}</strong></div>
+    <div class="stat-card"><span>Entregas da rede</span><strong>{{ entregas }}</strong></div>
+    <div class="stat-card"><span>Leituras dessas cópias</span><strong>{{ leituras_entregues }}</strong></div>
+</div>
+<div class="ds-card p-3 p-md-4 mb-3">
+    <h2 class="h6">Por dia</h2>
+    {% for item in por_dia %}
+    <div class="aud-linha">
+        <span>{{ item.dia|date:"d/m" }}</span>
+        <span class="aud-trilha"><span class="aud-barra" style="width: {{ item.largura }}%"></span></span>
+        <strong>{{ item.visualizacoes }}</strong>
+    </div>
+    {% endfor %}
+</div>
+<div class="rede-layout">
+    <div class="ds-card p-3">
+        <h2 class="h6">Notícias mais lidas</h2>
+        <ul class="mb-0">
+        {% for item in top_noticias %}
+            <li>{{ item.noticia__titulo }} · {{ item.portal__nome }} · {{ item.visualizacoes }}</li>
+        {% empty %}
+            <li>Nenhuma notícia com leitura neste recorte.</li>
+        {% endfor %}
+        </ul>
+    </div>
+    <div class="ds-card p-3">
+        <h2 class="h6">Portais</h2>
+        <ul class="mb-3">
+        {% for item in por_portal %}
+            <li>{{ item.portal__nome }} · {{ item.portal__cidade }}/{{ item.portal__estado }} · {{ item.visualizacoes }}</li>
+        {% endfor %}
+        </ul>
+        <h2 class="h6">Origem</h2>
+        <ul>
+        {% for item in por_origem %}<li>{{ item.origem }} · {{ item.visualizacoes }}</li>{% endfor %}
+        </ul>
+        <h2 class="h6">Dispositivo</h2>
+        <ul class="mb-0">
+        {% for item in por_dispositivo %}<li>{{ item.dispositivo }} · {{ item.visualizacoes }}</li>{% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
