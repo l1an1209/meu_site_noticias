@@ -944,3 +944,6 @@ class AdaptiveExperiment(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+from plataforma.models_rede import DistribuicaoNoticia, NoticiaCentral  # noqa: E402,F401

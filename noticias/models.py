@@ -94,6 +94,17 @@ class Noticia(models.Model):
         blank=True,
         related_name='noticias_criadas',
     )
+    origem_central = models.ForeignKey(
+        'plataforma.NoticiaCentral',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='copias',
+    )
+    editada_localmente = models.BooleanField(
+        default=False,
+        help_text='Se o portal alterou o texto, a rede não substitui esta cópia.',
+    )
 
     objects = TenantManager()
     all_objects = models.Manager()
@@ -102,6 +113,13 @@ class Noticia(models.Model):
         ordering = ['-data_publicacao']
         indexes = [
             models.Index(fields=['portal', '-data_publicacao']),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=['portal', 'origem_central'],
+                condition=models.Q(origem_central__isnull=False),
+                name='uniq_noticia_portal_origem_central',
+            ),
         ]
 
     def __str__(self):
