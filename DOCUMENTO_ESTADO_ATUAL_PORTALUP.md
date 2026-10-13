@@ -4,8 +4,8 @@
 **Repositório:** `C:\sites\portal_noticias`  
 **Commit de base:** `a7d9753` (`Adaptive Engine: conecta sugestoes a experimentos`), alinhado com `origin/master`  
 **Branch deste trabalho:** `evolucao/rede-nacional`  
-**Atualização em 12/10/2026, após a auditoria:** o isolamento do cache da home foi corrigido no commit `8b0a0f2`. A confirmação de cidade e UF para cadastros novos entrou no commit `bfa0088`. Nada foi implantado em produção. O restante deste arquivo descreve o estado lido antes dessas duas correções, salvo a seção 12.  
-**Escopo desta etapa:** somente leitura de código, contagem no banco local e execução dos testes. Nenhuma funcionalidade, migration, preço, portal ou registro foi alterado.
+**Atualização em 12/10/2026, após a auditoria:** o isolamento do cache da home foi corrigido no commit `8b0a0f2`. A confirmação de cidade e UF para cadastros novos entrou no commit `bfa0088`. O visual do onboarding e do primeiro acesso entrou no commit `96d88e7`. A Rede de Notícias está descrita na seção 6. Nada foi implantado em produção. O restante deste arquivo descreve o estado lido antes dessas correções, salvo as seções atualizadas.  
+**Escopo da auditoria original:** somente leitura de código, contagem no banco local e execução dos testes. Nenhuma funcionalidade foi alterada naquela leitura. As implementações feitas depois estão nos commits da branch e nas seções atualizadas.
 
 Documento anterior, desatualizado em relação a este commit: `DOCUMENTACAO_TECNICA_SAAS.md` (16 de setembro de 2026, 152 testes). Este arquivo substitui o mapa de estado para a evolução da rede nacional.
 
@@ -93,6 +93,8 @@ Portal com `status != ativo`: público e `/app/` recebem 403, com exceção de w
 | `AuditLog` | Ações, inclusive o checklist de primeiro acesso |
 | `ConversaAjuda` / `MensagemAjuda` | Central de atendimento |
 | `AdaptiveExperiment` | Experimentos sugeridos pelo motor adaptativo |
+| `NoticiaCentral` | Matéria da rede, só no Master (seção 6) |
+| `DistribuicaoNoticia` | Uma entrega por portal de destino (seção 6) |
 
 `Portal` já tem `cidade`, `estado`, `regiao`, `endereco`, `latitude`, `longitude`, logo, favicon, cores e `setup_concluido`. Portais criados antes da migration `0007` ficaram com `setup_concluido=True`.
 
@@ -112,14 +114,14 @@ Assinatura: `aguardando_pagamento`, `ativa`, `pagamento_pendente`, `atrasada`, `
 | `Comentario` / `Curtida` | Via notícia |
 | `Perfil` | Global, 1:1 com `User` |
 
-`Noticia` **não** tem origem, status de distribuição, notícia-mãe nem flag de conteúdo compartilhado. Não existe modelo de notícia central.
+`Noticia` ganhou `origem_central` e `editada_localmente` na Rede de Notícias (seção 6). Notícia antiga fica com esses campos vazios e não é reescrita.
 
 ### Migrations presentes
 
-`plataforma`: `0001` a `0013` (`0013_adaptive_experiment` é a última).  
-`noticias`: `0001` a `0016`.
+`plataforma`: `0001` a `0014` (`0014_rede_noticias` cria a notícia central e a distribuição).  
+`noticias`: `0001` a `0018` (`0017` e `0018` ligam a cópia local à rede).
 
-Nenhuma migration nova foi criada nesta auditoria.
+As migrations `0014`, `0017` e `0018` são desta etapa da rede. A auditoria original parou em `plataforma/0013` e `noticias/0016`.
 
 ---
 
@@ -139,7 +141,7 @@ Raiz (`portal_noticias/urls.py`):
 
 `/app/` (`plataforma/urls.py`): dashboard, `comecar/`, `ativar/`, notícias, categorias, fotos, vídeos, galeria, envios, autores, usuários, publicidade, assinatura, SEO, aparência, configurações, ajuda.
 
-`/master/` (`plataforma/urls_master.py`): home, busca, saúde, configurações, teste de e-mail, webhooks, auditoria, analytics, experimentos, clientes, portais, assinaturas, monetização, planos, atendimento.
+`/master/` (`plataforma/urls_master.py`): home, busca, saúde, configurações, teste de e-mail, webhooks, auditoria, analytics, experimentos, clientes, portais, rede de notícias, assinaturas, monetização, planos, atendimento.
 
 Público (`noticias/urls.py`): jornal, vídeos, experiência, clima, exclusivo, notícia, curtir, comentar, categoria, contribuir, entrar, cadastro, senha, conta, selecionar portal, PWA, `painel/` (alias de envios).
 
@@ -177,11 +179,87 @@ Não há passo de “receber notícia compartilhada”, porque distribuição ce
 
 ---
 
-## 6. Distribuição de notícias
+## 6. Rede de Notícias
 
-Não existe. Cada `Noticia` pertence a um único portal. O Master não tem ferramenta para publicar uma vez e replicar por cidade, estado, região ou conjunto de portais.
+A matéria central fica no Master e **não aparece sozinha** nos jornais. Cada destino autorizado recebe uma cópia em `noticias.Noticia`, com `origem_central` e o registro `DistribuicaoNoticia`. Notícia antiga, sem essa origem, não é alterada.
 
-O que existe e deve ser preservado: o dono cria e edita as próprias notícias em `/app/noticias/`, com os papéis atuais (admin, editor, autor). Autor vê só as notícias com `criado_por` igual ao usuário, exceto superuser.
+Não há Celery nem Redis. Publicar agora roda na requisição do Master, um portal por transação. Se um destino falha, os outros seguem. O horário agendado só sai com:
+
+```
+py -3 manage.py publicar_rede_agendada
+```
+
+Sem esse comando no cron, a notícia agendada espera. O botão Publicar agora não depende dele.
+
+### Modelos
+
+`NoticiaCentral` (`plataforma/models_rede.py`): título, resumo, texto, capa, texto alternativo, categoria (nome), cidade, UF, tags, fonte, autoria, crédito da imagem, alcance (`nacional`, `estadual`, `municipal`), status editorial (`rascunho`, `em_revisao`, `agendada`, `publicada`, `arquivada`), seleção de destino e autores.
+
+`DistribuicaoNoticia`: uma linha por par notícia central + portal. Unique nessa dupla. Status `pendente`, `processando`, `publicado`, `falhou`, `retirada`. Guarda erro, tentativas e a cópia local.
+
+`Noticia.origem_central` e `Noticia.editada_localmente`. Unique `(portal, origem_central)` quando a origem existe, para não gerar duas cópias.
+
+Migrations aditivas: `plataforma/0014_rede_noticias`, `noticias/0017_rede_noticias`, `noticias/0018_rede_noticias`. Não renomeiam índices antigos. Não foram aplicadas no Postgres do Render. No SQLite de amostra desta máquina elas foram aplicadas para o teste manual. O arquivo anterior está em `C:\sites\backups\auditoria-rede-2026-10-12\db.sqlite3.antes-rede`. Esse arquivo não é o banco de produção.
+
+### Quem pode usar
+
+Só `is_platform_master` (superuser). A tela é `/master/rede/`. Portal, cliente e autor recebem 403. Os ids de destino são validados de novo no servidor contra portais elegíveis: `status=ativo` e `setup_concluido=True`. Inativo, bloqueado e setup incompleto não entram, mesmo se o navegador enviar o id.
+
+### Como distribuir
+
+1. Criar a notícia. Rascunho não sai. Em revisão pode ser distribuída.
+2. Escolher destinos: portais marcados, uma cidade, uma UF, uma região ou todos os elegíveis.
+3. Ver a contagem antes de confirmar. A publicação recalcula a lista no servidor.
+4. Alcance municipal, sem a confirmação “fora da área”, fica só na cidade e UF da notícia. Alcance estadual fica na UF. Nacional pode ir à rede toda.
+5. Cada portal ganha categoria pelo slug do nome, se ainda não existir, e uma notícia com créditos no fim do texto. A capa é copiada para a pasta daquele portal.
+6. O cache da home daquele portal é limpo com chave `tenant:{id}:...`. Não se grava chave global.
+7. Segundo clique na mesma entrega não cria outra cópia: a linha já publicada é reaproveitada.
+8. Falha fica na linha, com o erro. “Tentar novamente” retoma só as que falharam.
+
+### Atualização e retirada
+
+Editar a notícia central **não** reescreve as cópias sozinho.
+
+“Atualizar cópias não editadas” altera só as que o portal não mexeu. Se o admin ou editor do portal mudar título, resumo, texto, autoria, capa ou categoria, `editada_localmente` fica verdadeiro e a rede para de substituir essa cópia.
+
+“Retirar cópias não editadas” apaga só essas. A editada no portal permanece. Arquivar a central também não tira o que já está no ar.
+
+Notícia local do cliente, sem `origem_central`, não entra nessas rotinas.
+
+Autor do portal continua vendo só as matérias com `criado_por` igual a ele. Admin e editor veem a cópia da rede na lista, com o selo Rede. O site público do cliente não ganha marca obrigatória do PortalUP. O texto alternativo da capa, quando existe, substitui o título no `alt` da imagem.
+
+Atribuição de fonte não é autorização de republicação. Não há raspagem de sites de terceiros.
+
+### Indicadores
+
+Na lista da rede e um resumo no painel Master: portais elegíveis, notícias publicadas, entregas concluídas, pendentes e falhas, últimas publicações e, no detalhe, o portal de cada entrega. Visita de leitor não entra nessa conta. O analytics comercial da plataforma continua separado.
+
+### Limites
+
+- Dezenas de portais cabem na requisição. Centenas pediriam uma fila que o projeto ainda não tem.
+- Agendamento depende do comando acima.
+- Região e UF comparam com o texto cadastrado no portal, sem diferença de maiúsculas.
+- Tráfego por portal não está ligado a esta tela.
+- O banco local é amostra. A migration da rede, quando for autorizada em produção, é aditiva e reversível até o ponto em que já existam cópias distribuídas: reverter depois de publicar apaga as tabelas novas e a coluna de origem, e as cópias locais ficam sem o vínculo.
+
+### Como validar localmente
+
+```
+py -3 manage.py migrate
+py -3 manage.py test plataforma.tests_rede
+```
+
+Entrar como superuser em `/master/rede/`, salvar uma notícia em revisão, conferir a contagem e publicar para portais de teste. Abrir o host de cada destino e a lista em `/app/noticias/`.
+
+### Implantação e reversão, quando houver autorização
+
+1. Backup do Postgres do Render antes de qualquer migrate.
+2. `migrate` só com as três migrations novas. Não altera preço, Kiwify, domínio nem notícia antiga.
+3. Conferir `/master/rede/` com um superuser.
+4. Opcional: cron de `publicar_rede_agendada` se for usar horário marcado.
+5. Reversão de código: voltar a branch para o commit anterior a esta etapa e fazer deploy.
+6. Reversão de schema, só se ainda não houver distribuição que precise ser preservada: `migrate noticias 0016` e `migrate plataforma 0013`, nesta ordem, depois o código antigo. Se já houver cópias no ar, não reverta o schema; deixe as colunas e pare de usar a tela.
+
 
 ---
 
@@ -350,9 +428,9 @@ Nenhuma falha anterior ficou pendente nesta execução.
 
 ---
 
-## 16. Plano técnico proposto (ainda não executado)
+## 16. Plano técnico original
 
-Nenhuma fase abaixo foi implementada. A regra é migration aditiva, feature flag ou fluxo só para portal novo, e reversão por rollback da migration mais checkout desta branch.
+As fases 1 e 2 e a distribuição da fase 3 foram implementadas nesta branch. O desenho que vale é o da seção 6. O texto abaixo ficou como histórico do plano da auditoria. As fases 4 a 6 continuam pendentes. Nada foi implantado em produção.
 
 ### Fase 1 — Auditoria
 
@@ -367,6 +445,8 @@ Concluída neste documento. Não alterou comportamento.
 - Testes novos ao lado de `tests_onboarding_fluxo` e `tests_primeiro_acesso`. Os 332 atuais têm de continuar passando.
 
 ### Fase 3 — Distribuição editorial
+
+Implementada na seção 6. Em relação a este rascunho, a elegibilidade exige setup concluído, os status seguem os nomes da seção 6, e editar a central não reescreve a cópia local.
 
 Modelos novos, sem alterar colunas obrigatórias de `Noticia`:
 
