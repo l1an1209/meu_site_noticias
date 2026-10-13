@@ -37,6 +37,7 @@
         <td>{{ n.categoria.nome|default:"—" }}</td>
         <td>
             <span class="ds-badge ds-badge--ok">Publicada</span>
+            {% if n.origem_central_id %}<span class="ds-badge ds-badge--info">Rede</span>{% endif %}
             {% if n.destaque %}<span class="ds-badge">Destaque</span>{% endif %}
             {% if n.exclusivo_assinantes %}<span class="ds-badge ds-badge--warn">Exclusivo</span>{% endif %}
         </td>

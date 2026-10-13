@@ -18,6 +18,7 @@ from plataforma.security import log_audit
 from plataforma.services.acesso import usuario_do_cliente
 from plataforma.services.onboarding import master_alterar_plano, master_definir_status_portal
 from plataforma.services.publicidade import limpar_cache_monetizacao, resumo_rede
+from plataforma.services.rede import indicadores_rede
 from plataforma.services.saude import problemas_operacao
 from plataforma.services.timeline import timeline_cliente
 
@@ -73,6 +74,7 @@ class MasterHomeView(MasterRequiredMixin, TemplateView):
             'receita_recorrente': receita,
             'problemas': problemas_operacao(),
             'portais': list(portais[:50]),
+            'rede': indicadores_rede(),
         })
         for p in ctx['portais']:
             p.noticias_n = Noticia.all_objects.filter(portal=p).count()

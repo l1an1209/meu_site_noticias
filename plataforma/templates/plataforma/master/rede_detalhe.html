@@ -1,0 +1,156 @@
+{% extends "plataforma/app/base.html" %}
+{% block title %}{{ noticia.titulo }}{% endblock %}
+{% block heading %}{{ noticia.titulo }}{% endblock %}
+{% block subheading %}{{ noticia.get_status_display }} · {{ noticia.get_alcance_display }}{% endblock %}
+{% block content %}
+<div class="rede-topo">
+    <a class="btn btn-ds-ghost" href="{% url 'master_rede_editar' noticia.pk %}">Editar</a>
+    <a class="btn btn-ds-ghost" href="{% url 'master_rede_previa' noticia.pk %}">Pré-visualizar</a>
+    <a class="btn btn-ds-ghost" href="{% url 'master_rede' %}">Lista</a>
+</div>
+{% if noticia.ultimo_erro %}
+<div class="alert alert-warning">{{ noticia.ultimo_erro }}</div>
+{% endif %}
+<div class="rede-layout">
+    <div class="ds-card p-3 p-md-4">
+        <p class="section-kicker">Destinos</p>
+        <p class="rede-contador">{% if total_destinos == 1 %}1 portal será alcançado{% else %}{{ total_destinos }} portais serão alcançados{% endif %}</p>
+        {% if aviso_destinos %}<p class="rede-aviso">{{ aviso_destinos }}</p>{% endif %}
+        {% if not pode_distribuir %}
+        <p class="rede-aviso">Envie a notícia para revisão antes de distribuir. Rascunho não sai para os portais.</p>
+        {% endif %}
+        <form method="post" class="rede-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.modo_destino.id_for_label }}">Como escolher</label>
+                {{ form.modo_destino }}
+            </div>
+            <div class="rede-par">
+                <div>
+                    <label class="form-label" for="{{ form.filtro_cidade.id_for_label }}">Cidade</label>
+                    {{ form.filtro_cidade }}
+                    {% if form.filtro_cidade.errors %}<div class="text-danger small">{{ form.filtro_cidade.errors }}</div>{% endif %}
+                </div>
+                <div>
+                    <label class="form-label" for="{{ form.filtro_estado.id_for_label }}">UF</label>
+                    {{ form.filtro_estado }}
+                    {% if form.filtro_estado.errors %}<div class="text-danger small">{{ form.filtro_estado.errors }}</div>{% endif %}
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.filtro_regiao.id_for_label }}">Região</label>
+                {{ form.filtro_regiao }}
+                {% if form.filtro_regiao.errors %}<div class="text-danger small">{{ form.filtro_regiao.errors }}</div>{% endif %}
+            </div>
+            <label class="rede-check">
+                {{ form.confirmar_fora }}
+                <span>Incluir portais fora da área desta notícia</span>
+            </label>
+            <label class="form-label" for="rede-busca">Portais</label>
+            <input class="form-control mb-2" id="rede-busca" type="search" placeholder="Buscar portal, cidade ou UF">
+            {% if form.portais.errors %}<div class="text-danger small mb-2">{{ form.portais.errors }}</div>{% endif %}
+            <div class="rede-destinos">
+                {% for portal in elegiveis %}
+                <label class="rede-portal" data-rede-portal="{{ portal.nome }} {{ portal.cidade }} {{ portal.estado }} {{ portal.regiao }}">
+                    <input type="checkbox" name="portais" value="{{ portal.pk }}" {% if portal.pk|stringformat:"s" in form.portais.value %}checked{% endif %}>
+                    <span><strong>{{ portal.nome }}</strong><small>{{ portal.cidade }}/{{ portal.estado }}{% if portal.regiao %} · {{ portal.regiao }}{% endif %}</small></span>
+                </label>
+                {% empty %}
+                <p class="mb-0">Nenhum portal ativo com setup concluído.</p>
+                {% endfor %}
+            </div>
+            <p class="form-text">Portais inativos, bloqueados ou ainda em configuração não aparecem. A publicação usa esta seleção, conferida de novo no servidor.</p>
+            {% if destinos %}
+            <ul class="rede-previa-lista">
+                {% for portal in destinos %}
+                <li>{{ portal.nome }} · {{ portal.cidade }}/{{ portal.estado }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.agendado_para.id_for_label }}">Agendar para</label>
+                {{ form.agendado_para }}
+                {% if form.agendado_para.errors %}<div class="text-danger small">{{ form.agendado_para.errors }}</div>{% endif %}
+                <div class="form-text">O horário só dispara com o comando <code>publicar_rede_agendada</code>. Sem esse comando no servidor, use publicar agora.</div>
+            </div>
+            <div class="rede-acoes">
+                <button class="btn btn-ds-ghost" type="submit" name="acao" value="conferir">Ver portais alcançados</button>
+                <button class="btn btn-contribuir" type="submit" name="acao" value="publicar" {% if not pode_distribuir %}disabled{% endif %}>Publicar e distribuir</button>
+                <button class="btn btn-ds-ghost" type="submit" name="acao" value="agendar" {% if not pode_distribuir %}disabled{% endif %}>Agendar</button>
+            </div>
+        </form>
+    </div>
+    <div>
+        <div class="ds-card p-3 p-md-4 mb-3">
+            <p class="section-kicker">Resumo</p>
+            <p>{{ noticia.resumo|default:"Sem resumo." }}</p>
+            <p class="small text-muted mb-1">Categoria {{ noticia.categoria_nome }}</p>
+            <p class="small text-muted mb-1">Autor da rede: {{ noticia.criado_por|default:"—" }}</p>
+            {% if noticia.agendado_para %}<p class="small mb-0">Agendada para {{ noticia.agendado_para|date:"d/m/Y H:i" }}</p>{% endif %}
+        </div>
+        <div class="ds-card p-3 p-md-4">
+            <p class="section-kicker">Depois da publicação</p>
+            <form method="post" class="mb-2">{% csrf_token %}
+                <button class="btn btn-ds-ghost w-100" type="submit" name="acao" value="atualizar">Atualizar cópias não editadas</button>
+            </form>
+            <form method="post" class="mb-2">{% csrf_token %}
+                <button class="btn btn-ds-ghost w-100" type="submit" name="acao" value="retomar">Tentar de novo as que falharam</button>
+            </form>
+            <form method="post" class="mb-2">{% csrf_token %}
+                <button class="btn btn-ds-ghost w-100" type="submit" name="acao" value="arquivar">Arquivar sem apagar dos portais</button>
+            </form>
+            <form method="post">{% csrf_token %}
+                <button class="btn btn-ds-ghost w-100" type="submit" name="acao" value="retirar">Retirar cópias não editadas</button>
+            </form>
+            <p class="form-text mb-0">Edição local do portal não é substituída nem apagada por estas ações.</p>
+        </div>
+    </div>
+</div>
+<div class="ds-card p-3 p-md-4 mt-3">
+    <h2 class="h6 mb-3">Entregas</h2>
+    <div class="app-table-wrap">
+    <table class="table align-middle">
+        <thead><tr><th>Portal</th><th>Praça</th><th>Status</th><th>Resultado</th><th></th></tr></thead>
+        <tbody>
+        {% for item in distribuicoes %}
+        <tr>
+            <td>{{ item.portal.nome }}</td>
+            <td>{{ item.portal.cidade }}/{{ item.portal.estado }}</td>
+            <td>{% include "plataforma/master/_rede_status.html" with status=item.status rotulo=item.get_status_display %}</td>
+            <td>
+                {% if item.erro %}<span class="rede-erro">{{ item.erro }}</span>{% elif item.publicado_em %}{{ item.publicado_em|date:"d/m/Y H:i" }}{% else %}—{% endif %}
+                {% if item.tentativas %}<div class="small text-muted">{{ item.tentativas }} tentativa{{ item.tentativas|pluralize:"s" }}</div>{% endif %}
+            </td>
+            <td class="text-end">
+                {% if item.status == status_falhou %}
+                <form method="post">{% csrf_token %}
+                    <input type="hidden" name="distribuicao" value="{{ item.pk }}">
+                    <button class="btn btn-sm btn-ds-ghost" type="submit" name="acao" value="retomar">Tentar novamente</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">Nenhuma entrega ainda.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+    var busca = document.getElementById('rede-busca');
+    if (!busca) return;
+    busca.addEventListener('input', function () {
+        var q = busca.value.toLowerCase();
+        document.querySelectorAll('[data-rede-portal]').forEach(function (el) {
+            var texto = (el.getAttribute('data-rede-portal') || '').toLowerCase();
+            el.hidden = q && texto.indexOf(q) === -1;
+        });
+    });
+})();
+</script>
+{% endblock %}

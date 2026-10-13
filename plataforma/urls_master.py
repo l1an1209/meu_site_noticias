@@ -38,6 +38,13 @@ from plataforma.views_master_ajuda import (
     MasterAtendimentoListView,
     MasterAtendimentoPollView,
 )
+from plataforma.views_rede import (
+    MasterRedeCreateView,
+    MasterRedeDetailView,
+    MasterRedeListView,
+    MasterRedePreviaView,
+    MasterRedeUpdateView,
+)
 
 urlpatterns = [
     path('', MasterHomeView.as_view(), name='master_home'),
@@ -65,6 +72,11 @@ urlpatterns = [
     path('monetizacao/', MasterMonetizacaoView.as_view(), name='master_monetizacao'),
     path('planos/', MasterPlanosView.as_view(), name='master_planos'),
     path('planos/<int:pk>/', MasterPlanoUpdateView.as_view(), name='master_plano'),
+    path('rede/', MasterRedeListView.as_view(), name='master_rede'),
+    path('rede/nova/', MasterRedeCreateView.as_view(), name='master_rede_nova'),
+    path('rede/<int:pk>/', MasterRedeDetailView.as_view(), name='master_rede_detalhe'),
+    path('rede/<int:pk>/editar/', MasterRedeUpdateView.as_view(), name='master_rede_editar'),
+    path('rede/<int:pk>/previa/', MasterRedePreviaView.as_view(), name='master_rede_previa'),
     path('atendimento/', MasterAtendimentoListView.as_view(), name='master_atendimento'),
     path('atendimento/<int:pk>/', MasterAtendimentoConversaView.as_view(), name='master_atendimento_conversa'),
     path('atendimento/<int:pk>/mensagens/', MasterAtendimentoPollView.as_view(), name='master_atendimento_poll'),

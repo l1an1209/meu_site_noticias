@@ -1,0 +1,5 @@
+{% if status == 'publicada' or status == 'publicado' %}<span class="ds-badge ds-badge--ok">{{ rotulo }}</span>
+{% elif status == 'falhou' or status == 'arquivada' %}<span class="ds-badge ds-badge--danger">{{ rotulo }}</span>
+{% elif status == 'processando' or status == 'em_revisao' %}<span class="ds-badge ds-badge--info">{{ rotulo }}</span>
+{% elif status == 'agendada' or status == 'pendente' %}<span class="ds-badge ds-badge--warn">{{ rotulo }}</span>
+{% else %}<span class="ds-badge ds-badge--muted">{{ rotulo }}</span>{% endif %}

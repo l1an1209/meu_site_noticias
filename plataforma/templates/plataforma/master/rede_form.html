@@ -1,0 +1,105 @@
+{% extends "plataforma/app/base.html" %}
+{% block title %}{% if form.instance.pk %}Editar notícia da rede{% else %}Nova notícia da rede{% endif %}{% endblock %}
+{% block heading %}{% if form.instance.pk %}Editar notícia{% else %}Nova notícia da rede{% endif %}{% endblock %}
+{% block subheading %}O texto só chega aos portais quando você distribuir{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="js-loading-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="rede-layout">
+        <div>
+            <div class="ds-card p-3 p-md-4 mb-3">
+                <p class="section-kicker">Conteúdo</p>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.titulo.id_for_label }}">Título</label>
+                    {{ form.titulo }}
+                    {% if form.titulo.errors %}<div class="text-danger small">{{ form.titulo.errors }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.resumo.id_for_label }}">Resumo</label>
+                    {{ form.resumo }}
+                    {% if form.resumo.errors %}<div class="text-danger small">{{ form.resumo.errors }}</div>{% endif %}
+                </div>
+                <div>
+                    <label class="form-label" for="{{ form.conteudo.id_for_label }}">Texto completo</label>
+                    {{ form.conteudo }}
+                    {% if form.conteudo.errors %}<div class="text-danger small">{{ form.conteudo.errors }}</div>{% endif %}
+                </div>
+            </div>
+            <div class="ds-card p-3 p-md-4">
+                <p class="section-kicker">Capa</p>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.imagem.id_for_label }}">Imagem</label>
+                    {{ form.imagem }}
+                    <div class="form-text">JPG, PNG, WEBP ou GIF, até 8 MB.</div>
+                    {% if form.imagem.errors %}<div class="text-danger small">{{ form.imagem.errors }}</div>{% endif %}
+                </div>
+                <div>
+                    <label class="form-label" for="{{ form.imagem_alt.id_for_label }}">Texto alternativo</label>
+                    {{ form.imagem_alt }}
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="ds-card p-3 p-md-4 mb-3">
+                <p class="section-kicker">Classificação</p>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.categoria_nome.id_for_label }}">Categoria</label>
+                    {{ form.categoria_nome }}
+                    <div class="form-text">Cada portal recebe essa categoria se ainda não tiver o mesmo endereço.</div>
+                    {% if form.categoria_nome.errors %}<div class="text-danger small">{{ form.categoria_nome.errors }}</div>{% endif %}
+                </div>
+                <div class="rede-par">
+                    <div>
+                        <label class="form-label" for="{{ form.cidade.id_for_label }}">Cidade</label>
+                        {{ form.cidade }}
+                        {% if form.cidade.errors %}<div class="text-danger small">{{ form.cidade.errors }}</div>{% endif %}
+                    </div>
+                    <div>
+                        <label class="form-label" for="{{ form.estado.id_for_label }}">UF</label>
+                        {{ form.estado }}
+                        {% if form.estado.errors %}<div class="text-danger small">{{ form.estado.errors }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.alcance.id_for_label }}">Alcance</label>
+                    {{ form.alcance }}
+                    <div class="form-text">Nacional pode ir à rede toda. Local fica restrito à praça, salvo confirmação na distribuição.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.tags.id_for_label }}">Tags</label>
+                    {{ form.tags }}
+                </div>
+                <div>
+                    <label class="form-label" for="{{ form.situacao.id_for_label }}">Situação</label>
+                    {{ form.situacao }}
+                </div>
+            </div>
+            <div class="ds-card p-3 p-md-4">
+                <p class="section-kicker">Créditos</p>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.fonte.id_for_label }}">Fonte</label>
+                    {{ form.fonte }}
+                    <div class="form-text">Atribuição não substitui autorização para republicar.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.autoria.id_for_label }}">Autoria</label>
+                    {{ form.autoria }}
+                </div>
+                <div>
+                    <label class="form-label" for="{{ form.credito_imagem.id_for_label }}">Crédito da imagem</label>
+                    {{ form.credito_imagem }}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="rede-acoes mt-3">
+        <button class="btn btn-contribuir" type="submit">Salvar</button>
+        {% if form.instance.pk %}
+        <a class="btn btn-ds-ghost" href="{% url 'master_rede_detalhe' form.instance.pk %}">Voltar</a>
+        {% else %}
+        <a class="btn btn-ds-ghost" href="{% url 'master_rede' %}">Cancelar</a>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

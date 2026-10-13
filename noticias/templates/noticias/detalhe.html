@@ -29,7 +29,7 @@
         <article class="article-shell">
             <div class="article-hero-img">
                 {% if noticia.imagem %}
-                <img src="{{ noticia.imagem.url }}" alt="{{ noticia.titulo }}">
+                <img src="{{ noticia.imagem.url }}" alt="{% if noticia.origem_central.imagem_alt %}{{ noticia.origem_central.imagem_alt }}{% else %}{{ noticia.titulo }}{% endif %}">
                 {% else %}
                 <img src="{% noticia_capa noticia %}" alt="{{ noticia.titulo }}">
                 {% endif %}

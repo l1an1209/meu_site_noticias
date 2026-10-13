@@ -25,6 +25,7 @@
         <div class="nav-label">Operação</div>
         <a href="{% url 'master_clientes' %}" class="{% if app_active == 'clientes' %}is-active{% endif %}"><i class="fas fa-user-tie"></i> <span>Clientes</span></a>
         <a href="{% url 'master_portais' %}" class="{% if app_active == 'portais' %}is-active{% endif %}"><i class="fas fa-building"></i> <span>Portais</span></a>
+        <a href="{% url 'master_rede' %}" class="{% if app_active == 'rede' %}is-active{% endif %}"><i class="fas fa-bullhorn"></i> <span>Rede de Notícias</span></a>
         <a href="{% url 'master_assinaturas' %}" class="{% if app_active == 'assinaturas' %}is-active{% endif %}"><i class="fas fa-file-invoice-dollar"></i> <span>Assinaturas</span></a>
         <a href="{% url 'master_planos' %}" class="{% if app_active == 'planos' %}is-active{% endif %}"><i class="fas fa-tags"></i> <span>Planos</span></a>
         <a href="{% url 'master_monetizacao' %}" class="{% if app_active == 'monetizacao' %}is-active{% endif %}"><i class="fas fa-rectangle-ad"></i> <span>Monetização</span></a>

@@ -1,0 +1,59 @@
+{% extends "plataforma/app/base.html" %}
+{% block title %}Rede de Notícias{% endblock %}
+{% block heading %}Rede de Notícias{% endblock %}
+{% block subheading %}Escreva uma vez e envie só aos portais escolhidos{% endblock %}
+{% block content %}
+<div class="stat-grid mb-4">
+    <div class="stat-card"><span>Portais elegíveis</span><strong>{{ portais_elegiveis }}</strong></div>
+    <div class="stat-card"><span>Notícias publicadas</span><strong>{{ noticias_publicadas }}</strong></div>
+    <div class="stat-card"><span>Distribuições concluídas</span><strong>{{ distribuicoes_publicadas }}</strong></div>
+    <div class="stat-card"><span>Pendentes</span><strong>{{ distribuicoes_pendentes }}</strong></div>
+    <div class="stat-card"><span>Com falha</span><strong>{{ distribuicoes_falhas }}</strong></div>
+</div>
+<p class="rede-limite">As visitas dos leitores não entram nestes números. O analytics comercial da plataforma continua separado da distribuição.</p>
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <form class="app-toolbar rede-filtros mb-0" method="get">
+        <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Título">
+        <input class="form-control" type="search" name="categoria" value="{{ request.GET.categoria }}" placeholder="Categoria">
+        <input class="form-control" type="search" name="cidade" value="{{ request.GET.cidade }}" placeholder="Cidade">
+        <input class="form-control" type="search" name="estado" value="{{ request.GET.estado }}" placeholder="UF" maxlength="2">
+        <select name="status" class="form-select" onchange="this.form.submit()">
+            <option value="">Todos os status</option>
+            {% for valor, rotulo in status_choices %}
+            <option value="{{ valor }}" {% if request.GET.status == valor %}selected{% endif %}>{{ rotulo }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-ds-ghost" type="submit">Filtrar</button>
+    </form>
+    <a class="btn btn-contribuir" href="{% url 'master_rede_nova' %}">Nova notícia</a>
+</div>
+<div class="app-table-wrap">
+<table class="table align-middle">
+    <thead><tr><th>Título</th><th>Categoria</th><th>Praça</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for item in noticias %}
+    <tr>
+        <td><a href="{% url 'master_rede_detalhe' item.pk %}">{{ item.titulo }}</a></td>
+        <td>{{ item.categoria_nome }}</td>
+        <td>{{ item.cidade|default:"—" }}{% if item.estado %} / {{ item.estado }}{% endif %}</td>
+        <td>{% include "plataforma/master/_rede_status.html" with status=item.status rotulo=item.get_status_display %}</td>
+        <td class="text-end"><a href="{% url 'master_rede_previa' item.pk %}">Prévia</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5"><div class="empty-state my-3">Nenhuma notícia da rede.</div></td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% include "noticias/partials/pagination.html" %}
+{% if ultimas %}
+<div class="ds-card p-3 p-md-4 mt-4">
+    <h2 class="h6 mb-3">Últimas publicações</h2>
+    <ul class="rede-ultimas">
+        {% for item in ultimas %}
+        <li><a href="{% url 'master_rede_detalhe' item.pk %}">{{ item.titulo }}</a> <span>{{ item.publicado_em|date:"d/m/Y H:i" }}</span></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% endblock %}

@@ -603,6 +603,32 @@
     .help-compose .btn { width: 100%; }
     .help-bubble { max-width: 92%; }
 }
+.rede-filtros .form-control,
+.rede-filtros .form-select { width: 11rem; max-width: 100%; flex: 0 1 11rem; }
+.rede-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(17rem, 0.8fr); gap: 1rem; align-items: start; }
+.rede-par { display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 0.75rem; margin-bottom: 1rem; }
+.rede-acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.rede-acoes .btn { min-height: 44px; }
+.rede-topo { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.rede-contador { font-size: 1.15rem; font-weight: 650; letter-spacing: -0.02em; margin-bottom: 0.35rem; }
+.rede-aviso { color: #9a3412; background: #fff7ed; border: 1px solid #fed7aa; border-radius: var(--ds-radius-sm, 8px); padding: 0.7rem 0.85rem; }
+.rede-check { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 1rem; font-weight: 600; }
+.rede-destinos { max-height: 18rem; overflow: auto; border: 1px solid var(--ds-border, #e8edf3); border-radius: var(--ds-radius, 12px); padding: 0.35rem 0.7rem; background: #fff; }
+.rede-portal { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.55rem 0; border-bottom: 1px solid #f1f5f9; margin: 0; }
+.rede-portal small { display: block; color: #64748b; font-weight: 500; }
+.rede-previa-lista { margin: 0.8rem 0 0; padding-left: 1.1rem; color: #334155; }
+.rede-erro { color: #b91c1c; }
+.rede-ultimas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.rede-ultimas span { color: #64748b; margin-left: 0.4rem; }
+.rede-previa h1 { font-family: var(--ds-serif, "Source Serif 4", serif); letter-spacing: -0.03em; font-size: clamp(1.7rem, 3vw, 2.4rem); }
+.rede-previa img { width: 100%; border-radius: var(--ds-radius, 12px); margin: 0.5rem 0 1rem; }
+.rede-previa__resumo { font-size: 1.05rem; color: #475569; }
+.rede-creditos { margin: 1rem 0 0; padding-left: 1.1rem; color: #64748b; }
+@media (max-width: 900px) {
+    .rede-layout, .rede-par { grid-template-columns: 1fr; }
+    .rede-acoes .btn, .rede-topo .btn { width: 100%; }
+    .rede-filtros .form-control, .rede-filtros .form-select { width: 100%; flex: 1 1 100%; }
+}
 @media (max-width: 1100px) {
     .an-grid { grid-template-columns: repeat(2, 1fr); }
     .an-live__item { grid-template-columns: 1fr; }

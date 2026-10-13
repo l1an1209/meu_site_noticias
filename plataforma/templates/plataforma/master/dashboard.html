@@ -32,6 +32,13 @@
     <p class="mb-0">🟢 Tudo funcionando normalmente.</p>
     {% endif %}
 </div>
+<div class="ds-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+        <h2 class="h6 mb-0">Rede de Notícias</h2>
+        <a href="{% url 'master_rede' %}">Abrir</a>
+    </div>
+    <p class="small text-muted mt-2 mb-2">{{ rede.portais_elegiveis }} portais elegíveis · {{ rede.noticias_publicadas }} notícias publicadas · {{ rede.distribuicoes_publicadas }} entregas · {{ rede.distribuicoes_falhas }} falhas. Visitas de leitores não entram aqui.</p>
+</div>
 <div class="app-table-wrap">
 <table class="table align-middle">
     <thead><tr><th>Portal</th><th>Cidade</th><th>Status</th><th>Plano</th><th>Cliente</th><th>Assinatura</th><th>Notícias</th><th>Armazenamento</th></tr></thead>

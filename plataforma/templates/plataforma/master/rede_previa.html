@@ -1,0 +1,35 @@
+{% extends "plataforma/app/base.html" %}
+{% block title %}Prévia · {{ noticia.titulo }}{% endblock %}
+{% block heading %}Pré-visualização{% endblock %}
+{% block subheading %}Ainda não é a página pública dos portais{% endblock %}
+{% block content %}
+<div class="rede-topo">
+    <a class="btn btn-ds-ghost" href="{% url 'master_rede_detalhe' noticia.pk %}">Voltar</a>
+</div>
+<article class="ds-card p-3 p-md-5 rede-previa">
+    <p class="section-kicker">{{ noticia.categoria_nome }} · {{ noticia.get_alcance_display }}</p>
+    <h1>{{ noticia.titulo }}</h1>
+    {% if noticia.resumo %}<p class="rede-previa__resumo">{{ noticia.resumo }}</p>{% endif %}
+    {% if noticia.imagem %}
+    <img src="{{ noticia.imagem.url }}" alt="{{ noticia.imagem_alt|default:noticia.titulo }}">
+    {% endif %}
+    <div class="rede-previa__corpo">{{ noticia.conteudo|linebreaks }}</div>
+    <ul class="rede-creditos">
+        {% if noticia.fonte %}<li>Fonte: {{ noticia.fonte }}</li>{% endif %}
+        {% if noticia.autoria %}<li>Autoria: {{ noticia.autoria }}</li>{% endif %}
+        {% if noticia.credito_imagem %}<li>Imagem: {{ noticia.credito_imagem }}</li>{% endif %}
+        {% if noticia.tags %}<li>Tags: {{ noticia.tags }}</li>{% endif %}
+    </ul>
+</article>
+<div class="ds-card p-3 p-md-4 mt-3">
+    <h2 class="h6">Portais desta seleção: {{ destinos|length }}</h2>
+    {% if aviso_destinos %}<p class="rede-aviso">{{ aviso_destinos }}</p>{% endif %}
+    <ul class="rede-previa-lista">
+        {% for portal in destinos %}
+        <li>{{ portal.nome }} · {{ portal.cidade }}/{{ portal.estado }}</li>
+        {% empty %}
+        <li>Nenhum destino com a seleção atual.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
