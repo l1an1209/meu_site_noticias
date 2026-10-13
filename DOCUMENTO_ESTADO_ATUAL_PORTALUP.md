@@ -118,8 +118,8 @@ Assinatura: `aguardando_pagamento`, `ativa`, `pagamento_pendente`, `atrasada`, `
 
 ### Migrations presentes
 
-`plataforma`: `0001` a `0014` (`0014_rede_noticias` cria a notícia central e a distribuição).  
-`noticias`: `0001` a `0018` (`0017` e `0018` ligam a cópia local à rede).
+`plataforma`: `0001` a `0017` (`0014` cria a rede, `0015` o estado excluída, `0016` a audiência, `0017` a campanha local).
+`noticias`: `0001` a `0019` (`0017` e `0018` ligam a cópia local à rede; `0019` guarda `atualizado_em`).
 
 As migrations `0014`, `0017` e `0018` são desta etapa da rede. A auditoria original parou em `plataforma/0013` e `noticias/0016`.
 
@@ -241,7 +241,9 @@ Na lista da rede e um resumo no painel Master: portais elegíveis, notícias pub
 - Região e UF comparam com o texto cadastrado no portal, sem diferença de maiúsculas. UF antiga gravada por extenso não casa com a sigla.
 - Tráfego por portal não está ligado a esta tela.
 - O autor do portal não vê nem edita a cópia da rede, porque `criado_por` é o Master. Admin e editor veem, editam e podem excluir. Moderador não entra na tela de notícia.
-- Se o portal excluir a cópia, a linha de entrega continua `publicado` até um novo envio. Um novo “Publicar e distribuir” para os mesmos destinos recria essa cópia. A notícia local, sem `origem_central`, não entra nessa recriação. Edição local continua congelada.
+- Se o portal exclui a cópia, a entrega fica `excluida` e o histórico permanece. Um novo “Publicar e distribuir” não a recria. “Enviar de novo”, naquela linha, recria só esse destino. O mesmo vale para `retirada`. Edição local continua congelada. Notícia sem `origem_central` não entra nessas rotinas.
+- A página processa no máximo 40 entregas novas por clique. O restante fica `pendente` até `py -3 manage.py distribuir_rede_pendente`. Cópia já publicada não conta nesse limite.
+- Cidade e UF comparam o texto inteiro, sem acento e aceitando sigla ou nome (`RO` e `Rondônia`). Não gravam de volta no portal. `Rio` não casa com `Rio Branco`. `Pará` não casa com `Paraná`.
 - O banco local é amostra. A migration da rede, quando for autorizada em produção, é aditiva. As notícias já existentes ganham `editada_localmente=false` e `origem_central` nulo; título, texto, domínio, preço e assinatura não mudam. Reverter depois de distribuir apaga as tabelas novas e a coluna de origem, e as cópias locais ficam sem o vínculo.
 
 ### Auditoria final em 12/10/2026
@@ -252,7 +254,7 @@ A revisão de permissão, feita por teste de URL, ficou assim: usuário comum e 
 
 O comando `publicar_rede_agendada` publicou o item vencido, devolveu zero na segunda execução e deixou o item futuro como agendado.
 
-`sqlmigrate` nesta máquina imprime SQL de SQLite, com recriação de tabela. No PostgreSQL as mesmas operações são `ALTER TABLE` e índice único parcial `WHERE origem_central_id IS NOT NULL`. Não houve cópia do Postgres de produção para ensaiar. `makemigrations --check` pede uma `0015` que só renomeia índices de analytics, por diferença de hash entre a versão local do Django (5.1.6) e as migrations já gravadas. Essa `0015` não foi criada e não deve ir para produção.
+`sqlmigrate` nesta máquina imprime SQL de SQLite, com recriação de tabela. No PostgreSQL as mesmas operações são `ALTER TABLE` e índice único parcial `WHERE origem_central_id IS NOT NULL`. Não houve cópia do Postgres de produção para ensaiar. A migration `0015` desta branch só acrescenta o estado `excluida`. Um `makemigrations` solto ainda pode pedir renomear índices de analytics por diferença de hash do Django 5.1.6. Essa renomeação não deve ser criada.
 
 Correções desta auditoria, ainda sem commit: o `SELECT FOR UPDATE` ordena por `pk` para não travar o portal no PostgreSQL; id de distribuição que não é número não vai para a consulta; agendar passa a gravar auditoria.
 
@@ -507,6 +509,8 @@ Regras:
 
 ## 17. Riscos restantes
 
+O isolamento de cache citado abaixo foi corrigido no commit `8b0a0f2`. O parágrafo fica como registro da auditoria.
+
 - Trabalhar em cima do SQLite local apagaria a noção de “56 portais”, mas **não** tocaria a produção. O risco real é apontar `DATABASE_URL` de produção e rodar migrate, flush ou teste sem banco de teste isolado.
 - O mixin de cache duplicado pode misturar listas de notícias entre portais em produção hoje. Correção pequena, porém é mudança de comportamento e fica para depois desta auditoria.
 - Django local 5.1.6 versus requisito 5.2.4. A suíte passou em 5.1.6. Não atualizar o pacote no meio da evolução sem uma rodada de teste dedicada.
@@ -514,13 +518,60 @@ Regras:
 
 ---
 
-## 18. Reversão desta etapa
+## 18. Evolução local de 12/10/2026 à noite
 
-Esta etapa não tem migration nem alteração de código de aplicação. Para descartá-la:
+As seções 16 e 17 são o plano e os riscos da auditoria original. O que vale para o código desta branch está aqui e na seção 6. Nada foi para o Render.
+
+### Rede
+
+Estados da entrega: `pendente`, `processando`, `publicado`, `falhou`, `retirada`, `excluida`. Exclusão pelo portal e retirada pelo Master não voltam num clique geral. O botão “Enviar de novo” recria só aquela linha. Cópia editada no portal não é substituída. Notícia local, sem origem, não é apagada por essas rotinas.
+
+Comparação de cidade, UF e região está em `plataforma/services/geografia.py`. Não altera o cadastro do portal.
+
+A página entrega no máximo 40 portais novos. O comando `distribuir_rede_pendente` continua o resto, um portal por transação, e pode rodar de novo sem duplicar. Uma fila passa a fazer falta quando um cron não consegue terminar centenas de capas antes do processo ser morto. Até lá o comando basta. Não há Celery nem Redis.
+
+Agendamento: `py -3 manage.py publicar_rede_agendada`. No servidor, um cron a cada 5 minutos, sem configurar nada nesta etapa. Repetir o comando não duplica. Horário futuro não sai.
+
+### Produção
+
+Não há PostgreSQL de teste nesta máquina. A compatibilidade com o Postgres do Render não foi executada. `sqlmigrate` local imprime SQL de SQLite.
+
+Checklist, quando houver autorização:
+
+1. Dump do Postgres do Render.
+2. `migrate` só das migrations novas: `plataforma` 0015, 0016 e 0017; `noticias` 0019. A 0014, 0017 e 0018 da rede já estavam na branch.
+3. Não criar a migration que só renomeia índices de analytics. Ela aparece no `makemigrations --check` por diferença de hash do Django 5.1.6 local contra o `requirements.txt` 5.2.4.
+4. Smoke: `/master/rede/`, uma distribuição em portal de teste, `/master/audiencia/`, `robots.txt` e o sitemap do host.
+5. Reversão de código: commit anterior a esta evolução. Reversão de schema, só sem dados a preservar: `migrate noticias 0018` e `migrate plataforma 0014`, nesta ordem, depois o código antigo. Se já houver leitura, campanha ou cópia, não reverta o schema.
+
+E-mail: os 422 e 403 da suíte são respostas simuladas da Resend. 422 é destinatário ou payload recusado. 403, nos testes, é domínio do remetente não verificado. O código grava falha, mascara o e-mail no log e não marca `enviado`. A chave não é lida para o relatório. Não houve alteração de credencial. Os quatro erros reais de produção continuam fora deste disco.
+
+Kiwify, preço, plano, domínio e checkout não foram alterados.
+
+### Audiência
+
+`LeituraDiaria` soma visualização e visita por portal, dia, tipo de página, origem e dispositivo. Fica em `/master/audiencia/`. Separada de `AnalyticsEvent`.
+
+Visualização: GET público, fora de robô comum e de prefetch, no máximo uma a cada 30 minutos para a mesma página e a mesma assinatura. Visita: a primeira do dia. A assinatura é hash de família do navegador e idioma, usada só no cache, por no máximo 26 horas. Não há IP, nem cookie novo, nem URL de referência gravada. Duas pessoas com o mesmo navegador podem contar como uma. O limite é 60 visualizações por assinatura e portal a cada hora.
+
+Retenção: `py -3 manage.py expirar_leituras` apaga agregados com mais de 730 dias. Período sem eventos mostra estado vazio. Entrega da rede e leitura da cópia aparecem em números separados.
+
+### SEO
+
+Canonical e `og:url` usam o host e o caminho, sem query string. Cada portal aponta para a própria URL. Não há `noindex` global nem canonical cruzado: a mesma matéria em dois portais são duas publicações, com crédito no texto. O Google pode escolher uma; isso não foi medido no Search Console.
+
+`dateModified` usa `Noticia.atualizado_em` quando o texto muda, senão a data de publicação. Contagem de leitura não atualiza essa data. Sitemap e `robots.txt` já isolavam o portal e seguem assim. 404 não lista notícia de outro host.
+
+### Campanhas
+
+O admin do portal envia a campanha em `/app/publicidade/`. Ela nasce `em_analise` e só aparece com aprovação em `/master/campanhas/`. Posições podem ser desligadas por portal. Exibição e clique são contados aqui. Não há valor em dinheiro. AdSense continua no identificador do próprio portal ou na política global já existente. Script de terceiro só entra se essa configuração já estava ligada.
+
+### Operação
 
 ```text
-git checkout master
-git branch -D evolucao/rede-nacional
+py -3 manage.py publicar_rede_agendada
+py -3 manage.py distribuir_rede_pendente
+py -3 manage.py expirar_leituras
 ```
 
-O backup do SQLite local permanece em `C:\sites\backups\auditoria-rede-2026-10-12\db.sqlite3`.
+Cron sugerido, fora desta etapa: os dois primeiros a cada 5 minutos; a limpeza uma vez por dia.
