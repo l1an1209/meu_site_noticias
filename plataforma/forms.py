@@ -13,6 +13,7 @@ from noticias.image_utils import (
 from noticias.models import Anuncio, Categoria, Noticia
 from plataforma.models import Membership, Plano, Portal
 from plataforma.slugs import SLUGS_RESERVADOS, slug_disponivel
+from plataforma.validacao_nome import MENSAGEM_NOME_INVALIDO, nome_portal_valido
 
 User = get_user_model()
 
@@ -390,10 +391,13 @@ class CadastroPortalForm(forms.Form):
             self.add_error('estado', 'Informe a UF.')
         if not cleaned.get('confirmar_local'):
             self.add_error('confirmar_local', 'Confirme a cidade e a UF antes de criar o portal.')
-        if cidade and not (cleaned.get('nome') or '').strip():
-            cleaned['nome'] = nome_sugerido_portal(cidade)
-        elif not (cleaned.get('nome') or '').strip():
-            self.add_error('nome', 'Informe o nome do portal.')
+        nome = (cleaned.get('nome') or '').strip()
+        if not nome and cidade:
+            nome = nome_sugerido_portal(cidade)
+        if not nome_portal_valido(nome):
+            self.add_error('nome', MENSAGEM_NOME_INVALIDO)
+        else:
+            cleaned['nome'] = nome
         if self.usuario is None:
             senha = cleaned.get('senha') or ''
             if not senha:
