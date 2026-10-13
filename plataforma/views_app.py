@@ -33,6 +33,7 @@ from plataforma.services.onboarding import (
     portal_aguarda_confirmacao_local,
     provisionar_portal_gratuito,
 )
+from plataforma.services.rede import marcar_edicao_local
 from plataforma.services.primeiro_acesso import (
     CATEGORIAS, COMPARTILHOU, IDENTIDADE, LIBERADAS, MARCA, VIU,
     adicionar_sugestao, destino_etapa, etapa_primeiro_acesso, garantir_categoria_padrao,
@@ -342,6 +343,7 @@ class AppNoticiaUpdateView(AppAccessMixin, UpdateView):
         return _noticias_do_papel(self.request)
 
     def form_valid(self, form):
+        marcar_edicao_local(form)
         messages.success(self.request, 'Notícia atualizada.')
         limpar_cache_portal(self.request.portal)
         log_audit(self.request, 'noticia_editar', objeto='Noticia', objeto_id=form.instance.pk)
