@@ -15,11 +15,13 @@ from plataforma.views_vendas import (
 )
 from plataforma.views_webhooks import kiwify_webhook
 from plataforma.views_analytics import collect_analytics
+from plataforma.views_campanha import CampanhaIrView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('webhooks/kiwify/', kiwify_webhook, name='webhook_kiwify'),
     path('a/collect/', collect_analytics, name='analytics_collect'),
+    path('anuncio/<int:pk>/ir/', CampanhaIrView.as_view(), name='campanha_ir'),
     path('comece/<slug:codigo>/', PaginaCheckoutPlanoView.as_view(), name='pagina_checkout_plano'),
     path('comece/', PaginaVendasView.as_view(), name='pagina_vendas'),
     path('privacidade/', PaginaPrivacidadeView.as_view(), name='pagina_privacidade'),

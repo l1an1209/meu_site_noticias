@@ -633,3 +633,6 @@
     .an-grid { grid-template-columns: repeat(2, 1fr); }
     .an-live__item { grid-template-columns: 1fr; }
 }
+.aud-linha { display: grid; grid-template-columns: 3.2rem 1fr auto; gap: .5rem; align-items: center; margin-bottom: .35rem; }
+.aud-trilha { background: #e7e5e4; border-radius: 999px; height: .45rem; overflow: hidden; }
+.aud-barra { display: block; height: 100%; background: #0f766e; }

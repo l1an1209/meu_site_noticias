@@ -1,0 +1,41 @@
+{% extends "plataforma/app/base.html" %}
+{% block title %}Campanhas locais{% endblock %}
+{% block heading %}Campanhas locais{% endblock %}
+{% block subheading %}Aprovação no Master. Sem cobrança e sem receita estimada.{% endblock %}
+{% block content %}
+<div class="app-table-wrap">
+<table class="table align-middle">
+    <thead><tr><th>Anunciante</th><th>Portal</th><th>Posição</th><th>Período</th><th>Status</th><th>Exibições</th><th>Cliques</th><th></th></tr></thead>
+    <tbody>
+    {% for item in campanhas %}
+    <tr>
+        <td>{{ item.anunciante }}<div class="small text-muted">{{ item.titulo }}</div></td>
+        <td>{{ item.portal.nome }}</td>
+        <td>{{ item.get_posicao_display }}</td>
+        <td>{{ item.inicio|date:"d/m/Y" }} – {{ item.fim|date:"d/m/Y" }}</td>
+        <td>{% include "plataforma/master/_rede_status.html" with status=item.status rotulo=item.get_status_display %}</td>
+        <td>{{ item.impressoes }}</td>
+        <td>{{ item.cliques }}</td>
+        <td class="text-end">
+            {% if item.status == 'em_analise' %}
+            <form method="post" class="d-inline">{% csrf_token %}
+                <input type="hidden" name="campanha" value="{{ item.pk }}">
+                <button class="btn btn-sm btn-contribuir" name="acao" value="aprovar" type="submit">Aprovar</button>
+                <button class="btn btn-sm btn-ds-ghost" name="acao" value="recusar" type="submit">Recusar</button>
+            </form>
+            {% elif item.status == 'aprovada' %}
+            <form method="post">{% csrf_token %}
+                <input type="hidden" name="campanha" value="{{ item.pk }}">
+                <button class="btn btn-sm btn-ds-ghost" name="acao" value="encerrar" type="submit">Encerrar</button>
+            </form>
+            {% elif item.motivo %}<span class="small">{{ item.motivo }}</span>{% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8">Nenhuma campanha enviada. O portal cadastra em Publicidade e a peça só vai ao ar depois da aprovação.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+<p class="text-muted small mb-0">Exibição e clique são contagens deste site. Receita de AdSense ou de outro provedor não entra aqui.</p>
+{% endblock %}

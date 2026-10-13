@@ -39,6 +39,7 @@ from plataforma.views_master_ajuda import (
     MasterAtendimentoPollView,
 )
 from plataforma.views_audiencia import MasterAudienciaView
+from plataforma.views_campanha import MasterCampanhasView
 from plataforma.views_rede import (
     MasterRedeCreateView,
     MasterRedeDetailView,
@@ -74,6 +75,7 @@ urlpatterns = [
     path('planos/', MasterPlanosView.as_view(), name='master_planos'),
     path('planos/<int:pk>/', MasterPlanoUpdateView.as_view(), name='master_plano'),
     path('audiencia/', MasterAudienciaView.as_view(), name='master_audiencia'),
+    path('campanhas/', MasterCampanhasView.as_view(), name='master_campanhas'),
     path('rede/', MasterRedeListView.as_view(), name='master_rede'),
     path('rede/nova/', MasterRedeCreateView.as_view(), name='master_rede_nova'),
     path('rede/<int:pk>/', MasterRedeDetailView.as_view(), name='master_rede_detalhe'),

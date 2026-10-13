@@ -29,6 +29,13 @@ def query_string(context, page=None, **kwargs):
 def ad_slot(context, slot):
     request = context.get('request')
     portal = getattr(request, 'portal', None) if request else None
+    from plataforma.services.campanha import campanha_ativa, registrar_impressao, slot_liberado
+    if portal is not None and not slot_liberado(portal, slot):
+        return {'anuncio': None, 'slot': slot, 'rede': None, 'campanha': None}
+    campanha = campanha_ativa(portal, slot) if portal is not None else None
+    if campanha is not None:
+        registrar_impressao(request, campanha)
+        return {'anuncio': None, 'slot': slot, 'rede': None, 'campanha': campanha}
     cache_key = cache_key_portal(f'anuncio_{slot}', portal)
     anuncio = cache.get(cache_key)
     if anuncio is None:
@@ -44,8 +51,9 @@ def ad_slot(context, slot):
             'anuncio': None,
             'slot': slot,
             'rede': rede,
+            'campanha': None,
         }
-    return {'anuncio': anuncio, 'slot': slot, 'rede': None}
+    return {'anuncio': anuncio, 'slot': slot, 'rede': None, 'campanha': None}
 
 
 @register.simple_tag

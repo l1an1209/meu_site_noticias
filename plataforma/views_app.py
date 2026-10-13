@@ -630,6 +630,16 @@ class AppPublicidadeView(AppAccessMixin, ListView):
     papeis_permitidos = tuple(PAPEIS_ANUNCIO)
     app_active = 'publicidade'
 
+    def get_context_data(self, **kwargs):
+        from plataforma.views_campanha import contexto_publicidade
+        ctx = super().get_context_data(**kwargs)
+        ctx.update(contexto_publicidade(self.request.portal))
+        return ctx
+
+    def post(self, request, *args, **kwargs):
+        from plataforma.views_campanha import salvar_publicidade_portal
+        return salvar_publicidade_portal(request)
+
 
 class AppAnuncioUpdateView(AppAccessMixin, UpdateView):
     template_name = 'plataforma/app/form.html'
