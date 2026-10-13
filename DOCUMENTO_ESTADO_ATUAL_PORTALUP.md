@@ -4,7 +4,7 @@
 **Repositório:** `C:\sites\portal_noticias`  
 **Commit de base:** `a7d9753` (`Adaptive Engine: conecta sugestoes a experimentos`), alinhado com `origin/master`  
 **Branch deste trabalho:** `evolucao/rede-nacional`  
-**Atualização em 12/10/2026, após a auditoria:** o isolamento do cache da home foi corrigido no commit `8b0a0f2`. A confirmação de cidade e UF para cadastros novos entrou no commit `bfa0088`. O visual do onboarding e do primeiro acesso entrou no commit `96d88e7`. A Rede de Notícias está descrita na seção 6. Nada foi implantado em produção. O restante deste arquivo descreve o estado lido antes dessas correções, salvo as seções atualizadas.  
+**Atualização em 12/10/2026, após a auditoria:** o isolamento do cache da home foi corrigido no commit `8b0a0f2`. A confirmação de cidade e UF para cadastros novos entrou no commit `bfa0088`. O visual do onboarding e do primeiro acesso entrou no commit `96d88e7`. A Rede de Notícias está nos commits `00aed56` a `8dc7b08`, descrita na seção 6. A auditoria final desta seção rodou na mesma data, ainda sem push e sem deploy. O restante deste arquivo descreve o estado lido antes dessas correções, salvo as seções atualizadas.  
 **Escopo da auditoria original:** somente leitura de código, contagem no banco local e execução dos testes. Nenhuma funcionalidade foi alterada naquela leitura. As implementações feitas depois estão nos commits da branch e nas seções atualizadas.
 
 Documento anterior, desatualizado em relação a este commit: `DOCUMENTACAO_TECNICA_SAAS.md` (16 de setembro de 2026, 152 testes). Este arquivo substitui o mapa de estado para a evolução da rede nacional.
@@ -237,10 +237,26 @@ Na lista da rede e um resumo no painel Master: portais elegíveis, notícias pub
 ### Limites
 
 - Dezenas de portais cabem na requisição. Centenas pediriam uma fila que o projeto ainda não tem.
-- Agendamento depende do comando acima.
-- Região e UF comparam com o texto cadastrado no portal, sem diferença de maiúsculas.
+- Agendamento depende do comando acima. Uma segunda execução no mesmo item já publicado não cria outra cópia. Horário no futuro não sai. Item agendado sem data também não sai.
+- Região e UF comparam com o texto cadastrado no portal, sem diferença de maiúsculas. UF antiga gravada por extenso não casa com a sigla.
 - Tráfego por portal não está ligado a esta tela.
-- O banco local é amostra. A migration da rede, quando for autorizada em produção, é aditiva e reversível até o ponto em que já existam cópias distribuídas: reverter depois de publicar apaga as tabelas novas e a coluna de origem, e as cópias locais ficam sem o vínculo.
+- O autor do portal não vê nem edita a cópia da rede, porque `criado_por` é o Master. Admin e editor veem, editam e podem excluir. Moderador não entra na tela de notícia.
+- Se o portal excluir a cópia, a linha de entrega continua `publicado` até um novo envio. Um novo “Publicar e distribuir” para os mesmos destinos recria essa cópia. A notícia local, sem `origem_central`, não entra nessa recriação. Edição local continua congelada.
+- O banco local é amostra. A migration da rede, quando for autorizada em produção, é aditiva. As notícias já existentes ganham `editada_localmente=false` e `origem_central` nulo; título, texto, domínio, preço e assinatura não mudam. Reverter depois de distribuir apaga as tabelas novas e a coluna de origem, e as cópias locais ficam sem o vínculo.
+
+### Auditoria final em 12/10/2026
+
+Branch `evolucao/rede-nacional`, à frente de `96d88e7` pelos cinco commits da rede. Sem push. Sem migration no Postgres do Render.
+
+A revisão de permissão, feita por teste de URL, ficou assim: usuário comum e editor recebem 403 em `/master/rede/` e no POST de publicar ou retirar. Autor recebe 404 ao abrir ou excluir a cópia da rede e não a vê na lista. Moderador recebe 403 na edição. Editor de outro portal recebe 404 no host dele e 403 no host do vizinho. A URL pública da cópia no host errado responde 404. Excluir a pauta local não apaga a cópia da rede nem a cópia do outro portal.
+
+O comando `publicar_rede_agendada` publicou o item vencido, devolveu zero na segunda execução e deixou o item futuro como agendado.
+
+`sqlmigrate` nesta máquina imprime SQL de SQLite, com recriação de tabela. No PostgreSQL as mesmas operações são `ALTER TABLE` e índice único parcial `WHERE origem_central_id IS NOT NULL`. Não houve cópia do Postgres de produção para ensaiar. `makemigrations --check` pede uma `0015` que só renomeia índices de analytics, por diferença de hash entre a versão local do Django (5.1.6) e as migrations já gravadas. Essa `0015` não foi criada e não deve ir para produção.
+
+Correções desta auditoria, ainda sem commit: o `SELECT FOR UPDATE` ordena por `pk` para não travar o portal no PostgreSQL; id de distribuição que não é número não vai para a consulta; agendar passa a gravar auditoria.
+
+Testes desta auditoria: `plataforma.tests_rede` com 16 testes, OK, em 10,9 s. Suíte completa: **356 testes, OK**, em 77,9 s, Django 5.1.6. O ruído da saída continua sendo Resend 422/403, e-mail não configurado, o aviso de paginação de `Portal` e a falha injetada `disco indisponivel`.
 
 ### Como validar localmente
 

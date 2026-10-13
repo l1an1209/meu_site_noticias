@@ -292,9 +292,12 @@ def indicadores_rede():
 
 
 def _obter_distribuicao(central, portal):
+    # order_by('pk') tira o JOIN de portal__nome. No PostgreSQL, FOR UPDATE
+    # com esse JOIN pode travar a linha do portal ou ser recusado.
     dist = (
         DistribuicaoNoticia.objects.select_for_update()
         .filter(noticia_central=central, portal=portal)
+        .order_by('pk')
         .first()
     )
     if dist is not None:
@@ -309,6 +312,7 @@ def _obter_distribuicao(central, portal):
     except IntegrityError:
         return (
             DistribuicaoNoticia.objects.select_for_update()
+            .order_by('pk')
             .get(noticia_central=central, portal=portal)
         )
 

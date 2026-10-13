@@ -131,8 +131,10 @@ class MasterRedeDetailView(MasterRequiredMixin, View):
             noticia.save(update_fields=['status', 'atualizado_em'])
             messages.success(request, 'Notícia arquivada. As cópias que já estão nos portais continuam no ar.')
         elif acao == 'retomar':
-            dist_id = request.POST.get('distribuicao') or None
-            if dist_id and not noticia.distribuicoes.filter(pk=dist_id).exists():
+            dist_id, invalido = _id_distribuicao(request.POST.get('distribuicao'))
+            if invalido or (
+                dist_id and not noticia.distribuicoes.filter(pk=dist_id).exists()
+            ):
                 messages.error(request, 'Essa distribuição não pertence a esta notícia.')
             else:
                 retomar_falhas(noticia, dist_id)
@@ -176,6 +178,7 @@ class MasterRedeDetailView(MasterRequiredMixin, View):
                 request,
                 'Horário guardado. A saída depende do comando publicar_rede_agendada, ou use Publicar agora.',
             )
+            log_audit(request, 'rede_agendar', objeto='NoticiaCentral', objeto_id=noticia.pk)
             return redirect('master_rede_detalhe', pk=noticia.pk)
         resultados = distribuir(noticia, destinos)
         ok = sum(1 for item in resultados if item.status == DistribuicaoNoticia.STATUS_PUBLICADO)
@@ -243,3 +246,13 @@ class MasterRedeDetailView(MasterRequiredMixin, View):
             'status_publicado': DistribuicaoNoticia.STATUS_PUBLICADO,
             'status_falhou': DistribuicaoNoticia.STATUS_FALHOU,
         }
+
+
+def _id_distribuicao(valor):
+    """Converte o id enviado pelo navegador. Texto inválido não vira consulta ao banco."""
+    if not valor:
+        return None, False
+    try:
+        return int(valor), False
+    except (TypeError, ValueError):
+        return None, True

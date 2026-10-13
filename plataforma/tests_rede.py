@@ -276,6 +276,25 @@ class RedeNoticiasTests(TestCase):
         self.assertEqual(central.status, NoticiaCentral.STATUS_PUBLICADA)
         self.assertTrue(Noticia.all_objects.filter(origem_central=central, portal=self.saopaulo).exists())
         self.assertFalse(Noticia.all_objects.filter(origem_central=central, portal=self.vilhena).exists())
+        antes = Noticia.all_objects.filter(origem_central=central).count()
+        call_command('publicar_rede_agendada')
+        central.refresh_from_db()
+        self.assertEqual(central.status, NoticiaCentral.STATUS_PUBLICADA)
+        self.assertEqual(Noticia.all_objects.filter(origem_central=central).count(), antes)
+        futura = self._central(
+            titulo='Ainda não saiu',
+            status=NoticiaCentral.STATUS_AGENDADA,
+            alcance=NoticiaCentral.ALCANCE_NACIONAL,
+        )
+        futura.modo_destino = NoticiaCentral.MODO_CIDADE
+        futura.filtro_cidade = 'São Paulo'
+        futura.filtro_estado = 'SP'
+        futura.agendado_para = timezone.now() + timedelta(hours=2)
+        futura.save()
+        call_command('publicar_rede_agendada')
+        futura.refresh_from_db()
+        self.assertEqual(futura.status, NoticiaCentral.STATUS_AGENDADA)
+        self.assertFalse(Noticia.all_objects.filter(origem_central=futura).exists())
 
     def test_rascunho_nao_distribui_e_formulario_rejeita_imagem_invalida(self):
         central = self._central(status=NoticiaCentral.STATUS_RASCUNHO)
@@ -310,8 +329,13 @@ class RedeNoticiasTests(TestCase):
         self._post_publicar(central, portais=[self.vilhena.pk])
         copia = Noticia.all_objects.get(origem_central=central)
         self.assertTrue(copia.imagem)
+        self.assertTrue(copia.imagem.name.startswith(f'portais/{self.vilhena.slug}/noticias/'))
+        self.assertEqual(copia.categoria.portal_id, self.vilhena.pk)
+        self.assertEqual(copia.categoria.nome, 'Cidade')
         pagina = self.client.get(reverse('detalhe', args=[copia.pk]), HTTP_HOST='noticias-vilhena.test')
         self.assertContains(pagina, 'Ponte sobre o rio')
+        outra = self.client.get(reverse('detalhe', args=[copia.pk]), HTTP_HOST='noticias-cacoal.test')
+        self.assertEqual(outra.status_code, 404)
 
     def test_retirar_remove_somente_copia_nao_editada(self):
         central = self._central()
@@ -347,6 +371,94 @@ class RedeNoticiasTests(TestCase):
         home = self.client.get(reverse('master_home'), HTTP_HOST='localhost')
         self.assertContains(home, 'Rede de Notícias')
         self.assertContains(home, 'Visitas de leitores não entram aqui')
+
+    def test_permissoes_de_url_edicao_exclusao_e_isolamento(self):
+        central = self._central()
+        self._post_publicar(central, portais=[self.vilhena.pk, self.cacoal.pk])
+        copia = Noticia.all_objects.get(origem_central=central, portal=self.vilhena)
+        local = Noticia.all_objects.create(
+            portal=self.vilhena, titulo='Pauta só de Vilhena', conteudo='não sai daqui',
+        )
+        editor = User.objects.create_user(username='editor.vilhena', password='chave-teste')
+        autor = User.objects.create_user(username='autor.vilhena', password='chave-teste')
+        moderador = User.objects.create_user(username='mod.vilhena', password='chave-teste')
+        outro = User.objects.create_user(username='editor.cacoal', password='chave-teste')
+        Membership.objects.create(usuario=editor, portal=self.vilhena, papel=Membership.PAPEL_EDITOR, ativo=True)
+        Membership.objects.create(usuario=autor, portal=self.vilhena, papel=Membership.PAPEL_AUTOR, ativo=True)
+        Membership.objects.create(usuario=moderador, portal=self.vilhena, papel=Membership.PAPEL_MODERADOR, ativo=True)
+        Membership.objects.create(usuario=outro, portal=self.cacoal, papel=Membership.PAPEL_EDITOR, ativo=True)
+
+        self.client.force_login(self.comum)
+        negado = self.client.post(reverse('master_rede_detalhe', args=[central.pk]), {
+            'acao': 'publicar',
+            'modo_destino': 'todos',
+        }, HTTP_HOST='localhost')
+        self.assertEqual(negado.status_code, 403)
+        self.client.force_login(editor)
+        for nome in ('master_rede', 'master_rede_detalhe', 'master_rede_editar', 'master_rede_previa'):
+            resp = self.client.get(reverse(nome, args=[central.pk]) if nome != 'master_rede' else reverse(nome), HTTP_HOST='noticias-vilhena.test')
+            self.assertEqual(resp.status_code, 403, nome)
+        self.client.post(reverse('master_rede_detalhe', args=[central.pk]), {
+            'acao': 'retirar',
+        }, HTTP_HOST='noticias-vilhena.test')
+        self.assertTrue(Noticia.all_objects.filter(pk=copia.pk).exists())
+
+        self.client.force_login(autor)
+        self.assertEqual(
+            self.client.get(reverse('app_noticia_editar', args=[copia.pk]), HTTP_HOST='noticias-vilhena.test').status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.post(reverse('app_noticia_excluir', args=[copia.pk]), HTTP_HOST='noticias-vilhena.test').status_code,
+            404,
+        )
+        self.assertNotContains(
+            self.client.get(reverse('app_noticias'), HTTP_HOST='noticias-vilhena.test'),
+            'Obra na ponte',
+        )
+        self.client.force_login(moderador)
+        self.assertEqual(
+            self.client.get(reverse('app_noticia_editar', args=[copia.pk]), HTTP_HOST='noticias-vilhena.test').status_code,
+            403,
+        )
+
+        self.client.force_login(outro)
+        self.assertEqual(
+            self.client.get(reverse('app_noticia_editar', args=[copia.pk]), HTTP_HOST='noticias-cacoal.test').status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.post(reverse('app_noticia_excluir', args=[copia.pk]), HTTP_HOST='noticias-vilhena.test').status_code,
+            403,
+        )
+        self.assertTrue(Noticia.all_objects.filter(pk=copia.pk).exists())
+
+        self.client.force_login(editor)
+        editado = self.client.post(reverse('app_noticia_editar', args=[copia.pk]), {
+            'titulo': 'Editor reescreveu',
+            'resumo': copia.resumo,
+            'conteudo': 'Texto do editor.',
+            'autor': copia.autor,
+            'categoria': copia.categoria_id,
+        }, HTTP_HOST='noticias-vilhena.test')
+        self.assertEqual(editado.status_code, 302)
+        copia.refresh_from_db()
+        self.assertTrue(copia.editada_localmente)
+        self.assertEqual(copia.titulo, 'Editor reescreveu')
+        self.client.post(reverse('app_noticia_excluir', args=[local.pk]), HTTP_HOST='noticias-vilhena.test')
+        self.assertFalse(Noticia.all_objects.filter(pk=local.pk).exists())
+        self.assertTrue(Noticia.all_objects.filter(pk=copia.pk).exists())
+        self.assertTrue(Noticia.all_objects.filter(origem_central=central, portal=self.cacoal).exists())
+
+        self.client.force_login(self.master)
+        invalido = self.client.post(reverse('master_rede_detalhe', args=[central.pk]), {
+            'acao': 'retomar',
+            'distribuicao': 'nao-e-numero',
+        }, HTTP_HOST='localhost', follow=True)
+        self.assertEqual(invalido.status_code, 200)
+        self.assertContains(invalido, 'não pertence')
+        copia.refresh_from_db()
+        self.assertEqual(copia.titulo, 'Editor reescreveu')
 
 
 @override_settings(
