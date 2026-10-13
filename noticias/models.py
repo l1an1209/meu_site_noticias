@@ -105,6 +105,7 @@ class Noticia(models.Model):
         default=False,
         help_text='Se o portal alterou o texto, a rede não substitui esta cópia.',
     )
+    atualizado_em = models.DateTimeField(null=True, blank=True)
 
     objects = TenantManager()
     all_objects = models.Manager()
@@ -175,6 +176,19 @@ class Noticia(models.Model):
     def save(self, *args, **kwargs):
         if not getattr(self, '_optimizing', False):
             assign_default_portal(self)
+        if self.pk and not getattr(self, '_optimizing', False):
+            antigo = type(self).all_objects.filter(pk=self.pk).values(
+                'titulo', 'resumo', 'conteudo', 'autor', 'categoria_id',
+            ).first()
+            if antigo and (
+                antigo['titulo'] != self.titulo
+                or antigo['resumo'] != self.resumo
+                or antigo['conteudo'] != self.conteudo
+                or antigo['autor'] != self.autor
+                or antigo['categoria_id'] != self.categoria_id
+            ):
+                from django.utils import timezone
+                self.atualizado_em = timezone.now()
         if getattr(self, '_optimizing', False):
             super().save(*args, **kwargs)
             return

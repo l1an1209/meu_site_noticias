@@ -15,12 +15,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="{{ site_cor_primaria }}">
     <meta name="description" content="{% block meta_description %}{{ site_description }}{% endblock %}">
-    <link rel="canonical" href="{% block canonical %}{{ request.build_absolute_uri }}{% endblock %}">
+    <link rel="canonical" href="{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">
     <title>{% block title %}{{ site_seo_title }}{% endblock %}</title>
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta property="og:title" content="{% block og_title %}{{ site_seo_title }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ site_description }}{% endblock %}">
-    <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
+    <meta property="og:url" content="{% block og_url %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">
     <meta property="og:image" content="{% block og_image %}{% if site_og_image_abs %}{{ site_og_image_abs }}{% elif site_og_image_url %}{{ request.scheme }}://{{ request.get_host }}{{ site_og_image_url }}{% endif %}{% endblock %}">
     <meta property="og:locale" content="pt_BR">
     <meta property="og:site_name" content="{% block og_site_name %}{{ site_name }}{% endblock %}">
@@ -222,6 +222,7 @@
                     <a href="{% url 'contribuir' %}" class="btn btn-contribuir btn-sm">Quero publicar</a>
                 </div>
             </div>
+            {% ad_slot 'rodape' %}
             <hr class="border-secondary my-4 opacity-25">
             <p class="text-center small mb-0 opacity-75">© {% now "Y" %} {{ site_name }}{% if site_city %} — {{ site_city }}{% endif %}{% if site_state %}, {{ site_state }}{% endif %}.</p>
         </div>

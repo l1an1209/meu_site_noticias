@@ -16,6 +16,9 @@
   "@type": "NewsArticle",
   "headline": "{{ noticia.titulo|escapejs }}",
   "datePublished": "{{ noticia.data_publicacao|date:'c' }}",
+  "dateModified": "{% if noticia.atualizado_em %}{{ noticia.atualizado_em|date:'c' }}{% else %}{{ noticia.data_publicacao|date:'c' }}{% endif %}",
+  "description": "{{ noticia.resumo_curto|escapejs }}",
+  "mainEntityOfPage": "{{ request.scheme }}://{{ request.get_host }}{{ request.path }}",
   "author": {"@type": "Person", "name": "{{ noticia.autor|default:'Redação'|escapejs }}"},
   "publisher": {"@type": "NewsMediaOrganization", "name": "{{ site_name|escapejs }}"{% if site_logo_url %}, "logo": {"@type": "ImageObject", "url": "{{ request.scheme }}://{{ request.get_host }}{{ site_logo_url }}"}{% endif %}}
 }
