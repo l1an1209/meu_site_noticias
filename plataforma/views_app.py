@@ -33,7 +33,7 @@ from plataforma.services.onboarding import (
     portal_aguarda_confirmacao_local,
     provisionar_portal_gratuito,
 )
-from plataforma.services.rede import marcar_edicao_local
+from plataforma.services.rede import marcar_edicao_local, registrar_exclusao_local
 from plataforma.services.primeiro_acesso import (
     CATEGORIAS, COMPARTILHOU, IDENTIDADE, LIBERADAS, MARCA, VIU,
     adicionar_sugestao, destino_etapa, etapa_primeiro_acesso, garantir_categoria_padrao,
@@ -368,7 +368,10 @@ class AppNoticiaDeleteView(AppAccessMixin, DeleteView):
         return _noticias_do_papel(self.request)
 
     def form_valid(self, form):
-        pk = self.get_object().pk
+        obj = self.get_object()
+        pk = obj.pk
+        if obj.origem_central_id:
+            registrar_exclusao_local(obj)
         messages.warning(self.request, 'Notícia excluída.')
         limpar_cache_portal(self.request.portal)
         log_audit(self.request, 'noticia_excluir', objeto='Noticia', objeto_id=pk)

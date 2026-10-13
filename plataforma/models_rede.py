@@ -127,12 +127,14 @@ class DistribuicaoNoticia(models.Model):
     STATUS_PUBLICADO = 'publicado'
     STATUS_FALHOU = 'falhou'
     STATUS_RETIRADA = 'retirada'
+    STATUS_EXCLUIDA = 'excluida'
     STATUS_CHOICES = (
         (STATUS_PENDENTE, 'Pendente'),
         (STATUS_PROCESSANDO, 'Processando'),
         (STATUS_PUBLICADO, 'Publicado'),
         (STATUS_FALHOU, 'Falhou'),
         (STATUS_RETIRADA, 'Retirada'),
+        (STATUS_EXCLUIDA, 'Excluída pelo portal'),
     )
 
     noticia_central = models.ForeignKey(

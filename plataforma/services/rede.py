@@ -16,11 +16,18 @@ from noticias.models import Categoria, Noticia
 from noticias.utils import limpar_cache_portal
 from plataforma.models import Portal
 from plataforma.models_rede import DistribuicaoNoticia, NoticiaCentral
+from plataforma.services.geografia import mesmo_lugar, mesmo_uf
 
 logger = logging.getLogger(__name__)
 
 MARCA_CREDITOS = '\n\n— Créditos —\n'
 CAMPOS_EDICAO_LOCAL = {'titulo', 'resumo', 'conteudo', 'autor', 'imagem', 'categoria'}
+# Cada portal é uma transação curta. Acima disto a página só registra pendência.
+LIMITE_DISTRIBUICAO_WEB = 40
+_SEM_RECRIAR = (
+    DistribuicaoNoticia.STATUS_RETIRADA,
+    DistribuicaoNoticia.STATUS_EXCLUIDA,
+)
 
 
 def portais_elegiveis():
@@ -69,6 +76,22 @@ def texto_publicado(central):
     return base + MARCA_CREDITOS + '\n'.join(linhas)
 
 
+def _restringir_lugar(destinos, cidade='', estado='', regiao=''):
+    """Filtra em memória. Não grava cidade, UF nem região de volta no portal."""
+    if not (cidade or estado or regiao):
+        return destinos
+    escolhidos = []
+    for portal in destinos:
+        if cidade and not mesmo_lugar(portal.cidade, cidade):
+            continue
+        if estado and not mesmo_uf(portal.estado, estado):
+            continue
+        if regiao and not mesmo_lugar(portal.regiao, regiao):
+            continue
+        escolhidos.append(portal.pk)
+    return destinos.filter(pk__in=escolhidos)
+
+
 def destinos_da_noticia(central):
     """Queryset de portais que a seleção salva realmente alcança, e um aviso se vier vazio."""
     base = portais_elegiveis()
@@ -80,20 +103,20 @@ def destinos_da_noticia(central):
         estado = (central.filtro_estado or '').strip()
         if not estado:
             return base.none(), 'Informe o estado para alcançar os portais dessa UF.'
-        destinos = base.filter(estado__iexact=estado)
+        destinos = _restringir_lugar(base, estado=estado)
         aviso = ''
     elif modo == NoticiaCentral.MODO_CIDADE:
         cidade = (central.filtro_cidade or '').strip()
         estado = (central.filtro_estado or '').strip()
         if not cidade or not estado:
             return base.none(), 'Informe a cidade e a UF para alcançar os portais desse município.'
-        destinos = base.filter(cidade__iexact=cidade, estado__iexact=estado)
+        destinos = _restringir_lugar(base, cidade=cidade, estado=estado)
         aviso = ''
     elif modo == NoticiaCentral.MODO_REGIAO:
         regiao = (central.filtro_regiao or '').strip()
         if not regiao:
             return base.none(), 'Informe a região cadastrada nos portais.'
-        destinos = base.filter(regiao__iexact=regiao)
+        destinos = _restringir_lugar(base, regiao=regiao)
         aviso = ''
     else:
         ids = list(central.portais_destino.values_list('pk', flat=True))
@@ -104,36 +127,62 @@ def destinos_da_noticia(central):
         if central.alcance == NoticiaCentral.ALCANCE_MUNICIPAL:
             if not (central.cidade and central.estado):
                 return base.none(), 'Informe a cidade e a UF da notícia municipal, ou confirme destinos fora da área.'
-            destinos = destinos.filter(cidade__iexact=central.cidade, estado__iexact=central.estado)
+            destinos = _restringir_lugar(destinos, cidade=central.cidade, estado=central.estado)
         elif central.alcance == NoticiaCentral.ALCANCE_ESTADUAL:
             if not central.estado:
                 return base.none(), 'Informe a UF da notícia estadual, ou confirme destinos fora da área.'
-            destinos = destinos.filter(estado__iexact=central.estado)
+            destinos = _restringir_lugar(destinos, estado=central.estado)
 
     if not destinos.exists() and not aviso:
         aviso = 'Nenhum portal ativo elegível corresponde a essa seleção.'
     return destinos.order_by('nome'), aviso
 
 
-def distribuir(central, portais):
-    """Entrega a notícia a cada portal. Falha isolada não interrompe o restante."""
+def distribuir(central, portais, limite=None):
+    """Entrega a notícia a cada portal. Falha isolada não interrompe o restante.
+
+    `limite` vale só para trabalho novo. Cópia já publicada não conta.
+    O que passar do limite fica pendente para o comando `distribuir_rede_pendente`.
+    """
     resultados = []
+    trabalhos = 0
+    adiados = 0
     for portal in portais:
+        if limite is not None and trabalhos >= limite and _vai_trabalhar(central, portal):
+            _marcar_pendente(central, portal)
+            adiados += 1
+            continue
+        if limite is not None and _vai_trabalhar(central, portal):
+            trabalhos += 1
         resultados.append(distribuir_para_portal(central, portal))
-    return resultados
+    return resultados, adiados
 
 
-def distribuir_para_portal(central, portal):
+def distribuir_para_portal(central, portal, forcar=False):
     if not portal_elegivel(portal):
         return _registrar_falha(central, portal, 'Este portal não está elegível para a rede.')
     try:
         with transaction.atomic():
             dist = _obter_distribuicao(central, portal)
             copia = _copia_existente(central, portal, dist)
+            if dist.status in _SEM_RECRIAR and not forcar:
+                return dist
+            if dist.status == DistribuicaoNoticia.STATUS_PUBLICADO and copia is None and not forcar:
+                dist.status = DistribuicaoNoticia.STATUS_EXCLUIDA
+                dist.noticia = None
+                dist.erro = 'O portal excluiu esta cópia. Um envio geral não a recria.'
+                dist.save(update_fields=['status', 'noticia', 'erro', 'atualizado_em'])
+                return dist
             if dist.status == DistribuicaoNoticia.STATUS_PUBLICADO and copia is not None:
                 if dist.noticia_id != copia.pk:
                     dist.noticia = copia
                     dist.save(update_fields=['noticia', 'atualizado_em'])
+                return dist
+            if copia is not None and copia.editada_localmente:
+                dist.noticia = copia
+                dist.status = DistribuicaoNoticia.STATUS_PUBLICADO
+                dist.erro = ''
+                dist.save(update_fields=['noticia', 'status', 'erro', 'atualizado_em'])
                 return dist
             dist.status = DistribuicaoNoticia.STATUS_PROCESSANDO
             dist.tentativas += 1
@@ -231,7 +280,66 @@ def retomar_falhas(central, distribuicao_id=None):
     qs = central.distribuicoes.filter(status=DistribuicaoNoticia.STATUS_FALHOU).select_related('portal')
     if distribuicao_id:
         qs = qs.filter(pk=distribuicao_id)
-    return distribuir(central, [item.portal for item in qs])
+    resultados, _adiados = distribuir(central, [item.portal for item in qs])
+    return resultados
+
+
+def reenviar_distribuicao(central, distribuicao_id):
+    """Recria só a entrega retirada ou excluída que o Master apontar."""
+    dist = (
+        central.distribuicoes.select_related('portal')
+        .filter(pk=distribuicao_id, status__in=_SEM_RECRIAR)
+        .first()
+    )
+    if dist is None:
+        return None
+    return distribuir_para_portal(central, dist.portal, forcar=True)
+
+
+def processar_pendentes(limite=None):
+    """Continua entregas deixadas pendentes pelo limite da página."""
+    qs = (
+        DistribuicaoNoticia.objects.filter(status=DistribuicaoNoticia.STATUS_PENDENTE)
+        .select_related('noticia_central', 'portal')
+        .order_by('pk')
+    )
+    if limite:
+        qs = qs[:limite]
+    feitos = 0
+    for dist in qs:
+        distribuir_para_portal(dist.noticia_central, dist.portal)
+        feitos += 1
+    return feitos
+
+
+def registrar_exclusao_local(noticia):
+    """Guarda que o portal apagou a cópia. Não mexe em notícia sem origem da rede."""
+    if not getattr(noticia, 'origem_central_id', None) or not noticia.portal_id:
+        return None
+    dist = DistribuicaoNoticia.objects.filter(
+        noticia_central_id=noticia.origem_central_id,
+        portal_id=noticia.portal_id,
+    ).first()
+    if dist is None:
+        try:
+            with transaction.atomic():
+                dist = DistribuicaoNoticia.objects.create(
+                    noticia_central_id=noticia.origem_central_id,
+                    portal_id=noticia.portal_id,
+                    status=DistribuicaoNoticia.STATUS_EXCLUIDA,
+                    erro='O portal excluiu esta cópia. Um envio geral não a recria.',
+                )
+            return dist
+        except IntegrityError:
+            dist = DistribuicaoNoticia.objects.get(
+                noticia_central_id=noticia.origem_central_id,
+                portal_id=noticia.portal_id,
+            )
+    dist.status = DistribuicaoNoticia.STATUS_EXCLUIDA
+    dist.noticia = None
+    dist.erro = 'O portal excluiu esta cópia. Um envio geral não a recria.'
+    dist.save(update_fields=['status', 'noticia', 'erro', 'atualizado_em'])
+    return dist
 
 
 def publicar_agendadas(agora=None):
@@ -251,7 +359,7 @@ def publicar_agendadas(agora=None):
                 central.ultimo_erro = aviso or 'Nenhum portal elegível no horário agendado.'
                 central.save(update_fields=['status', 'ultimo_erro', 'atualizado_em'])
                 continue
-            resultados = distribuir(central, destinos)
+            resultados, _adiados = distribuir(central, destinos)
             if not any(item.status == DistribuicaoNoticia.STATUS_PUBLICADO for item in resultados):
                 central.ultimo_erro = 'Nenhuma entrega foi concluída no horário agendado.'
                 central.status = NoticiaCentral.STATUS_REVISAO
@@ -289,6 +397,32 @@ def indicadores_rede():
             .order_by('-publicado_em', '-pk')[:5]
         ),
     }
+
+
+def _vai_trabalhar(central, portal):
+    dist = DistribuicaoNoticia.objects.filter(noticia_central=central, portal=portal).first()
+    if dist is None:
+        return portal_elegivel(portal)
+    if dist.status in _SEM_RECRIAR:
+        return False
+    if dist.status == DistribuicaoNoticia.STATUS_PUBLICADO:
+        return _copia_existente(central, portal, dist) is None
+    return True
+
+
+def _marcar_pendente(central, portal):
+    dist = DistribuicaoNoticia.objects.filter(noticia_central=central, portal=portal).first()
+    if dist is not None:
+        return dist
+    try:
+        with transaction.atomic():
+            return DistribuicaoNoticia.objects.create(
+                noticia_central=central,
+                portal=portal,
+                status=DistribuicaoNoticia.STATUS_PENDENTE,
+            )
+    except IntegrityError:
+        return DistribuicaoNoticia.objects.get(noticia_central=central, portal=portal)
 
 
 def _obter_distribuicao(central, portal):

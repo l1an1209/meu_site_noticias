@@ -13,7 +13,9 @@ from plataforma.services.rede import (
     destinos_da_noticia,
     distribuir,
     indicadores_rede,
+    LIMITE_DISTRIBUICAO_WEB,
     portais_elegiveis,
+    reenviar_distribuicao,
     retirar_copias_nao_editadas,
     retomar_falhas,
 )
@@ -139,6 +141,15 @@ class MasterRedeDetailView(MasterRequiredMixin, View):
             else:
                 retomar_falhas(noticia, dist_id)
                 messages.success(request, 'Tentativa refeita para as distribuições com falha.')
+        elif acao == 'reenviar':
+            dist_id, invalido = _id_distribuicao(request.POST.get('distribuicao'))
+            dist = None if invalido or not dist_id else reenviar_distribuicao(noticia, dist_id)
+            if dist is None:
+                messages.error(request, 'Essa distribuição não pode ser reenviada.')
+            elif dist.status == DistribuicaoNoticia.STATUS_PUBLICADO:
+                messages.success(request, 'Cópia enviada de novo para este portal.')
+            else:
+                messages.error(request, dist.erro or 'O reenvio não foi concluído.')
         else:
             messages.error(request, 'Ação não reconhecida.')
         log_audit(request, f'rede_{acao}', objeto='NoticiaCentral', objeto_id=noticia.pk)
@@ -180,9 +191,11 @@ class MasterRedeDetailView(MasterRequiredMixin, View):
             )
             log_audit(request, 'rede_agendar', objeto='NoticiaCentral', objeto_id=noticia.pk)
             return redirect('master_rede_detalhe', pk=noticia.pk)
-        resultados = distribuir(noticia, destinos)
+        resultados, adiados = distribuir(
+            noticia, destinos, limite=LIMITE_DISTRIBUICAO_WEB,
+        )
         ok = sum(1 for item in resultados if item.status == DistribuicaoNoticia.STATUS_PUBLICADO)
-        falhas = len(resultados) - ok
+        falhas = sum(1 for item in resultados if item.status == DistribuicaoNoticia.STATUS_FALHOU)
         if ok:
             noticia.status = NoticiaCentral.STATUS_PUBLICADA
             noticia.publicado_em = timezone.now()
@@ -199,6 +212,12 @@ class MasterRedeDetailView(MasterRequiredMixin, View):
                 messages.success(request, f'Notícia distribuída para {ok} portais.')
             if falhas:
                 messages.warning(request, f'{falhas} portais falharam. O erro está na lista de entregas.')
+            if adiados:
+                messages.warning(
+                    request,
+                    f'{adiados} portais ficaram pendentes para não alongar esta página. '
+                    'Rode: py -3 manage.py distribuir_rede_pendente',
+                )
         else:
             noticia.ultimo_erro = 'Nenhuma entrega foi concluída. Veja o erro de cada portal e tente de novo.'
             noticia.save(update_fields=['ultimo_erro', 'atualizado_em'])
@@ -245,6 +264,8 @@ class MasterRedeDetailView(MasterRequiredMixin, View):
             ),
             'status_publicado': DistribuicaoNoticia.STATUS_PUBLICADO,
             'status_falhou': DistribuicaoNoticia.STATUS_FALHOU,
+            'status_excluida': DistribuicaoNoticia.STATUS_EXCLUIDA,
+            'status_retirada': DistribuicaoNoticia.STATUS_RETIRADA,
         }
 
 

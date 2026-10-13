@@ -460,6 +460,105 @@ class RedeNoticiasTests(TestCase):
         copia.refresh_from_db()
         self.assertEqual(copia.titulo, 'Editor reescreveu')
 
+    def test_exclusao_e_retirada_nao_recriam_sem_reenvio_explicito(self):
+        from django.core.management import call_command as comando
+        central = self._central()
+        self._post_publicar(central, portais=[self.vilhena.pk, self.cacoal.pk])
+        copia = Noticia.all_objects.get(origem_central=central, portal=self.vilhena)
+        local = Noticia.all_objects.create(
+            portal=self.vilhena, titulo='Pauta local intacta', conteudo='fora da rede',
+        )
+        editor = User.objects.create_user(username='editor.exclui', password='chave-teste')
+        Membership.objects.create(usuario=editor, portal=self.vilhena, papel=Membership.PAPEL_EDITOR, ativo=True)
+        self.client.force_login(editor)
+        self.client.post(
+            reverse('app_noticia_excluir', args=[copia.pk]),
+            HTTP_HOST='noticias-vilhena.test',
+        )
+        self.assertFalse(Noticia.all_objects.filter(pk=copia.pk).exists())
+        self.assertTrue(Noticia.all_objects.filter(pk=local.pk).exists())
+        self.assertTrue(Noticia.all_objects.filter(origem_central=central, portal=self.cacoal).exists())
+        dist = DistribuicaoNoticia.objects.get(noticia_central=central, portal=self.vilhena)
+        self.assertEqual(dist.status, DistribuicaoNoticia.STATUS_EXCLUIDA)
+        self.client.force_login(self.master)
+        self._post_publicar(central, portais=[self.vilhena.pk, self.cacoal.pk])
+        self.assertFalse(Noticia.all_objects.filter(origem_central=central, portal=self.vilhena).exists())
+        self.assertEqual(
+            Noticia.all_objects.filter(origem_central=central, portal=self.cacoal).count(),
+            1,
+        )
+        resp = self.client.post(reverse('master_rede_detalhe', args=[central.pk]), {
+            'acao': 'reenviar',
+            'distribuicao': dist.pk,
+        }, HTTP_HOST='localhost', follow=True)
+        self.assertContains(resp, 'enviada de novo')
+        self.assertEqual(
+            Noticia.all_objects.filter(origem_central=central, portal=self.vilhena).count(),
+            1,
+        )
+        outra = self._central(titulo='Para retirar')
+        self._post_publicar(outra, portais=[self.cacoal.pk])
+        self.client.post(reverse('master_rede_detalhe', args=[outra.pk]), {
+            'acao': 'retirar',
+        }, HTTP_HOST='localhost')
+        self._post_publicar(outra, portais=[self.cacoal.pk])
+        self.assertFalse(Noticia.all_objects.filter(origem_central=outra).exists())
+        retirada = DistribuicaoNoticia.objects.get(noticia_central=outra, portal=self.cacoal)
+        self.client.post(reverse('master_rede_detalhe', args=[outra.pk]), {
+            'acao': 'reenviar',
+            'distribuicao': retirada.pk,
+        }, HTTP_HOST='localhost')
+        self.assertTrue(Noticia.all_objects.filter(origem_central=outra, portal=self.cacoal).exists())
+        self.assertTrue(Noticia.all_objects.filter(pk=local.pk).exists())
+
+    def test_normaliza_uf_e_cidade_sem_gravar_o_portal(self):
+        self.vilhena.estado = 'Rondônia'
+        self.vilhena.cidade = 'Ji-Paraná'
+        self.vilhena.save(update_fields=['estado', 'cidade'])
+        self._portal('noticias-parana', 'Curitiba', 'Paraná')
+        self._portal('noticias-rio-branco', 'Rio Branco', 'AC')
+        central = self._central(titulo='Chuva em Rondônia', alcance=NoticiaCentral.ALCANCE_NACIONAL, cidade='', estado='')
+        self._post_publicar(central, modo_destino='estado', filtro_estado='RO')
+        self.vilhena.refresh_from_db()
+        self.assertEqual(self.vilhena.estado, 'Rondônia')
+        slugs = set(Noticia.all_objects.filter(origem_central=central).values_list('portal__slug', flat=True))
+        self.assertIn('noticias-vilhena', slugs)
+        self.assertIn('noticias-cacoal', slugs)
+        self.assertNotIn('noticias-parana', slugs)
+        self.assertNotIn('noticias-rio-branco', slugs)
+        municipal = self._central(titulo='Feira de Ji-Paraná', alcance=NoticiaCentral.ALCANCE_NACIONAL)
+        self._post_publicar(
+            municipal, modo_destino='cidade', filtro_cidade='ji parana', filtro_estado='RO',
+        )
+        self.assertEqual(
+            set(Noticia.all_objects.filter(origem_central=municipal).values_list('portal__slug', flat=True)),
+            {'noticias-vilhena', 'noticiasjiparana'},
+        )
+        rio = self._central(titulo='Não é Rio Branco', alcance=NoticiaCentral.ALCANCE_NACIONAL)
+        self._post_publicar(rio, modo_destino='cidade', filtro_cidade='Rio', filtro_estado='AC')
+        self.assertFalse(Noticia.all_objects.filter(origem_central=rio).exists())
+
+    def test_limite_da_pagina_deixa_pendente_e_o_comando_continua(self):
+        central = self._central()
+        with patch('plataforma.views_rede.LIMITE_DISTRIBUICAO_WEB', 1):
+            self._post_publicar(central, portais=[self.vilhena.pk, self.cacoal.pk])
+        self.assertEqual(Noticia.all_objects.filter(origem_central=central).count(), 1)
+        self.assertEqual(
+            DistribuicaoNoticia.objects.filter(
+                noticia_central=central, status=DistribuicaoNoticia.STATUS_PENDENTE,
+            ).count(),
+            1,
+        )
+        call_command('distribuir_rede_pendente')
+        self.assertEqual(Noticia.all_objects.filter(origem_central=central).count(), 2)
+        self.assertFalse(
+            DistribuicaoNoticia.objects.filter(
+                noticia_central=central, status=DistribuicaoNoticia.STATUS_PENDENTE,
+            ).exists(),
+        )
+        call_command('distribuir_rede_pendente')
+        self.assertEqual(Noticia.all_objects.filter(origem_central=central).count(), 2)
+
 
 @override_settings(
     ALLOWED_HOSTS=['*'],
