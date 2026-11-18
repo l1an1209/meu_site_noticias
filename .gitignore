@@ -22,3 +22,8 @@ db.sqlite3
 *.log
 .DS_Store
 Thumbs.db
+
+# Backups e cópias de trabalho (nunca versionar dumps de banco)
+backups/
+*.bak
+.backup-*/
