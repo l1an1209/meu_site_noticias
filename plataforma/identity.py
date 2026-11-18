@@ -1,6 +1,12 @@
 import json
 
 
+def _json_ld_seguro(dados):
+    """JSON dentro de <script>: escapa < > & para impedir fechamento do bloco."""
+    texto = json.dumps(dados, ensure_ascii=False)
+    return texto.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
+
+
 def _rede_publicidade(portal, request):
     from plataforma.services.publicidade import payload_publicidade
     return payload_publicidade(portal, request)
@@ -120,6 +126,6 @@ def identidade_do_portal(portal, request=None):
         'site_adsense_client_id': portal.adsense_client_id,
         'rede_publicidade': _rede_publicidade(portal, request),
         'site_texto_rodape': portal.texto_rodape,
-        'site_json_ld': json.dumps(_clean(org), ensure_ascii=False),
+        'site_json_ld': _json_ld_seguro(_clean(org)),
         'portal': portal,
     }

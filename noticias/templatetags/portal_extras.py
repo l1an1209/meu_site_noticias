@@ -3,8 +3,15 @@ from django.core.cache import cache
 from django.conf import settings
 from ..models import Anuncio
 from ..utils import cache_key_portal
+from plataforma.html_seguro import sanitizar_codigo_anuncio
 
 register = template.Library()
+
+
+@register.filter
+def anuncio_seguro(valor):
+    """HTML de anúncio sanitizado na saída (o original continua no banco)."""
+    return sanitizar_codigo_anuncio(valor)
 
 
 @register.simple_tag(takes_context=True)

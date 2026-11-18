@@ -102,7 +102,7 @@ class MasterPortaisView(MasterRequiredMixin, ListView):
         status = self.request.GET.get('status')
         if status:
             qs = qs.filter(status=status)
-        return qs
+        return qs.order_by('nome', 'id')
 
 
 class MasterPortalDetailView(MasterRequiredMixin, DetailView):

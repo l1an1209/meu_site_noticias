@@ -3,6 +3,7 @@ Django settings for portal_noticias project.
 Segredos e ambiente vêm de variáveis (.env). Nada confidencial fica hardcoded.
 """
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -54,28 +55,29 @@ CSRF_TRUSTED_ORIGINS_PRODUCAO = (
 
 _load_env_file(BASE_DIR / '.env')
 
-DEBUG = _env_bool('DEBUG', 'true')
+# Padrão seguro: produção nunca sobe com DEBUG ligado por esquecimento.
+# Desenvolvimento local: definir DEBUG=true no .env.
+DEBUG = _env_bool('DEBUG', 'false')
 PRODUCTION = _env_bool('PRODUCTION', 'false')
+_RODANDO_TESTES = 'test' in sys.argv
 
 SECRET_KEY = os.environ.get('SECRET_KEY', '').strip()
 if not SECRET_KEY:
-    if DEBUG and not PRODUCTION:
+    if (DEBUG or _RODANDO_TESTES) and not PRODUCTION:
         SECRET_KEY = 'django-insecure-dev-only-change-in-production'
     else:
         raise ImproperlyConfigured('SECRET_KEY é obrigatória quando DEBUG=False ou PRODUCTION=True.')
 
 if os.environ.get('ALLOWED_HOSTS', '').strip():
     ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS')
-elif DEBUG and not PRODUCTION:
+elif (DEBUG or _RODANDO_TESTES) and not PRODUCTION:
     ALLOWED_HOSTS = ['*']
-elif PRODUCTION:
-    ALLOWED_HOSTS = list(ALLOWED_HOSTS_PRODUCAO)
 else:
-    ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+    ALLOWED_HOSTS = list(ALLOWED_HOSTS_PRODUCAO)
 
 if os.environ.get('CSRF_TRUSTED_ORIGINS', '').strip():
     CSRF_TRUSTED_ORIGINS = _env_list('CSRF_TRUSTED_ORIGINS')
-elif PRODUCTION:
+elif not DEBUG or PRODUCTION:
     CSRF_TRUSTED_ORIGINS = list(CSRF_TRUSTED_ORIGINS_PRODUCAO)
 else:
     CSRF_TRUSTED_ORIGINS = []
