@@ -78,8 +78,21 @@ def contexto_meu_plano(portal):
         'noticias_mes': _medidor(noticias_mes, atual.max_noticias_mes if atual else None),
     }
 
+    from plataforma.recursos import CATALOGO, recursos_do_plano
+    matriz = [
+        {'recurso': r, 'planos': [r.codigo in recursos_do_plano(i['plano']) for i in vitrine]}
+        for r in CATALOGO
+    ]
+    for item in vitrine:
+        incluidos = recursos_do_plano(item['plano'])
+        item['n_recursos'] = sum(1 for r in CATALOGO if r.codigo in incluidos)
+
+    indice_atual = next((i for i, item in enumerate(vitrine) if item['atual']), -1)
+
     return {
         'vitrine': vitrine,
+        'indice_atual': indice_atual,
+        'matriz_recursos': matriz,
         'uso': uso,
         'pode_upgrade': pode_upgrade,
         'tem_superior': any(item['superior'] for item in vitrine),

@@ -254,6 +254,47 @@ class ConfigForm(forms.ModelForm):
         }
 
 
+class PlanoMasterForm(forms.ModelForm):
+    """Edição de plano no Master, com os recursos como caixas de seleção."""
+
+    recursos_habilitados = forms.MultipleChoiceField(
+        label='Recursos incluídos neste plano',
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        help_text='O que o plano libera no painel e no site do cliente. Planos inferiores não acessam o que não estiver marcado.',
+    )
+
+    class Meta:
+        model = Plano
+        fields = [
+            'nome', 'descricao', 'recursos', 'preco_mensal', 'ativo', 'ordem',
+            'max_storage_mb', 'max_usuarios', 'max_noticias_mes', 'recursos_habilitados',
+            'kiwify_product_id', 'kiwify_plan_id', 'checkout_url',
+        ]
+        labels = {
+            'recursos': 'Texto de vitrine (um item por linha)',
+            'max_storage_mb': 'Armazenamento (MB)',
+            'max_usuarios': 'Pessoas na equipe',
+            'max_noticias_mes': 'Notícias por mês (vazio = ilimitado)',
+        }
+
+    def __init__(self, *args, **kwargs):
+        from plataforma.recursos import CATALOGO
+        super().__init__(*args, **kwargs)
+        self.fields['recursos_habilitados'].choices = [(r.codigo, f'{r.nome} — {r.descricao}') for r in CATALOGO]
+        for nome, campo in self.fields.items():
+            if nome == 'recursos_habilitados':
+                continue
+            if isinstance(campo.widget, forms.CheckboxInput):
+                campo.widget.attrs.setdefault('class', 'form-check-input')
+            else:
+                campo.widget.attrs.setdefault('class', 'form-control')
+
+    def clean_recursos_habilitados(self):
+        from plataforma.recursos import recursos_validos
+        return recursos_validos(self.cleaned_data.get('recursos_habilitados'))
+
+
 class EquipeForm(forms.Form):
     username = forms.CharField(widget=forms.TextInput(attrs={'class': 'form-control'}))
     email = forms.EmailField(required=False, widget=forms.EmailInput(attrs={'class': 'form-control'}))
@@ -262,6 +303,18 @@ class EquipeForm(forms.Form):
         choices=Membership.PAPEL_CHOICES,
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
+
+    def __init__(self, *args, papeis=None, **kwargs):
+        """`papeis`: papéis que o plano do portal permite. None = todos."""
+        super().__init__(*args, **kwargs)
+        if papeis is not None:
+            self.fields['papel'].choices = [
+                (valor, rotulo) for valor, rotulo in Membership.PAPEL_CHOICES if valor in papeis
+            ]
+            if len(papeis) == 1:
+                self.fields['papel'].help_text = (
+                    'Editor, autor e moderador fazem parte da equipe editorial, disponível em planos superiores.'
+                )
 
     def clean_username(self):
         username = self.cleaned_data['username']
@@ -276,8 +329,8 @@ class EquipeForm(forms.Form):
 
     def clean(self):
         cleaned = super().clean()
-        if cleaned.get('papel') not in dict(Membership.PAPEL_CHOICES):
-            self.add_error('papel', 'Papel inválido.')
+        if cleaned.get('papel') not in dict(self.fields['papel'].choices):
+            self.add_error('papel', 'Papel inválido para o plano deste portal.')
         return cleaned
 
 

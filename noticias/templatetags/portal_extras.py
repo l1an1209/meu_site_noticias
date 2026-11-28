@@ -39,18 +39,23 @@ def ad_slot(context, slot):
     from plataforma.services.campanha import campanha_ativa, registrar_impressao, slot_liberado
     if portal is not None and not slot_liberado(portal, slot):
         return {'anuncio': None, 'slot': slot, 'rede': None, 'campanha': None}
-    campanha = campanha_ativa(portal, slot) if portal is not None else None
+    # Anúncio e campanha do próprio portal são recurso de plano. A rede segue o Master.
+    from plataforma.recursos import tem_recurso
+    propria = portal is not None and tem_recurso(portal, 'publicidade_propria')
+    campanha = campanha_ativa(portal, slot) if propria else None
     if campanha is not None:
         registrar_impressao(request, campanha)
         return {'anuncio': None, 'slot': slot, 'rede': None, 'campanha': campanha}
-    cache_key = cache_key_portal(f'anuncio_{slot}', portal)
-    anuncio = cache.get(cache_key)
-    if anuncio is None:
-        try:
-            anuncio = Anuncio.objects.get(slot=slot)
-        except Anuncio.DoesNotExist:
-            anuncio = None
-        cache.set(cache_key, anuncio, 120)
+    anuncio = None
+    if propria:
+        cache_key = cache_key_portal(f'anuncio_{slot}', portal)
+        anuncio = cache.get(cache_key)
+        if anuncio is None:
+            try:
+                anuncio = Anuncio.objects.get(slot=slot)
+            except Anuncio.DoesNotExist:
+                anuncio = None
+            cache.set(cache_key, anuncio, 120)
     rede = context.get('rede_publicidade') or {}
     posicoes = rede.get('posicoes') or []
     if rede.get('exibir') and slot in posicoes:

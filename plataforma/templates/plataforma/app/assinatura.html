@@ -109,7 +109,7 @@
 
     <div class="plan-table-wrap">
         <table class="plan-table">
-            <caption>Limites lado a lado</caption>
+            <caption>Limites e recursos lado a lado</caption>
             <thead>
                 <tr><th scope="col">Recurso</th>{% for item in vitrine %}<th scope="col"{% if item.atual %} class="is-current"{% endif %}>{{ item.plano.nome }}</th>{% endfor %}</tr>
             </thead>
@@ -118,6 +118,12 @@
                 <tr><th scope="row">Armazenamento de mídia</th>{% for item in vitrine %}<td{% if item.atual %} class="is-current"{% endif %}>{{ item.armazenamento }}</td>{% endfor %}</tr>
                 <tr><th scope="row">Pessoas na equipe</th>{% for item in vitrine %}<td{% if item.atual %} class="is-current"{% endif %}>{{ item.usuarios }}</td>{% endfor %}</tr>
                 <tr><th scope="row">Notícias por mês</th>{% for item in vitrine %}<td{% if item.atual %} class="is-current"{% endif %}>{{ item.noticias_mes|default:"Ilimitadas" }}</td>{% endfor %}</tr>
+                {% for linha in matriz_recursos %}
+                <tr>
+                    <th scope="row" title="{{ linha.recurso.descricao }}">{{ linha.recurso.nome }}</th>
+                    {% for tem in linha.planos %}<td{% if forloop.counter0 == indice_atual %} class="is-current"{% endif %}>{% if tem %}<i data-lucide="check" class="plan-yes" aria-label="Incluído"></i>{% else %}<span class="plan-no" aria-label="Não incluído">—</span>{% endif %}</td>{% endfor %}
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>

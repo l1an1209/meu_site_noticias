@@ -90,7 +90,7 @@
             </a>
             <div class="masthead__aside d-none d-lg-flex">
                 <a href="{% url 'experiencia' %}" class="btn-ds-ghost btn btn-sm">Clima ao vivo</a>
-                <a href="{% url 'contribuir' %}" class="btn btn-contribuir btn-sm">Enviar notícia</a>
+                {% if 'envios_leitores' in portal_recursos %}<a href="{% url 'contribuir' %}" class="btn btn-contribuir btn-sm">Enviar notícia</a>{% endif %}
             </div>
         </div>
     </header>
@@ -114,8 +114,8 @@
                         </li>
                         {% endfor %}
                         <li><a href="{% url 'videos' %}" class="cat-nav__link {% if request.resolver_match.url_name == 'videos' %}is-active{% endif %}">Vídeos</a></li>
-                        <li><a href="{% url 'contribuir' %}" class="cat-nav__link cat-nav__link--cta">Publicar</a></li>
-                        {% if user_is_assinante %}
+                        {% if 'envios_leitores' in portal_recursos %}<li><a href="{% url 'contribuir' %}" class="cat-nav__link cat-nav__link--cta">Publicar</a></li>{% endif %}
+                        {% if user_is_assinante and 'conteudo_exclusivo' in portal_recursos %}
                         <li><a href="{% url 'exclusivo' %}" class="cat-nav__link"><i class="fas fa-star me-1"></i>Exclusivo</a></li>
                         {% endif %}
                     </ul>
@@ -205,7 +205,7 @@
                     <h4 class="h6 text-white mb-3">Portal</h4>
                     <ul class="list-unstyled small footer-links">
                         <li class="mb-2"><a href="{% url 'index' %}">Notícias</a></li>
-                        <li class="mb-2"><a href="{% url 'contribuir' %}">Enviar conteúdo</a></li>
+                        {% if 'envios_leitores' in portal_recursos %}<li class="mb-2"><a href="{% url 'contribuir' %}">Enviar conteúdo</a></li>{% endif %}
                         <li class="mb-2"><a href="{% url 'parceria' %}">Parceria</a></li>
                         <li class="mb-2"><a href="{% url 'experiencia' %}">Clima ao vivo</a></li>
                     </ul>
@@ -219,12 +219,13 @@
                         {% if site_twitter %}<li class="mb-2"><a href="{{ site_twitter }}" rel="noopener" target="_blank">X</a></li>{% endif %}
                         {% if site_tiktok %}<li class="mb-2"><a href="{{ site_tiktok }}" rel="noopener" target="_blank">TikTok</a></li>{% endif %}
                     </ul>
-                    <a href="{% url 'contribuir' %}" class="btn btn-contribuir btn-sm">Quero publicar</a>
+                    {% if 'envios_leitores' in portal_recursos %}<a href="{% url 'contribuir' %}" class="btn btn-contribuir btn-sm">Quero publicar</a>{% endif %}
                 </div>
             </div>
             {% ad_slot 'rodape' %}
             <hr class="border-secondary my-4 opacity-25">
             <p class="text-center small mb-0 opacity-75">© {% now "Y" %} {{ site_name }}{% if site_city %} — {{ site_city }}{% endif %}{% if site_state %}, {{ site_state }}{% endif %}.</p>
+            {% if portal and 'remover_marca' not in portal_recursos %}<p class="site-footer__made text-center mb-0"><a href="https://portalnoticias.com.br/?utm_source=portal&amp;utm_medium=selo&amp;utm_campaign={{ portal.slug }}" rel="noopener" target="_blank"><span class="site-footer__made-mark">UP</span> Feito com <strong>PortalUP</strong></a></p>{% endif %}
         </div>
     </footer>
     {% endblock %}

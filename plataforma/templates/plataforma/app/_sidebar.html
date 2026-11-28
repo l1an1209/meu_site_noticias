@@ -49,11 +49,12 @@
         {% else %}
         <div class="nav-label">Redação</div>
         <a href="{% url 'app_home' %}" class="{% if app_active == 'dashboard' %}is-active{% endif %}"><i data-lucide="layout-dashboard"></i> <span>Painel</span></a>
+        <a href="{% url 'app_audiencia' %}" class="{% if app_active == 'audiencia' %}is-active{% endif %}"><i data-lucide="chart-column"></i> <span>Audiência</span>{% if 'estatisticas' not in portal_recursos %}<i data-lucide="lock" class="app-nav__lock" aria-label="Recurso de plano superior"></i>{% endif %}</a>
         <a href="{% url 'app_noticias' %}" class="{% if app_active == 'noticias' %}is-active{% endif %}"><i data-lucide="newspaper"></i> <span>Notícias</span></a>
         <a href="{% url 'app_noticia_nova' %}" class="{% if app_active == 'noticia_nova' %}is-active{% endif %}"><i data-lucide="square-pen"></i> <span>Nova notícia</span></a>
         <a href="{% url 'app_categorias' %}" class="{% if app_active == 'categorias' %}is-active{% endif %}"><i data-lucide="folder"></i> <span>Categorias</span></a>
         <a href="{% url 'app_envios' %}" class="{% if app_active == 'envios' %}is-active{% endif %}">
-            <i data-lucide="inbox"></i> <span>Envios de leitores</span>
+            <i data-lucide="inbox"></i> <span>Envios de leitores</span>{% if 'envios_leitores' not in portal_recursos %}<i data-lucide="lock" class="app-nav__lock" aria-label="Recurso de plano superior"></i>{% endif %}
             {% if envios_pendentes_app %}<span class="ds-badge ms-auto">{{ envios_pendentes_app }}</span>{% endif %}
         </a>
         <div class="nav-label">Biblioteca de mídia</div>
@@ -61,13 +62,13 @@
         <a href="{% url 'app_videos' %}" class="{% if app_active == 'videos' %}is-active{% endif %}"><i data-lucide="video"></i> <span>Vídeos</span></a>
         <a href="{% url 'app_galeria' %}" class="{% if app_active == 'galeria' %}is-active{% endif %}"><i data-lucide="images"></i> <span>Galeria</span></a>
         <div class="nav-label">Receita</div>
-        <a href="{% url 'app_publicidade' %}" class="{% if app_active == 'publicidade' %}is-active{% endif %}"><i data-lucide="megaphone"></i> <span>Anúncios</span></a>
+        <a href="{% url 'app_publicidade' %}" class="{% if app_active == 'publicidade' %}is-active{% endif %}"><i data-lucide="megaphone"></i> <span>Anúncios</span>{% if 'publicidade_propria' not in portal_recursos %}<i data-lucide="lock" class="app-nav__lock" aria-label="Recurso de plano superior"></i>{% endif %}</a>
         <div class="nav-label">Equipe</div>
         <a href="{% url 'app_usuarios' %}" class="{% if app_active == 'usuarios' %}is-active{% endif %}"><i data-lucide="users"></i> <span>Usuários</span></a>
         <a href="{% url 'app_autores' %}" class="{% if app_active == 'autores' %}is-active{% endif %}"><i data-lucide="pen-line"></i> <span>Autores</span></a>
         <div class="nav-label">Portal</div>
         <a href="{% url 'app_aparencia' %}" class="{% if app_active == 'aparencia' %}is-active{% endif %}"><i data-lucide="palette"></i> <span>Personalização</span></a>
-        <a href="{% url 'app_seo' %}" class="{% if app_active == 'seo' %}is-active{% endif %}"><i data-lucide="search-check"></i> <span>SEO</span></a>
+        <a href="{% url 'app_seo' %}" class="{% if app_active == 'seo' %}is-active{% endif %}"><i data-lucide="search-check"></i> <span>SEO</span>{% if 'seo_avancado' not in portal_recursos %}<i data-lucide="lock" class="app-nav__lock" aria-label="Recurso de plano superior"></i>{% endif %}</a>
         <a href="{% url 'app_config' %}" class="{% if app_active == 'config' %}is-active{% endif %}"><i data-lucide="settings"></i> <span>Configurações</span></a>
         <a href="{% url 'app_assinatura' %}" class="{% if app_active == 'assinatura' %}is-active{% endif %}"><i data-lucide="credit-card"></i> <span>Meu plano</span></a>
         <div class="app-nav__foot">

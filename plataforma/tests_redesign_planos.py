@@ -103,7 +103,8 @@ class MeuPlanoTests(TestCase):
         self.assertContains(resp, 'Seu plano')
         self.assertContains(resp, 'Recomendado')
         self.assertContains(resp, reverse('pagina_checkout_plano', args=['profissional']))
-        self.assertContains(resp, 'Limites lado a lado')
+        self.assertContains(resp, 'Limites e recursos lado a lado')
+        self.assertContains(resp, 'Domínio próprio')
 
     def test_pago_nao_recebe_checkout_novo_so_suporte(self):
         self.portal.plano = self.pro

@@ -1817,3 +1817,9 @@ h1, h2, h3, h4, .display-font {
     .mosaic-hero__item { min-height: 160px; }
     .top-strip__clock { display: none; }
 }
+
+/* Selo "Feito com PortalUP" (planos sem remover_marca) */
+.site-footer__made { margin-top: 0.85rem; font-size: 0.75rem; }
+.site-footer__made a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.7rem 0.3rem 0.35rem; border-radius: 999px; color: inherit; opacity: 0.8; text-decoration: none; border: 1px solid rgba(255, 255, 255, 0.18); transition: opacity 0.15s ease; }
+.site-footer__made a:hover { opacity: 1; }
+.site-footer__made-mark { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 0.35rem; background: #0f766e; color: #fff; font-size: 0.55rem; font-weight: 800; letter-spacing: 0.03em; }

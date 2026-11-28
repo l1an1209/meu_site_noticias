@@ -268,6 +268,8 @@ class ContribuicaoCreateView(CreateView):
     def dispatch(self, request, *args, **kwargs):
         from django.conf import settings
         from plataforma.security import throttle_blocked, throttle_response
+        from .mixins import exigir_recurso_publico
+        exigir_recurso_publico(request, 'envios_leitores')
         if request.method == 'POST' and throttle_blocked(
             request,
             'contribuir',

@@ -1,0 +1,20 @@
+{% extends "plataforma/app/base.html" %}
+{% block title %}{{ recurso.nome }}{% endblock %}
+{% block heading %}{{ recurso.nome }}{% endblock %}
+{% block subheading %}Disponível em planos superiores{% endblock %}
+{% block content %}
+<section class="upsell">
+    <div class="upsell__icon"><i data-lucide="{{ recurso.icone }}"></i></div>
+    <span class="upsell__lock"><i data-lucide="lock"></i> Recurso do plano {{ plano_sugerido.nome|default:"superior" }}</span>
+    <h1 class="upsell__title">{{ recurso.nome }}</h1>
+    <p class="upsell__desc">{{ recurso.descricao }}</p>
+    {% if plano_sugerido %}
+    <p class="upsell__plan">Incluído a partir do <strong>{{ plano_sugerido.nome }}</strong>{% if plano_sugerido.preco_mensal %}, por <strong>R$ {{ plano_sugerido.preco_mensal }}/mês</strong>{% endif %}.</p>
+    {% endif %}
+    <div class="upsell__actions">
+        <a class="btn btn-contribuir btn-lg" href="{% url 'app_assinatura' %}#planos"><i data-lucide="sparkles"></i> Ver planos e fazer upgrade</a>
+        <a class="btn btn-ds-ghost btn-lg" href="{% url 'app_ajuda' %}">Falar com o suporte</a>
+    </div>
+    <p class="upsell__note">Seu plano atual: <strong>{{ plano_atual.nome|default:"sem plano" }}</strong>. Mudar de plano não apaga nenhum conteúdo.</p>
+</section>
+{% endblock %}

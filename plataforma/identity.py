@@ -50,10 +50,16 @@ def identidade_vazia():
         'envios_pendentes': 0,
         'user_is_assinante': False,
         'portal': None,
+        'portal_recursos': frozenset(),
+        'portal_tema': 'classico',
     }
 
 
 def identidade_do_portal(portal, request=None):
+    from plataforma.recursos import recursos_do_portal
+    from plataforma.temas import tema_efetivo
+
+    recursos = recursos_do_portal(portal)
     origin = ''
     if request is not None:
         origin = request.build_absolute_uri('/').rstrip('/')
@@ -123,9 +129,12 @@ def identidade_do_portal(portal, request=None):
         'site_youtube': portal.youtube,
         'site_twitter': portal.twitter,
         'site_tiktok': portal.tiktok,
-        'site_adsense_client_id': portal.adsense_client_id,
+        # AdSense próprio é recurso de plano (publicidade_propria).
+        'site_adsense_client_id': portal.adsense_client_id if 'publicidade_propria' in recursos else '',
         'rede_publicidade': _rede_publicidade(portal, request),
         'site_texto_rodape': portal.texto_rodape,
         'site_json_ld': _json_ld_seguro(_clean(org)),
         'portal': portal,
+        'portal_recursos': frozenset(recursos),
+        'portal_tema': tema_efetivo(portal),
     }

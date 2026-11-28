@@ -93,7 +93,11 @@
                     {% if form.autor.errors %}<div class="text-danger small">{{ form.autor.errors }}</div>{% endif %}
                 </div>
                 <div class="form-check mb-2">{{ form.destaque }} <label class="form-check-label">{{ form.destaque.label }}</label></div>
-                <div class="form-check mb-3">{{ form.exclusivo_assinantes }} <label class="form-check-label">{{ form.exclusivo_assinantes.label }}</label></div>
+                {% if pode_exclusivo %}
+                <div class="form-check mb-3">{{ form.exclusivo_assinantes }} <label class="form-check-label" for="{{ form.exclusivo_assinantes.id_for_label }}">{{ form.exclusivo_assinantes.label }}</label></div>
+                {% else %}
+                <a class="nf-lock mb-3" href="{% url 'app_assinatura' %}#planos"><i data-lucide="lock"></i> Exclusivo para assinantes <span>Premium</span></a>
+                {% endif %}
                 {% if form.instance.pk %}
                 <p class="small text-muted mb-0">Publicada em {{ form.instance.data_publicacao|date:"d/m/Y H:i" }}</p>
                 {% else %}

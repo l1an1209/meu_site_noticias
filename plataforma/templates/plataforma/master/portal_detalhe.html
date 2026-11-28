@@ -62,6 +62,39 @@
         <button class="btn btn-ds-ghost">Salvar publicidade</button>
     </form>
 </div>
+<div class="ds-card p-4 mb-3">
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+        <h2 class="h6 mb-0">Recursos do portal</h2>
+        {% if legado %}<span class="ds-badge ds-badge--warn">Legado: acesso completo</span>{% endif %}
+    </div>
+    <p class="small text-muted">Marque recursos extras para conceder a este portal além do plano {{ item.plano.nome|default:"atual" }}. O que já vem no plano aparece como incluído.</p>
+    <form method="post" action="{% url 'master_portal_acao' item.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="recursos">
+        <div class="rec-grid">
+            {% for linha in matriz_recursos %}
+            <label class="rec-item{% if linha.no_plano %} is-plano{% endif %}">
+                <input type="checkbox" class="form-check-input" name="recursos_extras" value="{{ linha.recurso.codigo }}" {% if linha.extra %}checked{% endif %}{% if linha.no_plano %} disabled{% endif %}>
+                <span><strong>{{ linha.recurso.nome }}</strong><small>{% if linha.no_plano %}Incluído no plano{% else %}{{ linha.recurso.descricao }}{% endif %}</small></span>
+            </label>
+            {% endfor %}
+        </div>
+        <button class="btn btn-ds-ghost mt-3">Salvar recursos extras</button>
+    </form>
+</div>
+<div class="ds-card p-4 mb-3">
+    <h2 class="h6">Domínio próprio</h2>
+    <p class="small text-muted mb-2">Aponte o DNS do domínio do cliente para a plataforma antes de salvar. Sem o recurso “Domínio próprio”, o domínio redireciona para {{ item.host_previsto }}.</p>
+    <form method="post" action="{% url 'master_portal_acao' item.pk %}" class="d-flex flex-wrap gap-2 align-items-end">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="dominio">
+        <div class="flex-grow-1" style="max-width: 26rem">
+            <label class="form-label small mb-1" for="custom_domain">Domínio</label>
+            <input id="custom_domain" name="custom_domain" class="form-control" value="{{ item.custom_domain }}" placeholder="www.seujornal.com.br">
+        </div>
+        <button class="btn btn-ds-ghost">Salvar domínio</button>
+    </form>
+</div>
 <div class="ds-card p-4">
     <h2 class="h6">Equipe</h2>
     {% for m in membros %}

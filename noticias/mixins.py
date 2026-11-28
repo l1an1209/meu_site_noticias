@@ -6,6 +6,25 @@ from django.urls import reverse_lazy
 from plataforma.permissions import PAPEIS_MODERACAO, has_portal_role, is_platform_master
 
 
+def exigir_recurso_publico(request, codigo):
+    """Página pública que depende do plano do portal: 404 quando o plano não inclui."""
+    from django.http import Http404
+    from plataforma.recursos import tem_recurso
+
+    portal = getattr(request, 'portal', None)
+    if portal is None or not tem_recurso(portal, codigo):
+        raise Http404('Recurso indisponível neste portal.')
+
+
+class RecursoPublicoMixin:
+    recurso_publico = None
+
+    def dispatch(self, request, *args, **kwargs):
+        if self.recurso_publico:
+            exigir_recurso_publico(request, self.recurso_publico)
+        return super().dispatch(request, *args, **kwargs)
+
+
 class AssinanteRequiredMixin(LoginRequiredMixin):
     login_url = reverse_lazy('entrar')
 

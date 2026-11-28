@@ -1,7 +1,7 @@
 from django.urls import path
 
 from plataforma.views_app import (
-    AppAnuncioCreateView, AppAnuncioUpdateView, AppAparenciaView,
+    AppAnuncioCreateView, AppAnuncioUpdateView, AppAparenciaView, AppAudienciaView,
     AppAprovarEnvioView, AppAssinaturaView, AppAutoresView,
     AppCategoriaCreateView, AppCategoriaDeleteView, AppCategoriaListView,
     AppCategoriaUpdateView, AppComecarView, AppConfigView, AppEnviosView,
@@ -39,6 +39,7 @@ urlpatterns = [
     path('publicidade/nova/', AppAnuncioCreateView.as_view(), name='app_anuncio_novo'),
     path('publicidade/<int:pk>/editar/', AppAnuncioUpdateView.as_view(), name='app_anuncio_editar'),
     path('assinatura/', AppAssinaturaView.as_view(), name='app_assinatura'),
+    path('audiencia/', AppAudienciaView.as_view(), name='app_audiencia'),
     path('seo/', AppSeoView.as_view(), name='app_seo'),
     path('aparencia/', AppAparenciaView.as_view(), name='app_aparencia'),
     path('configuracoes/', AppConfigView.as_view(), name='app_config'),

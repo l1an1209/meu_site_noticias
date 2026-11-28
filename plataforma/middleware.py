@@ -12,6 +12,23 @@ def _path_de_app(path):
     return path.startswith('/app/') or path == '/app' or path.startswith('/painel/')
 
 
+def _dominio_proprio_sem_plano(request, portal):
+    """Domínio próprio é recurso de plano. Sem ele, o domínio redireciona para o
+    endereço da plataforma (o site continua no ar, só muda o endereço)."""
+    if portal is None or not portal.custom_domain or getattr(request, 'is_platform_master', False):
+        return None
+    from django.http import HttpResponseRedirect
+    from plataforma.recursos import tem_recurso
+    from plataforma.urls_portal import _host_de_custom_domain
+    from plataforma.resolvers import _host_only
+
+    if _host_only(request.get_host()) != _host_de_custom_domain(portal.custom_domain):
+        return None
+    if tem_recurso(portal, 'dominio_proprio') or not portal.host_previsto:
+        return None
+    return HttpResponseRedirect(f'https://{portal.host_previsto}{request.get_full_path()}')
+
+
 class TenantMiddleware:
     """Define request.portal a partir do Host e o contexto usado pelos managers."""
 
@@ -38,6 +55,10 @@ class TenantMiddleware:
             ):
                 portal = portal_para_app_em_host_plataforma(request)
                 used_fallback = False
+
+            redirecionar = _dominio_proprio_sem_plano(request, portal)
+            if redirecionar is not None:
+                return redirecionar
 
             request.portal = portal
             request.portal_from_compat_fallback = used_fallback

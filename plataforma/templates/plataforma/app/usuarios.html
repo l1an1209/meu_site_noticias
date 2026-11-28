@@ -2,9 +2,29 @@
 {% block title %}Equipe{% endblock %}
 {% block heading %}Usuários da equipe{% endblock %}
 {% block content %}
-<div class="app-toolbar">
-    <a href="{% url 'app_usuario_novo' %}" class="btn btn-contribuir">Novo membro</a>
+<div class="page-head">
+    <div>
+        <h1>Equipe</h1>
+        <p>Quem pode acessar o painel de {{ site_name }}.</p>
+    </div>
+    <div class="page-head__actions">
+        {% if limite_equipe_atingido %}
+        <a href="{% url 'app_assinatura' %}#planos" class="btn btn-contribuir"><i data-lucide="sparkles"></i> Aumentar equipe</a>
+        {% else %}
+        <a href="{% url 'app_usuario_novo' %}" class="btn btn-contribuir">Novo membro</a>
+        {% endif %}
+    </div>
 </div>
+{% if limite_equipe_atingido %}
+<div class="alert alert-warning">{{ limite_equipe_atingido }}</div>
+{% endif %}
+{% if not equipe_editorial %}
+<a class="plan-hint mb-3" href="{% url 'app_assinatura' %}#planos">
+    <i data-lucide="users"></i>
+    <span><strong>Equipe editorial</strong> Convide editores, autores e moderadores com permissões próprias. Disponível a partir do plano Pro.</span>
+    <em>Ver planos</em>
+</a>
+{% endif %}
 <div class="app-table-wrap">
 <table class="table">
     <thead><tr><th>Usuário</th><th>Papel</th><th>Status</th></tr></thead>

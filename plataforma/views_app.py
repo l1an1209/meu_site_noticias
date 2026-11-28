@@ -40,6 +40,15 @@ from plataforma.services.primeiro_acesso import (
     noticia_guia, progresso, url_noticia_publica, url_whatsapp,
 )
 from plataforma.urls_portal import url_publica_portal
+from plataforma.recursos import (
+    POR_CODIGO as RECURSOS_POR_CODIGO,
+    LimiteExcedido,
+    plano_minimo_com,
+    tem_recurso,
+    verificar_limite_armazenamento,
+    verificar_limite_noticias,
+    verificar_limite_usuarios,
+)
 from plataforma.services.pos_login import (
     _port_suffix,
     app_url_for_portal,
@@ -68,6 +77,23 @@ class AppAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
     raise_exception = False
     permite_onboarding_incompleto = False
     URL_ONBOARDING = 'app_comecar'
+    # Código de plataforma.recursos exigido pela tela. None = qualquer plano.
+    recurso_requerido = None
+
+    def _bloqueio_por_plano(self, request):
+        codigo = self.recurso_requerido
+        if not codigo or is_platform_master(request.user):
+            return None
+        if tem_recurso(request.portal, codigo):
+            return None
+        recurso = RECURSOS_POR_CODIGO[codigo]
+        ctx = {
+            'app_active': getattr(self, 'app_active', ''),
+            'recurso': recurso,
+            'plano_sugerido': plano_minimo_com(codigo),
+            'plano_atual': request.portal.plano,
+        }
+        return render(request, 'plataforma/app/recurso_bloqueado.html', ctx, status=403)
 
     def _url_onboarding_liberada(self, request):
         if getattr(self, 'permite_onboarding_incompleto', False):
@@ -111,6 +137,9 @@ class AppAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
             destino = self._redirecionar_primeiro_acesso(request)
             if destino is not None:
                 return destino
+            bloqueio = self._bloqueio_por_plano(request)
+            if bloqueio is not None:
+                return bloqueio
         return super().dispatch(request, *args, **kwargs)
 
     def handle_no_permission(self):
@@ -293,7 +322,36 @@ def _sync_galeria_noticia(request, noticia, extra_files):
         ordem += 1
 
 
-class AppNoticiaCreateView(AppAccessMixin, CreateView):
+class NoticiaPlanoMixin:
+    """Regras de plano no formulário de notícia: exclusivo e armazenamento."""
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        if not tem_recurso(self.request.portal, 'conteudo_exclusivo'):
+            form.fields.pop('exclusivo_assinantes', None)
+        return form
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['pode_exclusivo'] = tem_recurso(self.request.portal, 'conteudo_exclusivo')
+        return ctx
+
+    def _arquivos_enviados(self, form):
+        arquivos = [self.request.FILES.get('imagem'), self.request.FILES.get('video')]
+        return arquivos + list(getattr(form, 'extra_files', None) or [])
+
+    def _limite_estourado(self, form, verificar_quota_mensal=False):
+        try:
+            if verificar_quota_mensal:
+                verificar_limite_noticias(self.request.portal)
+            verificar_limite_armazenamento(self.request.portal, self._arquivos_enviados(form))
+        except LimiteExcedido as erro:
+            form.add_error(None, erro.mensagem)
+            return self.form_invalid(form)
+        return None
+
+
+class AppNoticiaCreateView(NoticiaPlanoMixin, AppAccessMixin, CreateView):
     template_name = 'plataforma/app/noticia_form.html'
     form_class = NoticiaForm
     papeis_permitidos = tuple(PAPEIS_NOTICIA)
@@ -310,6 +368,9 @@ class AppNoticiaCreateView(AppAccessMixin, CreateView):
         return kwargs
 
     def form_valid(self, form):
+        bloqueio = self._limite_estourado(form, verificar_quota_mensal=True)
+        if bloqueio is not None:
+            return bloqueio
         form.instance.portal = self.request.portal
         form.instance.criado_por = self.request.user
         messages.success(self.request, 'Notícia publicada com sucesso.')
@@ -325,7 +386,7 @@ class AppNoticiaCreateView(AppAccessMixin, CreateView):
         return ctx
 
 
-class AppNoticiaUpdateView(AppAccessMixin, UpdateView):
+class AppNoticiaUpdateView(NoticiaPlanoMixin, AppAccessMixin, UpdateView):
     template_name = 'plataforma/app/noticia_form.html'
     form_class = NoticiaForm
     model = Noticia
@@ -343,6 +404,9 @@ class AppNoticiaUpdateView(AppAccessMixin, UpdateView):
         return _noticias_do_papel(self.request)
 
     def form_valid(self, form):
+        bloqueio = self._limite_estourado(form)
+        if bloqueio is not None:
+            return bloqueio
         marcar_edicao_local(form)
         messages.success(self.request, 'Notícia atualizada.')
         limpar_cache_portal(self.request.portal)
@@ -523,6 +587,7 @@ class AppEnviosView(AppAccessMixin, ListView):
     template_name = 'plataforma/app/envios.html'
     paginate_by = 15
     papeis_permitidos = tuple(PAPEIS_MODERACAO)
+    recurso_requerido = 'envios_leitores'
     app_active = 'envios'
     context_object_name = 'envios'
 
@@ -541,6 +606,7 @@ class AppEnviosView(AppAccessMixin, ListView):
 
 class AppAprovarEnvioView(AppAccessMixin, View):
     papeis_permitidos = tuple(PAPEIS_MODERACAO)
+    recurso_requerido = 'envios_leitores'
 
     def post(self, request, pk):
         contrib = get_object_or_404(Contribuicao, pk=pk, status='pendente')
@@ -555,6 +621,7 @@ class AppAprovarEnvioView(AppAccessMixin, View):
 
 class AppRejeitarEnvioView(AppAccessMixin, View):
     papeis_permitidos = tuple(PAPEIS_MODERACAO)
+    recurso_requerido = 'envios_leitores'
 
     def post(self, request, pk):
         contrib = get_object_or_404(Contribuicao, pk=pk, status='pendente')
@@ -590,8 +657,45 @@ class AppUsuariosView(AppAccessMixin, TemplateView):
         ctx['membros'] = Membership.objects.filter(
             portal=self.request.portal,
         ).select_related('usuario')
-        ctx['form'] = EquipeForm()
+        ctx['form'] = EquipeForm(papeis=papeis_do_plano(self.request.portal))
+        ctx['equipe_editorial'] = tem_recurso(self.request.portal, 'equipe_editorial')
+        try:
+            verificar_limite_usuarios(self.request.portal)
+            ctx['limite_equipe_atingido'] = False
+        except LimiteExcedido as erro:
+            ctx['limite_equipe_atingido'] = erro.mensagem
         return ctx
+
+
+class AppAudienciaView(AppAccessMixin, TemplateView):
+    """Audiência do próprio portal. O portal vem do Host, nunca da URL."""
+
+    template_name = 'plataforma/app/audiencia.html'
+    papeis_permitidos = (Membership.PAPEL_ADMIN, Membership.PAPEL_EDITOR)
+    app_active = 'audiencia'
+    recurso_requerido = 'estatisticas'
+
+    def get_context_data(self, **kwargs):
+        from plataforma.services.leitura import painel_leituras
+
+        ctx = super().get_context_data(**kwargs)
+        dias = self.request.GET.get('dias', '30')
+        dias = int(dias) if dias in ('7', '30', '90') else 30
+        dados = painel_leituras(dias=dias, portal_id=self.request.portal.pk)
+        for chave in ('por_origem', 'por_dispositivo'):
+            total = sum(item['visualizacoes'] or 0 for item in dados[chave]) or 1
+            for item in dados[chave]:
+                item['pct'] = round(100 * (item['visualizacoes'] or 0) / total)
+        dados['media_dia'] = round(dados['visualizacoes'] / dias) if dias else 0
+        ctx.update(dados)
+        return ctx
+
+
+def papeis_do_plano(portal):
+    """Sem equipe editorial, o plano só permite administradores."""
+    if tem_recurso(portal, 'equipe_editorial'):
+        return None
+    return (Membership.PAPEL_ADMIN,)
 
 
 class AppUsuarioCreateView(AppAccessMixin, FormView):
@@ -601,7 +705,17 @@ class AppUsuarioCreateView(AppAccessMixin, FormView):
     app_active = 'usuarios'
     success_url = reverse_lazy('app_usuarios')
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['papeis'] = papeis_do_plano(self.request.portal)
+        return kwargs
+
     def form_valid(self, form):
+        try:
+            verificar_limite_usuarios(self.request.portal)
+        except LimiteExcedido as erro:
+            form.add_error(None, erro.mensagem)
+            return self.form_invalid(form)
         user = User.objects.create_user(
             username=form.cleaned_data['username'],
             email=form.cleaned_data.get('email') or '',
@@ -628,6 +742,7 @@ class AppPublicidadeView(AppAccessMixin, ListView):
     model = Anuncio
     context_object_name = 'anuncios'
     papeis_permitidos = tuple(PAPEIS_ANUNCIO)
+    recurso_requerido = 'publicidade_propria'
     app_active = 'publicidade'
 
     def get_context_data(self, **kwargs):
@@ -646,6 +761,7 @@ class AppAnuncioUpdateView(AppAccessMixin, UpdateView):
     form_class = AnuncioForm
     model = Anuncio
     papeis_permitidos = tuple(PAPEIS_ANUNCIO)
+    recurso_requerido = 'publicidade_propria'
     app_active = 'publicidade'
     success_url = reverse_lazy('app_publicidade')
 
@@ -665,6 +781,7 @@ class AppAnuncioCreateView(AppAccessMixin, CreateView):
     template_name = 'plataforma/app/form.html'
     form_class = AnuncioForm
     papeis_permitidos = tuple(PAPEIS_ANUNCIO)
+    recurso_requerido = 'publicidade_propria'
     app_active = 'publicidade'
     success_url = reverse_lazy('app_publicidade')
 
@@ -701,6 +818,11 @@ class AppAparenciaView(AppPortalFormMixin, UpdateView):
     success_url = reverse_lazy('app_aparencia')
 
     def form_valid(self, form):
+        try:
+            verificar_limite_armazenamento(self.request.portal, self.request.FILES.values())
+        except LimiteExcedido as erro:
+            form.add_error(None, erro.mensagem)
+            return self.form_invalid(form)
         if etapa_primeiro_acesso(self.request.portal) == 'identidade' and (form.cleaned_data.get('nome') or '').strip():
             self.object = form.save()
             limpar_cache_portal(self.request.portal)
@@ -714,6 +836,7 @@ class AppAparenciaView(AppPortalFormMixin, UpdateView):
 class AppSeoView(AppPortalFormMixin, UpdateView):
     template_name = 'plataforma/app/form.html'
     form_class = SeoForm
+    recurso_requerido = 'seo_avancado'
     app_active = 'seo'
     success_url = reverse_lazy('app_seo')
 

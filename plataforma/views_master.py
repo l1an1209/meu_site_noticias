@@ -13,6 +13,7 @@ from plataforma.models import (
     Assinatura, Cliente, ConfiguracaoMonetizacao, ConversaAjuda, EmailLog,
     Membership, Plano, Portal, WebhookEvent,
 )
+from plataforma.forms import PlanoMasterForm
 from plataforma.permissions import is_platform_master
 from plataforma.security import log_audit
 from plataforma.services.acesso import usuario_do_cliente
@@ -120,6 +121,14 @@ class MasterPortalDetailView(MasterRequiredMixin, DetailView):
         ctx['storage_mb'] = format_mb(storage_bytes_portal(p))
         ctx['assinatura'] = p.assinatura_atual()
         ctx['planos'] = Plano.objects.filter(ativo=True)
+        from plataforma import recursos as R
+        do_plano = R.recursos_do_plano(p.plano) if p.plano else set()
+        extras = set(p.recursos_extras or [])
+        ctx['legado'] = R.portal_e_legado(p)
+        ctx['matriz_recursos'] = [
+            {'recurso': r, 'no_plano': r.codigo in do_plano, 'extra': r.codigo in extras}
+            for r in R.CATALOGO
+        ]
         return ctx
 
 
@@ -199,15 +208,28 @@ class MasterPlanosView(MasterRequiredMixin, ListView):
     context_object_name = 'planos'
     app_active = 'planos'
 
+    def get_context_data(self, **kwargs):
+        from plataforma import recursos as R
+        ctx = super().get_context_data(**kwargs)
+        planos = list(ctx['planos'])
+        ctx['matriz'] = [
+            {'recurso': r, 'planos': [r.codigo in R.recursos_do_plano(p) for p in planos]}
+            for r in R.CATALOGO
+        ]
+        ctx['portais_por_plano'] = dict(
+            Portal.objects.values_list('plano_id').annotate(n=Count('id')).values_list('plano_id', 'n')
+        )
+        for p in planos:
+            p.n_portais = ctx['portais_por_plano'].get(p.pk, 0)
+        ctx['planos'] = planos
+        ctx['portais_legado'] = Portal.objects.filter(Q(plano__isnull=True) | Q(plano__codigo__in=R.CODIGOS_LEGADO)).count()
+        return ctx
+
 
 class MasterPlanoUpdateView(MasterRequiredMixin, UpdateView):
     template_name = 'plataforma/app/form.html'
     model = Plano
-    fields = [
-        'nome', 'descricao', 'recursos', 'preco_mensal', 'ativo', 'ordem',
-        'max_storage_mb', 'max_usuarios', 'kiwify_product_id', 'kiwify_plan_id',
-        'checkout_url',
-    ]
+    form_class = PlanoMasterForm
     success_url = reverse_lazy('master_planos')
     app_active = 'planos'
 
@@ -279,6 +301,30 @@ class MasterPortalAcaoView(MasterRequiredMixin, View):
                 portal.save(update_fields=['publicidade_modo'])
                 limpar_cache_monetizacao()
                 messages.success(request, 'Publicidade deste portal atualizada.')
+        elif acao == 'recursos':
+            from plataforma.recursos import recursos_validos
+            antes = list(portal.recursos_extras or [])
+            portal.recursos_extras = recursos_validos(request.POST.getlist('recursos_extras'))
+            portal.save(update_fields=['recursos_extras'])
+            log_audit(
+                request, 'portal_recursos', objeto='Portal', objeto_id=portal.pk,
+                detalhes={'antes': antes, 'depois': portal.recursos_extras},
+            )
+            messages.success(request, 'Recursos extras deste portal atualizados.')
+        elif acao == 'dominio':
+            from plataforma.urls_portal import _host_de_custom_domain
+            dominio = _host_de_custom_domain(request.POST.get('custom_domain', ''))
+            if dominio and Portal.objects.exclude(pk=portal.pk).filter(custom_domain__iexact=dominio).exists():
+                messages.error(request, 'Este domínio já está em uso por outro portal.')
+            else:
+                antes = portal.custom_domain
+                portal.custom_domain = dominio
+                portal.save(update_fields=['custom_domain'])
+                log_audit(
+                    request, 'portal_dominio', objeto='Portal', objeto_id=portal.pk,
+                    detalhes={'antes': antes, 'depois': dominio},
+                )
+                messages.success(request, 'Domínio atualizado.' if dominio else 'Domínio próprio removido.')
         else:
             messages.error(request, 'Ação inválida.')
         return redirect('master_portal', pk=portal.pk)

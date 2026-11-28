@@ -65,6 +65,11 @@ class Plano(models.Model):
     )
     ordem = models.PositiveSmallIntegerField(default=0)
     ativo = models.BooleanField(default=True)
+    recursos_habilitados = models.JSONField(
+        default=list,
+        blank=True,
+        help_text='Códigos de plataforma.recursos.CATALOGO liberados neste plano.',
+    )
 
     class Meta:
         ordering = ['ordem', 'preco_mensal', 'nome']
@@ -200,6 +205,17 @@ class Portal(models.Model):
         default=False,
         help_text='False = portal novo ainda sem nome/slug definitivos (wizard futuro). '
                   'Portais já existentes na migration ficam True.',
+    )
+    recursos_extras = models.JSONField(
+        default=list,
+        blank=True,
+        help_text='Recursos concedidos pelo Master além do plano (códigos de plataforma.recursos).',
+    )
+    tema = models.CharField(
+        max_length=24,
+        default='classico',
+        blank=True,
+        help_text='Layout da página inicial pública. Temas premium dependem do plano.',
     )
 
     class Meta:

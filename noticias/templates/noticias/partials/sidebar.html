@@ -34,6 +34,7 @@
     </div>
 </div>
 
+{% if 'envios_leitores' in portal_recursos %}
 <div class="sidebar-box sidebar-box--cta">
     <h3 class="sidebar-box__title"><i class="fas fa-bullhorn text-primary"></i> Sua voz em {{ site_city }}</h3>
     <p>Lojas e moradores enviam aqui. Cada publicação passa por revisão editorial.</p>
@@ -41,3 +42,4 @@
         <i class="fas fa-plus me-2"></i>Enviar notícia ou vídeo
     </a>
 </div>
+{% endif %}

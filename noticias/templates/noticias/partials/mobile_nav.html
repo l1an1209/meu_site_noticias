@@ -7,10 +7,10 @@
         <i class="fas fa-cloud-sun"></i>
         <span>Clima</span>
     </a>
-    <a href="{% url 'contribuir' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'contribuir' %}active{% endif %}">
+    {% if 'envios_leitores' in portal_recursos %}<a href="{% url 'contribuir' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'contribuir' %}active{% endif %}">
         <i class="fas fa-pen"></i>
         <span>Enviar</span>
-    </a>
+    </a>{% endif %}
     {% if user.is_authenticated %}
     <a href="{% url 'conta' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'conta' %}active{% endif %}">
         <i class="fas fa-user"></i>

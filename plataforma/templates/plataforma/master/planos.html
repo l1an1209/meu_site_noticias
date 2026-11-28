@@ -1,22 +1,55 @@
 {% extends "plataforma/app/base.html" %}
 {% block title %}Planos{% endblock %}
 {% block heading %}Planos comerciais{% endblock %}
+{% block subheading %}Preços, limites e recursos de cada plano{% endblock %}
 {% block content %}
-<div class="app-table-wrap">
-<table class="table align-middle">
-    <thead><tr><th>Plano</th><th>Preço</th><th>Kiwify produto</th><th>Checkout</th><th></th></tr></thead>
+<div class="page-head">
+    <div>
+        <h1>Planos e recursos</h1>
+        <p>O que cada plano libera no painel e no site do cliente. Edite um plano para mudar preço, limites ou recursos.</p>
+    </div>
+</div>
+
+{% if portais_legado %}
+<div class="alert alert-warning d-flex gap-2 align-items-start">
+    <i data-lucide="triangle-alert"></i>
+    <div><strong>{{ portais_legado }} portal(is) em modo legado</strong> (sem plano ou no plano “Inicial”). Eles mantêm acesso completo para não perder nada. Atribua um plano em <a href="{% url 'master_portais' %}">Portais</a> quando quiser aplicar os limites.</div>
+</div>
+{% endif %}
+
+<div class="app-table-wrap mb-4">
+<table class="table align-middle mb-0">
+    <thead><tr><th>Plano</th><th>Preço</th><th>Equipe</th><th>Mídia</th><th>Notícias/mês</th><th>Portais</th><th>Checkout</th><th></th></tr></thead>
     <tbody>
     {% for p in planos %}
     <tr>
-        <td>{{ p.nome }} <div class="small text-muted">{{ p.codigo }}</div></td>
-        <td>R$ {{ p.preco_mensal }}</td>
-        <td class="small">{{ p.kiwify_product_id|default:"—" }}</td>
-        <td class="small">{% if p.checkout_url %}Sim{% else %}Não{% endif %}</td>
-        <td><a href="{% url 'master_plano' p.pk %}">Editar</a></td>
+        <td><strong>{{ p.nome }}</strong> {% if not p.ativo %}<span class="ds-badge ds-badge--muted">inativo</span>{% endif %}<div class="small text-muted">{{ p.codigo }}</div></td>
+        <td>{% if p.preco_mensal %}R$ {{ p.preco_mensal }}{% else %}Grátis{% endif %}</td>
+        <td>{{ p.max_usuarios }}</td>
+        <td>{{ p.max_storage_mb }} MB</td>
+        <td>{{ p.max_noticias_mes|default:"Ilimitadas" }}</td>
+        <td>{{ p.n_portais }}</td>
+        <td>{% if p.checkout_url %}<span class="ds-badge ds-badge--ok">Configurado</span>{% elif p.preco_mensal %}<span class="ds-badge ds-badge--warn">Faltando</span>{% else %}—{% endif %}</td>
+        <td class="text-end"><a class="btn btn-sm btn-ds-ghost" href="{% url 'master_plano' p.pk %}">Editar</a></td>
     </tr>
     {% endfor %}
     </tbody>
 </table>
 </div>
-<p class="small text-muted mt-3">Preços e links de checkout são configuráveis. O webhook usa o token em KIWIFY_WEBHOOK_SECRET.</p>
+
+<div class="plan-table-wrap mt-0">
+    <table class="plan-table">
+        <caption>Recursos por plano</caption>
+        <thead><tr><th scope="col">Recurso</th>{% for p in planos %}<th scope="col">{{ p.nome }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for linha in matriz %}
+        <tr>
+            <th scope="row"><span class="d-inline-flex align-items-center gap-2"><i data-lucide="{{ linha.recurso.icone }}"></i>{{ linha.recurso.nome }}</span></th>
+            {% for tem in linha.planos %}<td>{% if tem %}<i data-lucide="check" class="text-success"></i>{% else %}<span class="text-muted">—</span>{% endif %}</td>{% endfor %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="small text-muted mt-3">Preços e links de checkout são configuráveis. O webhook usa o token em KIWIFY_WEBHOOK_SECRET. Recursos extras de um portal específico ficam na página do portal.</p>
 {% endblock %}
