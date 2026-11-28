@@ -20,13 +20,16 @@
 
 /* ------------------------------------------------------------ 1. Tokens */
 :root {
-    /* Marca PortalUP */
-    --up-brand: #4f46e5;
-    --up-brand-600: #4338ca;
-    --up-brand-700: #3730a3;
-    --up-brand-50: #eef2ff;
-    --up-brand-100: #e0e7ff;
+    /* Marca PortalUP: verde-petróleo editorial + tinta navy.
+       Mesma identidade na landing, nas páginas de venda e nos painéis. */
+    --up-brand: #0f766e;
+    --up-brand-600: #115e59;
+    --up-brand-700: #134e4a;
+    --up-brand-50: #f0fdfa;
+    --up-brand-100: #ccfbf1;
+    --up-navy: #0f172a;
     --up-ink: #0b0d12;
+    --up-gradient: linear-gradient(135deg, var(--up-brand) 0%, var(--up-brand-600) 48%, var(--up-navy) 100%);
 
     /* Neutros (escala fria e discreta) */
     --ui-bg: #f7f7f9;
@@ -167,8 +170,8 @@
     --bs-body-color: var(--ui-text);
     --bs-border-color: var(--ui-border);
     --bs-secondary-color: var(--ui-muted);
-    --bs-link-color-rgb: 67, 56, 202;
-    --bs-link-hover-color-rgb: 55, 48, 163;
+    --bs-link-color-rgb: 15, 118, 110;
+    --bs-link-hover-color-rgb: 17, 94, 89;
     --bs-border-radius: var(--r-md);
     --bs-border-radius-sm: var(--r-sm);
     --bs-border-radius-lg: var(--r-lg);
@@ -1066,7 +1069,7 @@ kbd, .kbd {
     font-size: var(--fs-xs);
     font-weight: 650;
     color: #fff;
-    background: linear-gradient(135deg, var(--up-brand), #7c3aed);
+    background: linear-gradient(135deg, var(--up-brand), var(--up-navy));
     flex-shrink: 0;
     text-transform: uppercase;
 }

@@ -151,6 +151,68 @@ class AparenciaForm(forms.ModelForm):
             'tiktok': forms.URLInput(attrs={'class': 'form-control'}),
             'texto_rodape': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
+        # Só apresentação: rótulos com acento e ajuda. Campos e validação não mudam.
+        labels = {
+            'nome': 'Nome do portal',
+            'cidade': 'Cidade',
+            'estado': 'UF',
+            'regiao': 'Região',
+            'slogan': 'Slogan',
+            'tagline': 'Frase de apoio',
+            'descricao': 'Descrição',
+            'logo': 'Logo',
+            'favicon': 'Ícone da aba (favicon)',
+            'imagem_compartilhamento': 'Imagem de compartilhamento',
+            'cor_primaria': 'Cor principal',
+            'cor_secundaria': 'Cor secundária',
+            'cor_destaque': 'Cor de destaque',
+            'email': 'E-mail de contato',
+            'telefone': 'Telefone',
+            'whatsapp': 'WhatsApp',
+            'endereco': 'Endereço',
+            'facebook': 'Facebook',
+            'instagram': 'Instagram',
+            'youtube': 'YouTube',
+            'twitter': 'X (Twitter)',
+            'tiktok': 'TikTok',
+            'texto_rodape': 'Texto do rodapé',
+        }
+        help_texts = {
+            'nome': 'Aparece no topo do site, na aba do navegador e nos resultados de busca.',
+            'slogan': 'Frase curta exibida junto ao nome do portal.',
+            'descricao': 'Resumo do portal para buscadores e redes sociais.',
+            'logo': 'PNG ou SVG com fundo transparente funciona melhor.',
+            'favicon': 'Imagem quadrada, de preferência 512 × 512 px.',
+            'imagem_compartilhamento': 'Usada quando um link do portal é compartilhado. Ideal: 1200 × 630 px.',
+            'cor_primaria': 'Botões, links e destaques do site.',
+            'cor_secundaria': 'Topo, rodapé e fundos escuros.',
+            'cor_destaque': 'Selos e chamadas de atenção.',
+            'texto_rodape': 'Ex.: expediente, CNPJ ou aviso legal.',
+        }
+
+    _PLACEHOLDERS = {
+        'nome': 'Ex.: Notícias de Ji-Paraná',
+        'cidade': 'Ex.: Ji-Paraná',
+        'estado': 'Ex.: RO',
+        'regiao': 'Ex.: Norte',
+        'slogan': 'Ex.: Informação que move a cidade',
+        'tagline': 'Ex.: Desde 2020 com você',
+        'email': 'contato@seuportal.com.br',
+        'telefone': '(00) 0000-0000',
+        'whatsapp': '(00) 00000-0000',
+        'endereco': 'Rua, número, bairro',
+        'facebook': 'https://facebook.com/seuportal',
+        'instagram': 'https://instagram.com/seuportal',
+        'youtube': 'https://youtube.com/@seuportal',
+        'twitter': 'https://x.com/seuportal',
+        'tiktok': 'https://tiktok.com/@seuportal',
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for nome, texto in self._PLACEHOLDERS.items():
+            if nome in self.fields:
+                self.fields[nome].widget.attrs.setdefault('placeholder', texto)
 
     def clean_logo(self):
         return validate_image_file(self.cleaned_data.get('logo'))

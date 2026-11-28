@@ -801,9 +801,9 @@ body.pup-auth.pup-gate .login-saas-footer {
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
-    padding: 1.05rem 0;
+    padding-block: 1.05rem;
 }
-.home-nav.is-scrolled .home-nav__inner { padding: 0.78rem 0; }
+.home-nav.is-scrolled .home-nav__inner { padding-block: 0.78rem; }
 .home-brand, .pup-logo {
     display: inline-flex;
     align-items: center;
@@ -1188,6 +1188,7 @@ body.pup-auth.pup-gate .login-saas-footer {
     }
     .home-saas .home-features--benefits .home-feature:last-child { border-bottom: 0; }
     .home-nav__cta { font-size: 0.78rem; padding: 0.55rem 0.95rem; min-height: 40px; }
+    .home-nav__actions > a[href*="entrar"] { display: none; }
     .home-hero__actions { flex-direction: column; align-items: stretch; }
     .home-hero__actions .btn { width: 100%; min-height: 48px; }
     .home-finale__panel, .home-mid-cta__panel { padding: 2.6rem 1.15rem; }

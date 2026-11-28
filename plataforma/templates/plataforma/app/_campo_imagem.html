@@ -1,0 +1,11 @@
+<div class="idt-upload{% if field.errors %} has-error{% endif %}">
+    <div class="idt-upload__preview idt-upload__preview--{{ formato|default:'wide' }}" data-preview-for="{{ field.id_for_label }}">
+        {% if field.value and field.value.url %}<img src="{{ field.value.url }}" alt="">{% else %}<span><i data-lucide="image-plus"></i></span>{% endif %}
+    </div>
+    <div class="idt-upload__body">
+        <label class="form-label mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% if field.help_text %}<div class="form-text mt-0 mb-2">{{ field.help_text }}</div>{% endif %}
+        {{ field }}
+        {% for erro in field.errors %}<div class="idt-field__error">{{ erro }}</div>{% endfor %}
+    </div>
+</div>

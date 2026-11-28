@@ -751,6 +751,8 @@ class AppAssinaturaView(AppAccessMixin, TemplateView):
         ctx['plano_atual'] = atual
         ctx['planos_upgrade'] = Plano.objects.filter(ativo=True, preco_mensal__gt=0).order_by('ordem', 'preco_mensal')
         ctx['pode_upgrade'] = atual is None or atual.e_gratuito
+        from plataforma.services.meu_plano import contexto_meu_plano
+        ctx.update(contexto_meu_plano(portal))
         return ctx
 
 

@@ -29,7 +29,7 @@
         <td>{{ p.plano.nome|default:"—" }}</td>
         <td>{{ p.n_noticias }}</td>
         <td>{{ p.n_membros }}</td>
-        <td><a href="{{ p|url_site_portal }}" target="_blank" rel="noopener noreferrer">Abrir site</a></td>
+        <td><a href="{% portal_site_url p %}" target="_blank" rel="noopener noreferrer">Abrir site</a></td>
     </tr>
     {% empty %}
     <tr><td colspan="7"><div class="empty-state my-3">Nenhum portal</div></td></tr>

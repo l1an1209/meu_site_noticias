@@ -1,46 +1,162 @@
 {% extends "plataforma/app/base.html" %}
-{% block title %}Aparência{% endblock %}
-{% block heading %}Aparência do portal{% endblock %}
-{% block subheading %}As mudanças valem somente para {{ site_name }}{% endblock %}
+{% load static urls_portal static_v %}
+{% block title %}Personalização{% endblock %}
+{% block heading %}Personalização{% endblock %}
+{% block subheading %}Identidade visual de {{ site_name }}{% endblock %}
 {% block content %}
+{% portal_site_url request.portal as url_portal %}
+<div class="page-head">
+    <div>
+        <h1>Identidade do portal</h1>
+        <p>Nome, marca, cores e contatos. As mudanças valem somente para <strong>{{ site_name }}</strong>.</p>
+    </div>
+    {% if url_portal %}
+    <div class="page-head__actions">
+        <a class="btn btn-ds-ghost" href="{{ url_portal }}" target="_blank" rel="noopener"><i data-lucide="external-link"></i> Ver portal</a>
+    </div>
+    {% endif %}
+</div>
+
 {% if primeiro_etapa == 'identidade' %}
 <p class="passo-nota">Defina o nome e a descrição do portal. Em seguida, continue.</p>
 {% endif %}
-<div class="ds-card p-4">
-    <form method="post" enctype="multipart/form-data" class="js-loading-form">
-        {% csrf_token %}
-        <div class="row g-4">
-            <div class="col-md-8">
-                {% for field in form %}
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">{{ field.label }}</label>
-                    {% if field.name == 'logo' or field.name == 'favicon' or field.name == 'imagem_compartilhamento' %}
-                    <div class="d-flex gap-3 align-items-center">
-                        <div class="preview-box">
-                            {% if field.value %}<img src="{{ field.value.url }}" alt="">{% else %}<span class="text-muted small">Prévia</span>{% endif %}
-                        </div>
-                        {{ field }}
+
+{% if form.non_field_errors %}
+<div class="alert alert-danger">{% for erro in form.non_field_errors %}{{ erro }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+{% endif %}
+{% if form.errors %}
+<div class="alert alert-danger" role="alert">Revise os campos destacados abaixo.</div>
+{% endif %}
+
+<nav class="idt-tabs" aria-label="Seções da personalização">
+    <a href="#sec-identidade"><i data-lucide="type"></i> Identidade</a>
+    <a href="#sec-marca"><i data-lucide="image"></i> Marca</a>
+    <a href="#sec-cores"><i data-lucide="palette"></i> Cores</a>
+    <a href="#sec-contato"><i data-lucide="phone"></i> Contato</a>
+    <a href="#sec-redes"><i data-lucide="share-2"></i> Redes</a>
+    <a href="#sec-rodape"><i data-lucide="panel-bottom"></i> Rodapé</a>
+</nav>
+
+<form method="post" enctype="multipart/form-data" class="js-loading-form idt-layout" id="identidadeForm">
+    {% csrf_token %}
+    <div class="idt-main">
+        <section class="ds-card idt-section" id="sec-identidade">
+            <header class="idt-section__head">
+                <span class="idt-section__icon"><i data-lucide="type"></i></span>
+                <div><h2>Identidade</h2><p>Como o portal se apresenta para leitores e buscadores.</p></div>
+            </header>
+            {% include "plataforma/app/_campo.html" with field=form.nome %}
+            <div class="idt-grid-2">
+                {% include "plataforma/app/_campo.html" with field=form.slogan %}
+                {% include "plataforma/app/_campo.html" with field=form.tagline %}
+            </div>
+            {% include "plataforma/app/_campo.html" with field=form.descricao %}
+            <div class="idt-grid-3">
+                {% include "plataforma/app/_campo.html" with field=form.cidade %}
+                {% include "plataforma/app/_campo.html" with field=form.estado %}
+                {% include "plataforma/app/_campo.html" with field=form.regiao %}
+            </div>
+        </section>
+
+        <section class="ds-card idt-section" id="sec-marca">
+            <header class="idt-section__head">
+                <span class="idt-section__icon"><i data-lucide="image"></i></span>
+                <div><h2>Marca</h2><p>Logo, ícone da aba e imagem que aparece ao compartilhar links.</p></div>
+            </header>
+            {% include "plataforma/app/_campo_imagem.html" with field=form.logo formato="wide" %}
+            {% include "plataforma/app/_campo_imagem.html" with field=form.favicon formato="square" %}
+            {% include "plataforma/app/_campo_imagem.html" with field=form.imagem_compartilhamento formato="og" %}
+        </section>
+
+        <section class="ds-card idt-section" id="sec-cores">
+            <header class="idt-section__head">
+                <span class="idt-section__icon"><i data-lucide="palette"></i></span>
+                <div><h2>Cores</h2><p>A prévia ao lado mostra o resultado enquanto você escolhe.</p></div>
+            </header>
+            <div class="idt-colors">
+                {% for field in form %}{% if 'cor_' in field.name %}
+                <div class="idt-color{% if field.errors %} has-error{% endif %}">
+                    <label class="idt-color__swatch" for="{{ field.id_for_label }}">{{ field }}</label>
+                    <div class="idt-color__meta">
+                        <label class="form-label mb-0" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        <code data-hex-for="{{ field.id_for_label }}">{{ field.value|default:'' }}</code>
+                        {% if field.help_text %}<div class="form-text mt-1">{{ field.help_text }}</div>{% endif %}
+                        {% for erro in field.errors %}<div class="idt-field__error">{{ erro }}</div>{% endfor %}
                     </div>
-                    {% elif 'cor_' in field.name %}
-                    <div class="color-row">{{ field }}</div>
-                    {% else %}
-                    {{ field }}
-                    {% endif %}
-                    {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
                 </div>
-                {% endfor %}
+                {% endif %}{% endfor %}
             </div>
-            <div class="col-md-4">
-                <div class="ds-card p-3" style="border-color: var(--primary)">
-                    <div class="small text-muted mb-2">Prévia das cores</div>
-                    <div class="rounded-3 mb-2" style="height:48px;background:var(--primary)"></div>
-                    <div class="rounded-3 mb-2" style="height:48px;background:var(--brand-navy)"></div>
-                    <div class="rounded-3" style="height:48px;background:var(--accent)"></div>
-                    <p class="small text-muted mt-3 mb-0">Salve e abra o site público para ver logo, SEO e rodapé deste tenant.</p>
-                </div>
+            <p class="idt-contrast" id="idtContrast" hidden></p>
+        </section>
+
+        <section class="ds-card idt-section" id="sec-contato">
+            <header class="idt-section__head">
+                <span class="idt-section__icon"><i data-lucide="phone"></i></span>
+                <div><h2>Contato</h2><p>Exibidos no rodapé e na página de contato do portal.</p></div>
+            </header>
+            <div class="idt-grid-2">
+                {% include "plataforma/app/_campo.html" with field=form.email %}
+                {% include "plataforma/app/_campo.html" with field=form.telefone %}
+                {% include "plataforma/app/_campo.html" with field=form.whatsapp %}
+                {% include "plataforma/app/_campo.html" with field=form.endereco %}
             </div>
+        </section>
+
+        <section class="ds-card idt-section" id="sec-redes">
+            <header class="idt-section__head">
+                <span class="idt-section__icon"><i data-lucide="share-2"></i></span>
+                <div><h2>Redes sociais</h2><p>Links completos dos perfis. Deixe em branco o que não usar.</p></div>
+            </header>
+            <div class="idt-grid-2">
+                {% include "plataforma/app/_campo.html" with field=form.instagram %}
+                {% include "plataforma/app/_campo.html" with field=form.facebook %}
+                {% include "plataforma/app/_campo.html" with field=form.youtube %}
+                {% include "plataforma/app/_campo.html" with field=form.tiktok %}
+                {% include "plataforma/app/_campo.html" with field=form.twitter %}
+            </div>
+        </section>
+
+        <section class="ds-card idt-section" id="sec-rodape">
+            <header class="idt-section__head">
+                <span class="idt-section__icon"><i data-lucide="panel-bottom"></i></span>
+                <div><h2>Rodapé</h2><p>Texto exibido no fim de todas as páginas do portal.</p></div>
+            </header>
+            {% include "plataforma/app/_campo.html" with field=form.texto_rodape %}
+        </section>
+
+        <div class="idt-savebar">
+            <span class="idt-savebar__hint" id="idtDirty"><i data-lucide="info"></i> As alterações só entram no ar depois de salvar.</span>
+            <button class="btn btn-contribuir" type="submit">{% if primeiro_etapa == 'identidade' %}Continuar{% else %}Salvar identidade{% endif %}</button>
         </div>
-                <button class="btn btn-contribuir" type="submit">{% if primeiro_etapa == 'identidade' %}Continuar{% else %}Salvar identidade{% endif %}</button>
-    </form>
-</div>
+    </div>
+
+    <aside class="idt-aside" aria-label="Prévia do portal">
+        <div class="idt-preview ds-card" id="idtPreview"
+             style="--pv-primary: {{ form.cor_primaria.value|default:'#0f766e' }}; --pv-secondary: {{ form.cor_secundaria.value|default:'#0f172a' }}; --pv-accent: {{ form.cor_destaque.value|default:'#ea580c' }};">
+            <div class="idt-preview__label"><span>Prévia ao vivo</span><small>{{ request.portal.host_previsto }}</small></div>
+            <div class="idt-preview__site">
+                <div class="idt-preview__top">
+                    <span class="idt-preview__logo" data-pv-logo>
+                        {% if form.logo.value and form.logo.value.url %}<img src="{{ form.logo.value.url }}" alt="">{% else %}<b data-pv-initial>{{ form.nome.value|default:site_name|slice:":1"|upper }}</b>{% endif %}
+                    </span>
+                    <span class="idt-preview__brand">
+                        <strong data-pv-nome>{{ form.nome.value|default:site_name }}</strong>
+                        <small data-pv-slogan>{{ form.slogan.value|default:'' }}</small>
+                    </span>
+                </div>
+                <div class="idt-preview__nav"><span class="is-active">Início</span><span>Cidade</span><span>Esportes</span><span>Vídeos</span></div>
+                <div class="idt-preview__body">
+                    <span class="idt-preview__tag">Urgente</span>
+                    <div class="idt-preview__hero"></div>
+                    <p class="idt-preview__headline">Manchete principal do dia aparece aqui</p>
+                    <div class="idt-preview__lines"><i></i><i></i><i></i></div>
+                    <span class="idt-preview__btn">Leia mais</span>
+                </div>
+                <div class="idt-preview__foot" data-pv-rodape>{{ form.texto_rodape.value|default:'Rodapé do portal' }}</div>
+            </div>
+            <p class="idt-preview__note">Logo, SEO e rodapé completos aparecem no site público depois de salvar.</p>
+        </div>
+    </aside>
+</form>
 {% endblock %}
+{% block extra_js %}<script src="{% static_v 'js/identidade.js' %}"></script>{% endblock %}

@@ -13,7 +13,7 @@
         <i data-lucide="search"></i><span>Ir para…</span><kbd>Ctrl K</kbd>
     </button>
     {% if not is_master_shell and request.portal %}
-    <a class="app-sidebar__portal" href="{{ request.portal|url_site_portal }}" target="_blank" rel="noopener"><i data-lucide="globe"></i> <span>Ver portal</span><i data-lucide="arrow-up-right" class="ext"></i></a>
+    <a class="app-sidebar__portal" href="{% portal_site_url request.portal %}" target="_blank" rel="noopener"><i data-lucide="globe"></i> <span>Ver portal</span><i data-lucide="arrow-up-right" class="ext"></i></a>
     {% endif %}
     <nav class="app-nav">
         {% if is_master_shell %}

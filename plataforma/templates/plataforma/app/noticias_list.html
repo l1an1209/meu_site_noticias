@@ -8,7 +8,7 @@
     <p class="mb-2"><strong>Notícia publicada com sucesso.</strong> Ela já está no ar.</p>
     <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-sm btn-contribuir" href="{% url 'detalhe' noticia_publicada.pk %}" target="_blank" rel="noopener">Ver notícia</a>
-        <a class="btn btn-sm btn-ds-ghost" href="{{ request.portal|url_site_portal }}" target="_blank" rel="noopener">Ver meu portal</a>
+        <a class="btn btn-sm btn-ds-ghost" href="{% portal_site_url request.portal %}" target="_blank" rel="noopener">Ver meu portal</a>
     </div>
 </div>
 {% endif %}

@@ -175,7 +175,7 @@
     /* ---------------------------------------------------------- Gráficos */
     const css = getComputedStyle(document.documentElement);
     const token = (name, fallback) => (css.getPropertyValue(name) || '').trim() || fallback;
-    const PALETTE = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#14b8a6', '#64748b'];
+    const PALETTE = ['#0f766e', '#0ea5e9', '#f59e0b', '#8b5cf6', '#ef4444', '#64748b', '#10b981', '#0f172a'];
 
     function baseOptions(kind, money) {
         const grid = token('--ui-border', '#e6e7eb');

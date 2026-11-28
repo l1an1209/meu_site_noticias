@@ -1,74 +1,132 @@
 {% extends "plataforma/app/base.html" %}
 {% block title %}Meu plano{% endblock %}
 {% block heading %}Meu plano{% endblock %}
-{% block subheading %}Plano atual e evolução{% endblock %}
+{% block subheading %}Plano atual, uso e evolução{% endblock %}
 {% block content %}
-<div class="row g-3">
-    <div class="col-lg-7">
-        <div class="ds-card p-4">
-            <p class="section-kicker">Plano atual</p>
-            {% if assinatura %}
-            <h2 class="h4 mb-2">{{ assinatura.plano.nome }}</h2>
-            <p class="mb-3">R$ {{ assinatura.plano.preco_mensal }} <span class="text-muted">/mês</span></p>
-            <p class="mb-3">
-                <span class="sub-status is-{{ assinatura.status }} ds-badge
-                    {% if assinatura.status == 'ativa' %}ds-badge--ok
-                    {% elif assinatura.status == 'bloqueada' or assinatura.status == 'cancelada' or assinatura.status == 'atrasada' %}ds-badge--danger
-                    {% else %}ds-badge--warn{% endif %}">
-                    {{ assinatura.get_status_display }}
-                </span>
+<div class="page-head">
+    <div>
+        <h1>Meu plano</h1>
+        <p>Acompanhe o uso de {{ site_name }} e compare o que cada plano oferece.</p>
+    </div>
+</div>
+
+<section class="plan-hero">
+    <div class="plan-hero__main">
+        <p class="plan-hero__kicker">Plano atual</p>
+        <h2 class="plan-hero__name">{% if assinatura %}{{ assinatura.plano.nome }}{% else %}{{ plano_atual.nome|default:"Sem plano comercial" }}{% endif %}</h2>
+        {% with p=assinatura.plano|default:plano_atual %}
+        {% if p and p.preco_mensal %}
+        <p class="plan-hero__price">R$ {{ p.preco_mensal }}<span>/mês</span></p>
+        {% endif %}
+        {% endwith %}
+        {% if assinatura %}
+        <span class="sub-status is-{{ assinatura.status }} plan-hero__status">{{ assinatura.get_status_display }}</span>
+        <p class="plan-hero__msg">
+            {% if assinatura.status == 'ativa' %}A conta está em dia. O portal permanece no ar normalmente.
+            {% elif assinatura.status == 'aguardando_pagamento' %}Estamos aguardando a confirmação do primeiro pagamento na Kiwify.
+            {% elif assinatura.status == 'pagamento_pendente' %}Há um pagamento pendente. Regularize na Kiwify para evitar interrupção.
+            {% elif assinatura.status == 'atrasada' %}A cobrança está atrasada. O acesso pode ser limitado até a regularização.
+            {% elif assinatura.status == 'cancelada' %}A assinatura foi cancelada. O conteúdo não é apagado; o portal pode ser reativado.
+            {% elif assinatura.status == 'bloqueada' %}O portal está bloqueado. Entre em contato com o suporte da plataforma.
+            {% endif %}
+        </p>
+        <dl class="plan-hero__dates">
+            <div><dt>Início</dt><dd>{{ assinatura.iniciado_em|date:"d/m/Y"|default:"—" }}</dd></div>
+            <div><dt>Próxima cobrança</dt><dd>{{ assinatura.proximo_vencimento|date:"d/m/Y"|default:"—" }}</dd></div>
+        </dl>
+        {% else %}
+        <p class="plan-hero__msg">Este portal segue como está. O conteúdo não depende de uma cobrança ativa.</p>
+        {% endif %}
+        <div class="plan-hero__owner">
+            <i data-lucide="globe"></i>
+            <span><strong>{{ site_name }}</strong> · {{ host_previsto }}{% if cliente_portal %}<br>Titular: {{ cliente_portal.nome }} · {{ cliente_portal.email }}{% endif %}</span>
+        </div>
+    </div>
+
+    <div class="plan-hero__usage" aria-label="Uso do plano">
+        <p class="plan-hero__kicker">Uso neste mês</p>
+        <div class="plan-meter is-{{ uso.armazenamento.nivel }}">
+            <div class="plan-meter__row"><span><i data-lucide="hard-drive"></i> Armazenamento</span><strong>{{ uso.armazenamento_usado }} <small>de {{ uso.armazenamento_limite }}</small></strong></div>
+            <div class="plan-meter__bar"><i style="width: {{ uso.armazenamento.pct }}%"></i></div>
+        </div>
+        <div class="plan-meter is-{{ uso.usuarios.nivel }}">
+            <div class="plan-meter__row"><span><i data-lucide="users"></i> Pessoas na equipe</span><strong>{{ uso.usuarios.usado }} <small>de {{ uso.usuarios.limite|default:"∞" }}</small></strong></div>
+            <div class="plan-meter__bar"><i style="width: {{ uso.usuarios.pct }}%"></i></div>
+        </div>
+        <div class="plan-meter is-{{ uso.noticias_mes.nivel }}">
+            <div class="plan-meter__row"><span><i data-lucide="newspaper"></i> Notícias no mês</span><strong>{{ uso.noticias_mes.usado }} <small>{% if uso.noticias_mes.limite %}de {{ uso.noticias_mes.limite }}{% else %}sem limite{% endif %}</small></strong></div>
+            <div class="plan-meter__bar"><i style="width: {% if uso.noticias_mes.limite %}{{ uso.noticias_mes.pct }}{% else %}100{% endif %}%"{% if not uso.noticias_mes.limite %} class="is-unlimited"{% endif %}></i></div>
+        </div>
+    </div>
+</section>
+
+{% if vitrine %}
+<section class="plan-compare" id="planos">
+    <div class="plan-compare__head">
+        <h2>{% if pode_upgrade %}Leve seu portal para o próximo nível{% else %}Compare os planos{% endif %}</h2>
+        <p>{% if pode_upgrade %}Mais espaço, equipe maior e recursos profissionais. Você mantém todo o conteúdo ao mudar de plano.{% else %}Para mudar de plano, fale com o suporte pelo painel. O conteúdo do portal é mantido.{% endif %}</p>
+    </div>
+
+    <div class="plan-grid plan-grid--{{ vitrine|length }}">
+        {% for item in vitrine %}
+        {% with plano=item.plano %}
+        <article class="plan-tier{% if item.atual %} is-current{% endif %}{% if item.recomendado %} is-featured{% endif %}">
+            {% if item.atual %}<span class="plan-tier__flag plan-tier__flag--current"><i data-lucide="check"></i> Seu plano</span>
+            {% elif item.recomendado %}<span class="plan-tier__flag"><i data-lucide="sparkles"></i> Recomendado</span>{% endif %}
+            <h3 class="plan-tier__name">{{ plano.nome }}</h3>
+            <p class="plan-tier__price">
+                {% if plano.preco_mensal %}<small>R$</small>{{ plano.preco_mensal }}<span>/mês</span>{% else %}Grátis{% endif %}
             </p>
-            {% if assinatura.status == 'ativa' %}
-            <p class="text-muted">A conta está em dia. O portal permanece no ar normalmente.</p>
-            {% elif assinatura.status == 'aguardando_pagamento' %}
-            <p class="text-muted">Estamos aguardando a confirmação do primeiro pagamento na Kiwify.</p>
-            {% elif assinatura.status == 'pagamento_pendente' %}
-            <p class="text-muted">Há um pagamento pendente. Regularize na Kiwify para evitar interrupção.</p>
-            {% elif assinatura.status == 'atrasada' %}
-            <p class="text-muted">A cobrança está atrasada. O acesso pode ser limitado até a regularização.</p>
-            {% elif assinatura.status == 'cancelada' %}
-            <p class="text-muted">A assinatura foi cancelada. O conteúdo não é apagado; o portal pode ser reativado.</p>
-            {% elif assinatura.status == 'bloqueada' %}
-            <p class="text-muted">O portal está bloqueado. Entre em contato com o suporte da plataforma.</p>
-            {% endif %}
-            <dl class="row mb-0 small">
-                <dt class="col-sm-5 text-muted">Início</dt>
-                <dd class="col-sm-7">{{ assinatura.iniciado_em|date:"d/m/Y"|default:"—" }}</dd>
-                <dt class="col-sm-5 text-muted">Próxima cobrança</dt>
-                <dd class="col-sm-7">{{ assinatura.proximo_vencimento|date:"d/m/Y"|default:"—" }}</dd>
-            </dl>
-            {% else %}
-            <h2 class="h5">{{ plano_atual.nome|default:"Sem plano comercial" }}</h2>
-            <p class="text-muted mb-0">Este portal segue como está. O conteúdo não depende de uma cobrança ativa.</p>
-            {% endif %}
-            {% if plano_atual %}
-            <ul class="mt-3 mb-0">
-                {% for item in plano_atual.lista_recursos %}
-                <li>{{ item }}</li>
+            {% if plano.descricao %}<p class="plan-tier__desc">{{ plano.descricao }}</p>{% endif %}
+
+            <ul class="plan-tier__limits">
+                <li><i data-lucide="hard-drive"></i><span><strong>{{ item.armazenamento }}</strong> de mídia</span></li>
+                <li><i data-lucide="users"></i><span>Até <strong>{{ item.usuarios }}</strong> pessoas na equipe</span></li>
+                <li><i data-lucide="newspaper"></i><span>{% if item.noticias_mes %}<strong>{{ item.noticias_mes }}</strong> notícias por mês{% else %}Notícias <strong>ilimitadas</strong>{% endif %}</span></li>
+            </ul>
+
+            {% if plano.lista_recursos %}
+            <ul class="plan-tier__features">
+                {% for recurso in plano.lista_recursos %}
+                <li><i data-lucide="check"></i><span>{{ recurso }}</span></li>
                 {% endfor %}
             </ul>
             {% endif %}
-        </div>
+
+            <div class="plan-tier__cta">
+                {% if item.acao == 'atual' %}
+                <span class="btn btn-ds-ghost w-100 disabled" aria-disabled="true">Plano atual</span>
+                {% elif item.acao == 'checkout' %}
+                <a class="btn {% if item.recomendado %}btn-contribuir{% else %}btn-ds-ghost{% endif %} w-100" data-pup-event="click_plan" data-plano="{{ plano.codigo }}" href="{% url 'pagina_checkout_plano' plano.codigo %}">Assinar o {{ plano.nome }}</a>
+                {% else %}
+                <a class="btn btn-ds-ghost w-100" href="{% url 'app_ajuda' %}">Falar com o suporte</a>
+                {% endif %}
+            </div>
+        </article>
+        {% endwith %}
+        {% endfor %}
     </div>
-    <div class="col-lg-5">
-        <div class="ds-card p-4">
-            <p class="section-kicker">Portal</p>
-            <p class="mb-1 fw-semibold">{{ site_name }}</p>
-            <p class="mb-1 small text-muted">{{ host_previsto }}</p>
-            {% if cliente_portal %}
-            <p class="mb-3 small">Titular: {{ cliente_portal.nome }} · {{ cliente_portal.email }}</p>
-            {% endif %}
-            {% if pode_upgrade %}
-            <p class="section-kicker">Evoluir</p>
-            {% for plano in planos_upgrade %}
-            <p class="mb-2">
-                <a href="{% url 'pagina_checkout_plano' plano.codigo %}">{{ plano.nome }} · R$ {{ plano.preco_mensal }}/mês</a>
-            </p>
-            {% empty %}
-            <p class="text-muted small mb-0">Nenhum plano pago disponível no momento.</p>
-            {% endfor %}
-            {% endif %}
-        </div>
+
+    <div class="plan-table-wrap">
+        <table class="plan-table">
+            <caption>Limites lado a lado</caption>
+            <thead>
+                <tr><th scope="col">Recurso</th>{% for item in vitrine %}<th scope="col"{% if item.atual %} class="is-current"{% endif %}>{{ item.plano.nome }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+                <tr><th scope="row">Mensalidade</th>{% for item in vitrine %}<td{% if item.atual %} class="is-current"{% endif %}>{% if item.plano.preco_mensal %}R$ {{ item.plano.preco_mensal }}{% else %}Grátis{% endif %}</td>{% endfor %}</tr>
+                <tr><th scope="row">Armazenamento de mídia</th>{% for item in vitrine %}<td{% if item.atual %} class="is-current"{% endif %}>{{ item.armazenamento }}</td>{% endfor %}</tr>
+                <tr><th scope="row">Pessoas na equipe</th>{% for item in vitrine %}<td{% if item.atual %} class="is-current"{% endif %}>{{ item.usuarios }}</td>{% endfor %}</tr>
+                <tr><th scope="row">Notícias por mês</th>{% for item in vitrine %}<td{% if item.atual %} class="is-current"{% endif %}>{{ item.noticias_mes|default:"Ilimitadas" }}</td>{% endfor %}</tr>
+            </tbody>
+        </table>
     </div>
-</div>
+</section>
+{% endif %}
+
+<section class="plan-trust">
+    <div><i data-lucide="shield-check"></i><span><strong>Pagamento seguro</strong>Cobrança processada pela Kiwify.</span></div>
+    <div><i data-lucide="archive"></i><span><strong>Conteúdo preservado</strong>Mudar ou cancelar o plano não apaga suas notícias.</span></div>
+    <div><i data-lucide="life-buoy"></i><span><strong>Ajuda no painel</strong><a href="{% url 'app_ajuda' %}">Abra uma conversa</a> com o suporte quando precisar.</span></div>
+</section>
 {% endblock %}

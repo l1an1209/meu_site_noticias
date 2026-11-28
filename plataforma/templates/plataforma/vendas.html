@@ -50,7 +50,7 @@
         <div class="col-md-4">
             <div class="ds-card plan-card {% if plano.codigo == 'profissional' %}plan-card--featured{% endif %}">
                 {% if plano.codigo == 'profissional' %}
-                <p class="ds-badge ds-badge--info mb-2">Recomendado</p>
+                <p class="ds-badge ds-badge--brand mb-2">Recomendado</p>
                 {% endif %}
                 <h3 class="h5">{{ plano.nome }}</h3>
                 <p class="price mb-1">R$ {{ plano.preco_mensal }}<span class="fs-6 text-muted fw-normal">/mês</span></p>

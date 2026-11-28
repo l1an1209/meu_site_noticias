@@ -12,7 +12,7 @@
 <div class="app-acoes mb-4">
     <a href="{% url 'app_noticia_nova' %}" class="btn btn-contribuir">+ Nova notícia</a>
     <a href="{% url 'app_noticias' %}" class="btn btn-ds-ghost">Gerenciar notícias</a>
-    <a href="{{ request.portal|url_site_portal }}" class="btn btn-ds-ghost" target="_blank" rel="noopener">Ver meu portal</a>
+    <a href="{% portal_site_url request.portal %}" class="btn btn-ds-ghost" target="_blank" rel="noopener">Ver meu portal</a>
 </div>
 
 {% if guia.mostrar_guia %}
@@ -41,7 +41,7 @@
         </li>
         <li>
             <span>Ver o portal</span>
-            <a class="btn btn-sm btn-ds-ghost" href="{{ request.portal|url_site_portal }}" target="_blank" rel="noopener">Ver meu portal</a>
+            <a class="btn btn-sm btn-ds-ghost" href="{% portal_site_url request.portal %}" target="_blank" rel="noopener">Ver meu portal</a>
         </li>
     </ol>
 </section>

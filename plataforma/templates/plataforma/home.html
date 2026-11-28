@@ -1,4 +1,4 @@
-{% load static %}
+{% load static static_v %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -9,14 +9,15 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/ds.css' %}">
-    <link rel="stylesheet" href="{% static 'css/public.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/ds.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/public.css' %}">
     {% include "noticias/partials/portalup_favicon.html" %}
     <style>
         :root {
-            --primary: #0f766e;
-            --brand-navy: #0f172a;
-            --accent: #0f766e;
+            /* Marca única PortalUP: valores vêm de ds.css (--up-*). */
+            --primary: var(--up-brand);
+            --brand-navy: var(--up-navy);
+            --accent: var(--up-brand);
         }
     </style>
     {% include "noticias/partials/meta_pixel.html" %}
@@ -207,7 +208,7 @@
             {% for plano in planos_venda %}
             <div class="ds-card plan-card {% if plano.codigo == 'profissional' %}plan-card--featured{% endif %}">
                 {% if plano.codigo == 'profissional' %}
-                <p class="ds-badge ds-badge--info">Recomendado</p>
+                <p class="ds-badge ds-badge--brand">Recomendado</p>
                 {% endif %}
                 <h3>{{ plano.nome }}</h3>
                 <p class="price">R$ {{ plano.preco_mensal }}<span>/mês</span></p>
@@ -317,7 +318,9 @@
     </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script>
+    if (window.lucide) { window.lucide.createIcons(); }
     (function () {
         var nav = document.querySelector('.home-nav');
         if (!nav) return;
