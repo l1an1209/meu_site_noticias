@@ -11,7 +11,33 @@ def _add(total, field):
         return total
 
 
-def storage_bytes_portal(portal: Portal) -> int:
+CACHE_STORAGE_SEGUNDOS = 15 * 60
+
+
+def _chave_storage(portal):
+    return f'tenant:{portal.pk}:storage_bytes'
+
+
+def storage_bytes_portal(portal: Portal, fresco: bool = False) -> int:
+    """Bytes de mídia do portal.
+
+    Somar o tamanho de cada arquivo é caro (em S3 é uma requisição por arquivo),
+    então telas usam um valor em cache de até 15 min. A verificação de limite
+    no upload passa fresco=True e atualiza o cache.
+    """
+    from django.core.cache import cache
+
+    chave = _chave_storage(portal)
+    if not fresco:
+        valor = cache.get(chave)
+        if valor is not None:
+            return valor
+    valor = _calcular_storage(portal)
+    cache.set(chave, valor, CACHE_STORAGE_SEGUNDOS)
+    return valor
+
+
+def _calcular_storage(portal: Portal) -> int:
     total = 0
     total = _add(total, portal.logo)
     total = _add(total, portal.favicon)

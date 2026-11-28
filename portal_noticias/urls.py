@@ -16,8 +16,10 @@ from plataforma.views_vendas import (
 from plataforma.views_webhooks import kiwify_webhook
 from plataforma.views_analytics import collect_analytics
 from plataforma.views_campanha import CampanhaIrView
+from plataforma.views_health import healthz
 
 urlpatterns = [
+    path('healthz', healthz, name='healthz'),
     path('admin/', admin.site.urls),
     path('webhooks/kiwify/', kiwify_webhook, name='webhook_kiwify'),
     path('a/collect/', collect_analytics, name='analytics_collect'),

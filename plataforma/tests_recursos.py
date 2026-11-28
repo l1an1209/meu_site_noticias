@@ -348,3 +348,20 @@ class TemasTests(BaseRecursos):
         from plataforma.temas import tema_efetivo
         portal = self.novo_portal('tema-x', 'premium', tema='nao-existe')
         self.assertEqual(tema_efetivo(portal), 'classico')
+
+@override_settings(**CONFIG)
+class SuportePrioritarioTests(BaseRecursos):
+    def test_premium_aparece_primeiro_na_fila(self):
+        from plataforma.models import ConversaAjuda
+
+        gratis = self.novo_portal('fila-gratis', 'gratuito')
+        premium = self.novo_portal('fila-premium', 'premium')
+        dono_g, dono_p = self.dono(gratis), self.dono(premium)
+        ConversaAjuda.all_objects.create(portal=premium, aberto_por=dono_p, assunto='Premium antigo')
+        ConversaAjuda.all_objects.create(portal=gratis, aberto_por=dono_g, assunto='Gratis recente')
+        master = User.objects.create_superuser('master-fila', 'f@x.test', 'senha-forte-123')
+        self.client.force_login(master)
+        resp = self.client.get(reverse('master_atendimento'))
+        assuntos = [c.assunto for c in resp.context['conversas']]
+        self.assertEqual(assuntos[0], 'Premium antigo')
+        self.assertContains(resp, 'Prioritário')

@@ -36,7 +36,7 @@
             <div class="small text-muted">{{ conversa.portal.cliente.email|default:conversa.portal.cliente_email|default:"—" }}</div>
         </td>
         <td>{{ conversa.portal.nome }}<div class="small text-muted">{{ conversa.portal.slug }}</div></td>
-        <td><a href="{% url 'master_atendimento_conversa' conversa.pk %}">{{ conversa.assunto }}</a></td>
+        <td>{% if conversa.prioridade %}<span class="ds-badge ds-badge--brand me-1">Prioritário</span>{% endif %}<a href="{% url 'master_atendimento_conversa' conversa.pk %}">{{ conversa.assunto }}</a></td>
         <td>{{ conversa.get_tipo_display }}</td>
         <td>{{ conversa.ultima_mensagem|truncatechars:80 }}</td>
         <td>

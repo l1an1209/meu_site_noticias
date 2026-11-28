@@ -46,7 +46,22 @@ class MasterAtendimentoListView(MasterRequiredMixin, ListView):
                 | Q(portal__cliente_email__icontains=q)
                 | Q(portal__cliente__email__icontains=q)
             )
-        return qs
+        # Suporte prioritário (recurso de plano): essas conversas vêm primeiro.
+        from django.db.models import Case, IntegerField, Value, When
+        from plataforma.models import Portal
+        from plataforma.recursos import tem_recurso
+
+        prioritarios = [
+            p.pk for p in Portal.objects.select_related('plano').only('id', 'plano', 'recursos_extras')
+            if tem_recurso(p, 'suporte_prioritario')
+        ]
+        return qs.annotate(
+            prioridade=Case(
+                When(portal_id__in=prioritarios, then=Value(1)),
+                default=Value(0),
+                output_field=IntegerField(),
+            ),
+        ).order_by('-prioridade', '-atualizado_em', '-pk')
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)

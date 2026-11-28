@@ -220,6 +220,8 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin'
 
 if PRODUCTION:
     SECURE_SSL_REDIRECT = True
+    # Health check interno do Render chega por HTTP; não redirecionar.
+    SECURE_REDIRECT_EXEMPT = [r'^healthz$']
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '31536000'))
@@ -242,3 +244,85 @@ SENSITIVE_THROTTLE_WINDOW = int(os.environ.get('SENSITIVE_THROTTLE_WINDOW', '600
 
 ANALYTICS_RETENTION_DAYS = int(os.environ.get('ANALYTICS_RETENTION_DAYS', '90'))
 ANALYTICS_ACTIVE_MINUTES = int(os.environ.get('ANALYTICS_ACTIVE_MINUTES', '3'))
+
+# ---------------------------------------------------------------- Infraestrutura
+# Tudo abaixo é opcional por variável de ambiente. Sem a variável, o
+# comportamento é o mesmo de antes.
+
+# Cache compartilhado entre workers (throttle de login, cache da home por
+# portal). Sem REDIS_URL, cada processo tem o seu cache em memória.
+REDIS_URL = os.environ.get('REDIS_URL', '').strip()
+if REDIS_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': REDIS_URL,
+            'KEY_PREFIX': 'portalup',
+            'TIMEOUT': 300,
+        }
+    }
+
+# Arquivos estáticos comprimidos (gzip/brotli) pelo WhiteNoise. As URLs de CSS
+# e JS já levam ?v=<hash> (tag static_v), então o cache longo é seguro para elas.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+}
+WHITENOISE_MAX_AGE = int(os.environ.get('WHITENOISE_MAX_AGE', str(60 * 60 * 24)))
+
+# Mídia em armazenamento de objetos compatível com S3 (AWS S3, Cloudflare R2,
+# Backblaze B2...). Sem bucket, a mídia fica no disco local (MEDIA_ROOT).
+if AWS_STORAGE_BUCKET_NAME:
+    STORAGES['default'] = {
+        'BACKEND': 'storages.backends.s3.S3Storage',
+        'OPTIONS': {
+            'bucket_name': AWS_STORAGE_BUCKET_NAME,
+            'access_key': AWS_ACCESS_KEY_ID,
+            'secret_key': AWS_SECRET_ACCESS_KEY,
+            'endpoint_url': os.environ.get('AWS_S3_ENDPOINT_URL', '') or None,
+            'region_name': os.environ.get('AWS_S3_REGION_NAME', '') or None,
+            'custom_domain': os.environ.get('AWS_S3_CUSTOM_DOMAIN', '') or None,
+            'default_acl': None,
+            'querystring_auth': _env_bool('AWS_QUERYSTRING_AUTH', 'false'),
+            'file_overwrite': False,
+            'object_parameters': {'CacheControl': 'public, max-age=2592000'},
+        },
+    }
+
+# Logs estruturados no stdout (o Render coleta). Nível por LOG_LEVEL.
+LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO').upper()
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'padrao': {'format': '%(asctime)s %(levelname)s %(name)s %(message)s'},
+    },
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'padrao'},
+    },
+    'root': {'handlers': ['console'], 'level': LOG_LEVEL},
+    'loggers': {
+        'django.request': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False},
+        'django.security': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False},
+    },
+}
+
+# Monitoramento de erros (Sentry). Só liga com SENTRY_DSN e o pacote instalado.
+SENTRY_DSN = os.environ.get('SENTRY_DSN', '').strip()
+if SENTRY_DSN and not _RODANDO_TESTES:
+    try:
+        import sentry_sdk
+        from sentry_sdk.integrations.django import DjangoIntegration
+
+        sentry_sdk.init(
+            dsn=SENTRY_DSN,
+            integrations=[DjangoIntegration()],
+            traces_sample_rate=float(os.environ.get('SENTRY_TRACES_SAMPLE_RATE', '0.05')),
+            send_default_pii=False,
+            environment='production' if PRODUCTION else 'development',
+        )
+    except ImportError:  # pragma: no cover - pacote opcional
+        pass
+
+# Backups lógicos (manage.py backup_dados).
+BACKUP_DIR = os.environ.get('BACKUP_DIR', str(BASE_DIR.parent / 'backups' / 'dados'))

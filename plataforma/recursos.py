@@ -166,7 +166,7 @@ def verificar_limite_armazenamento(portal, arquivos):
     from plataforma.metrics import storage_bytes_portal
 
     novos = sum(int(a.size) for a in arquivos)
-    usado = storage_bytes_portal(portal)
+    usado = storage_bytes_portal(portal, fresco=True)
     if usado + novos > limite_mb * 1024 * 1024:
         raise LimiteExcedido(
             'O armazenamento de mídia do seu plano está cheio. Remova arquivos antigos ou faça upgrade.',
