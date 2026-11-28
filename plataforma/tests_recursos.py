@@ -365,3 +365,23 @@ class SuportePrioritarioTests(BaseRecursos):
         assuntos = [c.assunto for c in resp.context['conversas']]
         self.assertEqual(assuntos[0], 'Premium antigo')
         self.assertContains(resp, 'Prioritário')
+
+@override_settings(**CONFIG)
+class VendasTests(BaseRecursos):
+    def test_comparacao_mostra_recursos_e_armazenamento_legivel(self):
+        resp = self.client.get(reverse('pagina_vendas'), HTTP_HOST='localhost')
+        self.assertContains(resp, '15 GB')
+        self.assertNotContains(resp, '15360 MB')
+        for recurso in R.CATALOGO:
+            self.assertContains(resp, recurso.nome)
+
+    def test_checkout_sem_link_nao_expoe_instrucao_interna(self):
+        Plano.objects.filter(codigo='premium').update(checkout_url='')
+        resp = self.client.get(reverse('pagina_checkout_plano', args=['premium']), HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, 'checkout_url')
+        self.assertContains(resp, 'falar com a equipe')
+        master = User.objects.create_superuser('master-ck', 'ck@x.test', 'senha-forte-123')
+        self.client.force_login(master)
+        resp = self.client.get(reverse('pagina_checkout_plano', args=['premium']), HTTP_HOST='localhost')
+        self.assertContains(resp, 'checkout_url')

@@ -27,14 +27,14 @@
            rel="noopener noreferrer">Pagar o {{ plano.nome }} na Kiwify</a>
         <p class="small text-muted mt-3 mb-0">Você será enviado ao checkout Kiwify deste plano. O portal só é criado depois do pagamento aprovado.</p>
         {% else %}
-        <p class="btn btn-ds-ghost w-100 disabled mb-0" data-checkout-plano="{{ plano.codigo }}" data-checkout-pendente="1">
-            Checkout do {{ plano.nome }} em configuração
+        <a class="btn btn-contribuir btn-lg w-100" data-checkout-plano="{{ plano.codigo }}" data-checkout-pendente="1"
+           href="{% url 'pagina_contato' %}?plano={{ plano.codigo|urlencode }}">Quero o {{ plano.nome }}: falar com a equipe</a>
+        <p class="small text-muted mt-3 mb-0">A contratação on-line deste plano abre em breve. Fale com a equipe e ativamos o seu portal no {{ plano.nome }}.</p>
+        {% if request.user.is_superuser %}
+        <p class="small mt-3 mb-0 p-2 rounded-3" style="background:#fff8eb;color:#8a3c06">
+            Só o Master vê este aviso: cadastre o <strong>checkout_url</strong> e os IDs Kiwify do plano <code>{{ plano.codigo }}</code> em Master → Planos.
         </p>
-        <p class="small text-muted mt-3 mb-0">
-            O link de pagamento deste plano ainda não foi cadastrado.
-            No painel Master, informe o <strong>checkout_url</strong> e o ID de produto/plano Kiwify em
-            <code>{{ plano.codigo }}</code>. Nenhum cliente ou portal é criado nesta tela.
-        </p>
+        {% endif %}
         {% endif %}
     </div>
 

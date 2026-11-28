@@ -1428,3 +1428,7 @@ body.pup-auth.pup-gate .login-saas-footer {
 @media (max-width: 575px) {
     .home-saas #produto h2 { font-size: 1.55rem; }
 }
+
+/* Comparação de planos: recursos */
+.cmp-table .cmp-yes { color: #0f766e; }
+.cmp-table .cmp-no { color: #94a3b8; }

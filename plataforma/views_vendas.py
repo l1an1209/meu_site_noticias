@@ -16,6 +16,8 @@ class PaginaVendasView(CommercialAnalyticsMixin, TemplateView):
         ctx['planos_venda'] = Plano.objects.filter(ativo=True).exclude(preco_mensal=0)
         ctx['plano_gratuito'] = Plano.objects.filter(ativo=True, codigo='gratuito').first()
         ctx['is_sales_page'] = True
+        from plataforma.recursos import CATALOGO
+        ctx['catalogo_recursos'] = CATALOGO
         return ctx
 
 

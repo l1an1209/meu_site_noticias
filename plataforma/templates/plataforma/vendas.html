@@ -1,4 +1,5 @@
 {% extends "plataforma/sales_base.html" %}
+{% load planos %}
 {% block title %}Planos — PortalUP{% endblock %}
 {% block content %}
 <section class="sales-hero">
@@ -92,13 +93,23 @@
                     {% for plano in planos_venda %}<td>{{ plano.max_usuarios }}</td>{% endfor %}
                 </tr>
                 <tr>
-                    <td>Armazenamento</td>
-                    {% for plano in planos_venda %}<td>{{ plano.max_storage_mb }} MB</td>{% endfor %}
+                    <td>Armazenamento de mídia</td>
+                    {% for plano in planos_venda %}<td>{{ plano.max_storage_mb|armazenamento }}</td>{% endfor %}
+                </tr>
+                <tr>
+                    <td>Notícias por mês</td>
+                    {% for plano in planos_venda %}<td>{{ plano.max_noticias_mes|default:"Ilimitadas" }}</td>{% endfor %}
                 </tr>
                 <tr>
                     <td>Painel de notícias, fotos e vídeos</td>
-                    {% for plano in planos_venda %}<td>Sim</td>{% endfor %}
+                    {% for plano in planos_venda %}<td><i class="fas fa-check cmp-yes" aria-label="Incluído"></i></td>{% endfor %}
                 </tr>
+                {% for recurso in catalogo_recursos %}
+                <tr>
+                    <td title="{{ recurso.descricao }}">{{ recurso.nome }}</td>
+                    {% for plano in planos_venda %}{% tem_no_plano plano recurso.codigo as incluso %}<td>{% if incluso %}<i class="fas fa-check cmp-yes" aria-label="Incluído"></i>{% else %}<span class="cmp-no" aria-label="Não incluído">—</span>{% endif %}</td>{% endfor %}
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
