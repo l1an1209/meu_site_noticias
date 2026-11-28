@@ -681,9 +681,11 @@ class AnalyticsSession(models.Model):
         ordering = ['-visto_em']
         verbose_name = 'Sessão de analytics'
         verbose_name_plural = 'Sessões de analytics'
+        # Nomes fixados iguais aos criados pela migration 0010 (evita migration
+        # fantasma de RenameIndex; o banco não muda).
         indexes = [
-            models.Index(fields=['visto_em']),
-            models.Index(fields=['portal', 'visto_em']),
+            models.Index(fields=['visto_em'], name='plataforma__visto_e_an1_idx'),
+            models.Index(fields=['portal', 'visto_em'], name='plataforma__portal__an2_idx'),
         ]
 
     def __str__(self):
@@ -723,10 +725,10 @@ class AnalyticsEvent(models.Model):
         verbose_name = 'Evento de analytics'
         verbose_name_plural = 'Eventos de analytics'
         indexes = [
-            models.Index(fields=['tipo', 'criado_em']),
-            models.Index(fields=['sessao', 'criado_em']),
-            models.Index(fields=['portal', 'tipo', 'criado_em']),
-            models.Index(fields=['tipo', 'ref_externo']),
+            models.Index(fields=['tipo', 'criado_em'], name='plataforma__tipo_cr_an3_idx'),
+            models.Index(fields=['sessao', 'criado_em'], name='plataforma__sessao__an4_idx'),
+            models.Index(fields=['portal', 'tipo', 'criado_em'], name='plataforma__portal__an5_idx'),
+            models.Index(fields=['tipo', 'ref_externo'], name='plataforma__tipo_re_an6_idx'),
         ]
 
     def __str__(self):
