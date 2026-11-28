@@ -49,7 +49,7 @@
     {% empty %}
     <tr><td colspan="5">
         <div class="empty-state my-3">
-            <i class="far fa-newspaper"></i>
+            <i data-lucide="newspaper"></i>
             <p class="empty-title">{% if q %}Nenhuma notícia corresponde à busca.{% else %}Você ainda não publicou nenhuma notícia.{% endif %}</p>
             {% if not q %}<a href="{% url 'app_noticia_nova' %}" class="btn btn-contribuir">Escrever a primeira</a>{% endif %}
         </div>

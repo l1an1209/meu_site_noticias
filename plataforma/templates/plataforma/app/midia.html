@@ -8,7 +8,7 @@
     <div class="col-6 col-md-4 col-xl-3">
         <a href="{% url 'app_noticia_editar' n.pk %}" class="media-card">
             {% if midia_tipo == 'videos' %}
-            <div class="ratio ratio-16x9 bg-dark text-white d-flex align-items-center justify-content-center"><i class="fas fa-play"></i></div>
+            <div class="ratio ratio-16x9 bg-dark text-white d-flex align-items-center justify-content-center"><i data-lucide="play"></i></div>
             {% elif n.imagem %}
             <img src="{{ n.imagem.url }}" alt="">
             {% endif %}
@@ -18,7 +18,7 @@
     {% empty %}
     <div class="col-12">
         <div class="empty-state">
-            <i class="far fa-images"></i>
+            <i data-lucide="images"></i>
             <p class="empty-title">{% if midia_tipo == 'videos' %}Você ainda não enviou nenhum vídeo.{% else %}Você ainda não enviou nenhuma foto de capa.{% endif %}</p>
             <p>As mídias aparecem aqui quando você publica uma notícia com imagem ou vídeo.</p>
             <a href="{% url 'app_noticia_nova' %}" class="btn btn-contribuir">Publicar notícia</a>

@@ -42,6 +42,7 @@ class MasterRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
         ctx['atendimento_nao_lidas'] = (
             ConversaAjuda.all_objects.aggregate(n=Sum('nao_lidas_master'))['n'] or 0
         )
+        ctx['master_alertas'] = problemas_operacao()
         return ctx
 
 

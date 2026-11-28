@@ -1,78 +1,93 @@
 {% load urls_portal %}
-<aside class="app-sidebar {% if is_master_shell %}app-sidebar--master{% endif %}">
+<aside class="app-sidebar {% if is_master_shell %}app-sidebar--master{% endif %}" id="appSidebar" aria-label="Menu principal">
     <a class="app-brand" href="{% if is_master_shell %}{% url 'master_home' %}{% else %}{% url 'app_home' %}{% endif %}">
-        {% if site_logo_url and not is_master_shell %}<img src="{{ site_logo_url }}" alt="">{% endif %}
+        <span class="app-brand__mark" aria-hidden="true">
+            {% if site_logo_url and not is_master_shell %}<img src="{{ site_logo_url }}" alt="">{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9a4 4 0 0 1 4-4h6"/><path d="M12 9l4-4 4 4"/><path d="M16 5v9"/></svg>{% endif %}
+        </span>
         <span>
             <strong>{% if is_master_shell %}PortalUP{% else %}{{ site_name }}{% endif %}</strong>
             <small>{% if is_master_shell %}Painel da plataforma{% else %}Administrando este portal{% endif %}</small>
         </span>
     </a>
+    <button type="button" class="app-sidebar__search" data-open-palette aria-label="Abrir paleta de comandos">
+        <i data-lucide="search"></i><span>Ir para…</span><kbd>Ctrl K</kbd>
+    </button>
     {% if not is_master_shell and request.portal %}
-    <a class="app-sidebar__portal" href="{{ request.portal|url_site_portal }}" target="_blank" rel="noopener"><i class="fas fa-arrow-left"></i> <span>Ver portal</span></a>
+    <a class="app-sidebar__portal" href="{{ request.portal|url_site_portal }}" target="_blank" rel="noopener"><i data-lucide="globe"></i> <span>Ver portal</span><i data-lucide="arrow-up-right" class="ext"></i></a>
     {% endif %}
     <nav class="app-nav">
         {% if is_master_shell %}
         <div class="nav-label">Visão geral</div>
-        <a href="{% url 'master_home' %}" class="{% if app_active == 'home' %}is-active{% endif %}"><i class="fas fa-chart-pie"></i> <span>Visão geral</span></a>
-        <a href="{% url 'master_analytics' %}" class="{% if app_active == 'analytics' %}is-active{% endif %}"><i class="fas fa-chart-line"></i> <span>Analytics</span></a>
-        <a href="{% url 'master_audiencia' %}" class="{% if app_active == 'audiencia' %}is-active{% endif %}"><i class="fas fa-book-open"></i> <span>Audiência</span></a>
-        <a href="{% url 'master_experimentos' %}" class="{% if app_active == 'experimentos' %}is-active{% endif %}"><i class="fas fa-flask"></i> <span>Experimentos</span></a>
-        <a href="{% url 'master_saude' %}" class="{% if app_active == 'saude' %}is-active{% endif %}"><i class="fas fa-heart-pulse"></i> <span>Saúde do sistema</span></a>
-        <a href="{% url 'master_busca' %}" class="{% if app_active == 'busca' %}is-active{% endif %}"><i class="fas fa-magnifying-glass"></i> <span>Busca</span></a>
+        <a href="{% url 'master_home' %}" class="{% if app_active == 'home' %}is-active{% endif %}"><i data-lucide="layout-dashboard"></i> <span>Visão geral</span></a>
+        <a href="{% url 'master_analytics' %}" class="{% if app_active == 'analytics' %}is-active{% endif %}"><i data-lucide="chart-line"></i> <span>Analytics</span></a>
+        <a href="{% url 'master_audiencia' %}" class="{% if app_active == 'audiencia' %}is-active{% endif %}"><i data-lucide="book-open"></i> <span>Audiência</span></a>
+        <a href="{% url 'master_experimentos' %}" class="{% if app_active == 'experimentos' %}is-active{% endif %}"><i data-lucide="flask-conical"></i> <span>Experimentos</span></a>
+        <a href="{% url 'master_saude' %}" class="{% if app_active == 'saude' %}is-active{% endif %}"><i data-lucide="activity"></i> <span>Saúde do sistema</span></a>
+        <a href="{% url 'master_busca' %}" class="{% if app_active == 'busca' %}is-active{% endif %}"><i data-lucide="search"></i> <span>Busca</span></a>
         <a href="{% url 'master_atendimento' %}" class="{% if app_active == 'atendimento' %}is-active{% endif %}">
-            <i class="fas fa-headset"></i> <span>Atendimento</span>
+            <i data-lucide="headset"></i> <span>Atendimento</span>
             {% if atendimento_nao_lidas %}<span class="ds-badge ms-auto">{{ atendimento_nao_lidas }}</span>{% endif %}
         </a>
         <div class="nav-label">Operação</div>
-        <a href="{% url 'master_clientes' %}" class="{% if app_active == 'clientes' %}is-active{% endif %}"><i class="fas fa-user-tie"></i> <span>Clientes</span></a>
-        <a href="{% url 'master_portais' %}" class="{% if app_active == 'portais' %}is-active{% endif %}"><i class="fas fa-building"></i> <span>Portais</span></a>
-        <a href="{% url 'master_rede' %}" class="{% if app_active == 'rede' %}is-active{% endif %}"><i class="fas fa-bullhorn"></i> <span>Rede de Notícias</span></a>
-        <a href="{% url 'master_campanhas' %}" class="{% if app_active == 'campanhas' %}is-active{% endif %}"><i class="fas fa-rectangle-ad"></i> <span>Campanhas</span></a>
-        <a href="{% url 'master_assinaturas' %}" class="{% if app_active == 'assinaturas' %}is-active{% endif %}"><i class="fas fa-file-invoice-dollar"></i> <span>Assinaturas</span></a>
-        <a href="{% url 'master_planos' %}" class="{% if app_active == 'planos' %}is-active{% endif %}"><i class="fas fa-tags"></i> <span>Planos</span></a>
-        <a href="{% url 'master_monetizacao' %}" class="{% if app_active == 'monetizacao' %}is-active{% endif %}"><i class="fas fa-rectangle-ad"></i> <span>Monetização</span></a>
-        <a href="{% url 'master_webhooks' %}" class="{% if app_active == 'webhooks' %}is-active{% endif %}"><i class="fas fa-bolt"></i> <span>Webhooks</span></a>
+        <a href="{% url 'master_clientes' %}" class="{% if app_active == 'clientes' %}is-active{% endif %}"><i data-lucide="users"></i> <span>Clientes</span></a>
+        <a href="{% url 'master_portais' %}" class="{% if app_active == 'portais' %}is-active{% endif %}"><i data-lucide="newspaper"></i> <span>Portais</span></a>
+        <a href="{% url 'master_rede' %}" class="{% if app_active == 'rede' %}is-active{% endif %}"><i data-lucide="share-2"></i> <span>Rede de Notícias</span></a>
+        <a href="{% url 'master_campanhas' %}" class="{% if app_active == 'campanhas' %}is-active{% endif %}"><i data-lucide="megaphone"></i> <span>Campanhas</span></a>
+        <a href="{% url 'master_assinaturas' %}" class="{% if app_active == 'assinaturas' %}is-active{% endif %}"><i data-lucide="receipt"></i> <span>Assinaturas</span></a>
+        <a href="{% url 'master_planos' %}" class="{% if app_active == 'planos' %}is-active{% endif %}"><i data-lucide="tags"></i> <span>Planos</span></a>
+        <a href="{% url 'master_monetizacao' %}" class="{% if app_active == 'monetizacao' %}is-active{% endif %}"><i data-lucide="badge-dollar-sign"></i> <span>Monetização</span></a>
+        <a href="{% url 'master_webhooks' %}" class="{% if app_active == 'webhooks' %}is-active{% endif %}"><i data-lucide="webhook"></i> <span>Webhooks</span></a>
         <div class="nav-label">Sistema</div>
-        <a href="{% url 'master_configuracoes' %}" class="{% if app_active == 'config' %}is-active{% endif %}"><i class="fas fa-envelope"></i> <span>Configuração de e-mail</span></a>
-        <a href="{% url 'master_auditoria' %}" class="{% if app_active == 'auditoria' %}is-active{% endif %}"><i class="fas fa-clipboard-list"></i> <span>Auditoria</span></a>
+        <a href="{% url 'master_configuracoes' %}" class="{% if app_active == 'config' %}is-active{% endif %}"><i data-lucide="mail"></i> <span>Configuração de e-mail</span></a>
+        <a href="{% url 'master_auditoria' %}" class="{% if app_active == 'auditoria' %}is-active{% endif %}"><i data-lucide="clipboard-list"></i> <span>Auditoria</span></a>
         {% else %}
         {% if primeiro_etapa %}
         {% include "plataforma/app/_progresso.html" %}
         <div class="app-nav__foot">
-            <a class="app-nav__exit" href="{% url 'sair' %}"><i class="fas fa-right-from-bracket"></i> <span>Sair</span></a>
+            <a class="app-nav__exit" href="{% url 'sair' %}"><i data-lucide="log-out"></i> <span>Sair</span></a>
         </div>
         {% else %}
-        <div class="nav-label">Visão geral</div>
-        <a href="{% url 'app_home' %}" class="{% if app_active == 'dashboard' %}is-active{% endif %}"><i class="fas fa-gauge-high"></i> <span>Painel</span></a>
-        <a href="{% url 'app_noticias' %}" class="{% if app_active == 'noticias' %}is-active{% endif %}"><i class="fas fa-newspaper"></i> <span>Notícias</span></a>
-        <a href="{% url 'app_categorias' %}" class="{% if app_active == 'categorias' %}is-active{% endif %}"><i class="fas fa-folder"></i> <span>Categorias</span></a>
-        <a href="{% url 'app_publicidade' %}" class="{% if app_active == 'publicidade' %}is-active{% endif %}"><i class="fas fa-ad"></i> <span>Anúncios</span></a>
-        <div class="nav-label">Mídias</div>
-        <a href="{% url 'app_fotos' %}" class="{% if app_active == 'fotos' %}is-active{% endif %}"><i class="fas fa-image"></i> <span>Fotos</span></a>
-        <a href="{% url 'app_videos' %}" class="{% if app_active == 'videos' %}is-active{% endif %}"><i class="fas fa-video"></i> <span>Vídeos</span></a>
-        <a href="{% url 'app_galeria' %}" class="{% if app_active == 'galeria' %}is-active{% endif %}"><i class="fas fa-images"></i> <span>Galeria</span></a>
+        <div class="nav-label">Redação</div>
+        <a href="{% url 'app_home' %}" class="{% if app_active == 'dashboard' %}is-active{% endif %}"><i data-lucide="layout-dashboard"></i> <span>Painel</span></a>
+        <a href="{% url 'app_noticias' %}" class="{% if app_active == 'noticias' %}is-active{% endif %}"><i data-lucide="newspaper"></i> <span>Notícias</span></a>
+        <a href="{% url 'app_noticia_nova' %}" class="{% if app_active == 'noticia_nova' %}is-active{% endif %}"><i data-lucide="square-pen"></i> <span>Nova notícia</span></a>
+        <a href="{% url 'app_categorias' %}" class="{% if app_active == 'categorias' %}is-active{% endif %}"><i data-lucide="folder"></i> <span>Categorias</span></a>
         <a href="{% url 'app_envios' %}" class="{% if app_active == 'envios' %}is-active{% endif %}">
-            <i class="fas fa-inbox"></i> <span>Envio de notícias</span>
+            <i data-lucide="inbox"></i> <span>Envios de leitores</span>
             {% if envios_pendentes_app %}<span class="ds-badge ms-auto">{{ envios_pendentes_app }}</span>{% endif %}
         </a>
-        <div class="nav-label">Usuários</div>
-        <a href="{% url 'app_usuarios' %}" class="{% if app_active == 'usuarios' %}is-active{% endif %}"><i class="fas fa-users"></i> <span>Usuários</span></a>
-        <a href="{% url 'app_autores' %}" class="{% if app_active == 'autores' %}is-active{% endif %}"><i class="fas fa-pen-nib"></i> <span>Autores</span></a>
-        <div class="nav-label">Personalização</div>
-        <a href="{% url 'app_aparencia' %}" class="{% if app_active == 'aparencia' %}is-active{% endif %}"><i class="fas fa-palette"></i> <span>Personalização</span></a>
-        <a href="{% url 'app_seo' %}" class="{% if app_active == 'seo' %}is-active{% endif %}"><i class="fas fa-search"></i> <span>SEO</span></a>
-        <div class="nav-label">Configurações</div>
-        <a href="{% url 'app_config' %}" class="{% if app_active == 'config' %}is-active{% endif %}"><i class="fas fa-gear"></i> <span>Configurações</span></a>
-        <a href="{% url 'app_assinatura' %}" class="{% if app_active == 'assinatura' %}is-active{% endif %}"><i class="fas fa-credit-card"></i> <span>Meu plano</span></a>
-        <a href="{% url 'app_ajuda' %}" class="{% if app_active == 'ajuda' %}is-active{% endif %}">
-            <i class="fas fa-life-ring"></i> <span>Ajuda</span>
-            {% if ajuda_nao_lidas %}<span class="ds-badge ms-auto">{{ ajuda_nao_lidas }}</span>{% endif %}
-        </a>
-        <a href="{% url 'conta' %}"><i class="fas fa-user"></i> <span>Meu perfil</span></a>
+        <div class="nav-label">Biblioteca de mídia</div>
+        <a href="{% url 'app_fotos' %}" class="{% if app_active == 'fotos' %}is-active{% endif %}"><i data-lucide="image"></i> <span>Fotos</span></a>
+        <a href="{% url 'app_videos' %}" class="{% if app_active == 'videos' %}is-active{% endif %}"><i data-lucide="video"></i> <span>Vídeos</span></a>
+        <a href="{% url 'app_galeria' %}" class="{% if app_active == 'galeria' %}is-active{% endif %}"><i data-lucide="images"></i> <span>Galeria</span></a>
+        <div class="nav-label">Receita</div>
+        <a href="{% url 'app_publicidade' %}" class="{% if app_active == 'publicidade' %}is-active{% endif %}"><i data-lucide="megaphone"></i> <span>Anúncios</span></a>
+        <div class="nav-label">Equipe</div>
+        <a href="{% url 'app_usuarios' %}" class="{% if app_active == 'usuarios' %}is-active{% endif %}"><i data-lucide="users"></i> <span>Usuários</span></a>
+        <a href="{% url 'app_autores' %}" class="{% if app_active == 'autores' %}is-active{% endif %}"><i data-lucide="pen-line"></i> <span>Autores</span></a>
+        <div class="nav-label">Portal</div>
+        <a href="{% url 'app_aparencia' %}" class="{% if app_active == 'aparencia' %}is-active{% endif %}"><i data-lucide="palette"></i> <span>Personalização</span></a>
+        <a href="{% url 'app_seo' %}" class="{% if app_active == 'seo' %}is-active{% endif %}"><i data-lucide="search-check"></i> <span>SEO</span></a>
+        <a href="{% url 'app_config' %}" class="{% if app_active == 'config' %}is-active{% endif %}"><i data-lucide="settings"></i> <span>Configurações</span></a>
+        <a href="{% url 'app_assinatura' %}" class="{% if app_active == 'assinatura' %}is-active{% endif %}"><i data-lucide="credit-card"></i> <span>Meu plano</span></a>
         <div class="app-nav__foot">
-            <a class="app-nav__exit" href="{% url 'sair' %}"><i class="fas fa-right-from-bracket"></i> <span>Sair</span></a>
+            <a href="{% url 'app_ajuda' %}" class="{% if app_active == 'ajuda' %}is-active{% endif %}">
+                <i data-lucide="life-buoy"></i> <span>Ajuda</span>
+                {% if ajuda_nao_lidas %}<span class="ds-badge ms-auto">{{ ajuda_nao_lidas }}</span>{% endif %}
+            </a>
+            <a href="{% url 'conta' %}"><i data-lucide="user"></i> <span>Meu perfil</span></a>
+            <a class="app-nav__exit" href="{% url 'sair' %}"><i data-lucide="log-out"></i> <span>Sair</span></a>
         </div>
         {% endif %}
         {% endif %}
     </nav>
+    {% if user.is_authenticated %}
+    <div class="app-sidebar__user">
+        <span class="ui-avatar" aria-hidden="true">{{ user.get_username|slice:":1" }}</span>
+        <span>
+            <strong>{{ user.get_full_name|default:user.get_username }}</strong>
+            <small>{% if is_master_shell %}Administrador da plataforma{% else %}{{ user.email|default:site_name }}{% endif %}</small>
+        </span>
+    </div>
+    {% endif %}
 </aside>

@@ -36,7 +36,7 @@
             <a class="btn btn-ds-ghost btn-sm" href="{% url 'entrar' %}">Entrar</a>
             <a class="btn btn-contribuir btn-sm home-nav__cta" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}">Criar meu portal</a>
             <button class="home-nav__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#homeMenu" aria-controls="homeMenu" aria-expanded="false" aria-label="Abrir menu">
-                <i class="fas fa-bars" aria-hidden="true"></i>
+                <i data-lucide="menu" aria-hidden="true"></i>
             </button>
         </div>
     </div>
@@ -110,13 +110,13 @@
             <h2 class="display-font">Seu portal. Sua marca. Seu conteúdo.</h2>
             <p>Publique e organize o conteúdo do seu portal em uma plataforma preparada para o dia a dia de um portal de notícias.</p>
             <ul class="home-product__list">
-                <li><i class="fas fa-newspaper" aria-hidden="true"></i>Notícias</li>
-                <li><i class="fas fa-image" aria-hidden="true"></i>Fotos</li>
-                <li><i class="fas fa-video" aria-hidden="true"></i>Vídeos</li>
-                <li><i class="fas fa-folder-open" aria-hidden="true"></i>Categorias</li>
-                <li><i class="fas fa-house" aria-hidden="true"></i>Página inicial pública</li>
-                <li><i class="fas fa-ad" aria-hidden="true"></i>Espaços de publicidade</li>
-                <li><i class="fas fa-gauge-high" aria-hidden="true"></i>Painel administrativo</li>
+                <li><i data-lucide="newspaper" aria-hidden="true"></i>Notícias</li>
+                <li><i data-lucide="image" aria-hidden="true"></i>Fotos</li>
+                <li><i data-lucide="video" aria-hidden="true"></i>Vídeos</li>
+                <li><i data-lucide="folder-open" aria-hidden="true"></i>Categorias</li>
+                <li><i data-lucide="house" aria-hidden="true"></i>Página inicial pública</li>
+                <li><i data-lucide="megaphone" aria-hidden="true"></i>Espaços de publicidade</li>
+                <li><i data-lucide="gauge" aria-hidden="true"></i>Painel administrativo</li>
             </ul>
         </div>
     </div>
@@ -130,22 +130,22 @@
         </div>
         <div class="home-features home-features--benefits">
             <article class="ds-card home-feature">
-                <span class="home-feature__icon" aria-hidden="true"><i class="fas fa-newspaper"></i></span>
+                <span class="home-feature__icon" aria-hidden="true"><i data-lucide="newspaper"></i></span>
                 <h3>Publique</h3>
                 <p>Crie e organize notícias, fotos e vídeos no seu próprio painel.</p>
             </article>
             <article class="ds-card home-feature">
-                <span class="home-feature__icon" aria-hidden="true"><i class="fas fa-mobile-screen-button"></i></span>
+                <span class="home-feature__icon" aria-hidden="true"><i data-lucide="smartphone"></i></span>
                 <h3>Alcance seu público</h3>
                 <p>Portal e painel pelo navegador, no celular e no computador.</p>
             </article>
             <article class="ds-card home-feature">
-                <span class="home-feature__icon" aria-hidden="true"><i class="fas fa-ad"></i></span>
+                <span class="home-feature__icon" aria-hidden="true"><i data-lucide="megaphone"></i></span>
                 <h3>Monetize</h3>
                 <p>Use os espaços de publicidade do site para anunciantes e parcerias, quando fizer sentido.</p>
             </article>
             <article class="ds-card home-feature">
-                <span class="home-feature__icon" aria-hidden="true"><i class="fas fa-bolt"></i></span>
+                <span class="home-feature__icon" aria-hidden="true"><i data-lucide="zap"></i></span>
                 <h3>Comece rápido</h3>
                 <p>Escolha o plano e configure o portal sem desenvolver o sistema do zero.</p>
             </article>
@@ -198,7 +198,7 @@
                 <p class="plan-card__desc">{{ plano_gratuito.descricao }}</p>
                 <ul class="plan-points">
                     {% for item in plano_gratuito.lista_recursos %}
-                    <li><i class="fas fa-check" aria-hidden="true"></i>{{ item }}</li>
+                    <li><i data-lucide="check" aria-hidden="true"></i>{{ item }}</li>
                     {% endfor %}
                 </ul>
                 <a class="btn btn-contribuir w-100" href="{% url 'app_comecar' %}">Criar grátis</a>
@@ -214,7 +214,7 @@
                 <p class="plan-card__desc">{{ plano.descricao }}</p>
                 <ul class="plan-points">
                     {% for item in plano.lista_recursos %}
-                    <li><i class="fas fa-check" aria-hidden="true"></i>{{ item }}</li>
+                    <li><i data-lucide="check" aria-hidden="true"></i>{{ item }}</li>
                     {% endfor %}
                 </ul>
                 <a class="btn btn-contribuir w-100" data-pup-event="click_plan" data-plano="{{ plano.codigo }}" href="{% url 'pagina_checkout_plano' plano.codigo %}">Começar agora</a>

@@ -3,65 +3,144 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Painel{% endblock %} — {{ site_name }}</title>
-    {% if site_favicon_url %}<link rel="icon" href="{{ site_favicon_url }}">{% endif %}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f7f7f9">
+    <title>{% block title %}Painel{% endblock %} — {% if is_master_shell %}PortalUP{% else %}{{ site_name }}{% endif %}</title>
+    {% if site_favicon_url and not is_master_shell %}<link rel="icon" href="{{ site_favicon_url }}">{% else %}{% include "noticias/partials/portalup_favicon.html" %}{% endif %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Source+Serif+4:opsz,wght@8..60,500..700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/ds.css' %}">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
-    <style>
-        :root {
-            --primary: {{ site_cor_primaria|default:'#0f766e' }};
-            --brand-navy: {{ site_cor_secundaria|default:'#0f172a' }};
-            --accent: {{ site_cor_destaque|default:'#d97706' }};
-        }
-    </style>
+    {% if not is_master_shell %}
+    <style>:root { --tenant-primary: {{ site_cor_primaria|default:'#4f46e5' }}; }</style>
+    {% endif %}
+    {% block extra_css %}{% endblock %}
 </head>
-<body>
-<div class="app-shell" id="appShell">
+<body class="app-body"{% if is_master_shell %} data-search-url="{% url 'master_busca' %}"{% elif request.portal %} data-search-url="{% url 'app_noticias' %}"{% endif %}>
+<a class="ui-sr" href="#conteudo">Pular para o conteúdo</a>
+<div class="app-shell{% if is_master_shell %} app-shell--master{% endif %}" id="appShell">
     {% include "plataforma/app/_sidebar.html" %}
     <div class="app-main">
         <header class="app-topbar">
             <div class="app-topbar__lead">
-                <button type="button" class="app-sidebar-toggle" id="appNavToggle" aria-label="Abrir menu"><i class="fas fa-bars"></i></button>
-                <button type="button" class="app-sidebar-collapse d-none d-lg-inline-flex" id="appSidebarCollapse" aria-label="Recolher menu"><i class="fas fa-angles-left"></i></button>
+                <button type="button" class="app-sidebar-toggle" id="appNavToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="appSidebar"><i data-lucide="menu"></i></button>
+                <button type="button" class="app-sidebar-collapse" id="appSidebarCollapse" aria-label="Recolher menu"><i data-lucide="panel-left"></i></button>
                 <div class="app-topbar__titles">
-                    <div class="fw-semibold">{% block heading %}Visão geral{% endblock %}</div>
+                    <div>{% block heading %}Visão geral{% endblock %}</div>
                     <div class="text-muted small">{% block subheading %}{% if is_master_shell %}Painel da plataforma{% else %}Área administrativa · {{ site_name }}{% if user.is_authenticated %} · {{ user.get_username }}{% endif %}{% endif %}{% endblock %}</div>
                 </div>
             </div>
             <div class="app-topbar__actions{% if not is_master_shell %} app-topbar__actions--cliente{% endif %}">
                 {% if is_master_shell %}
-                <form class="d-flex" method="get" action="{% url 'master_busca' %}">
-                    <input class="form-control form-control-sm" name="q" value="{{ request.GET.q }}" placeholder="Cliente, e-mail, portal, pedido" style="min-width:12rem">
+                <form class="app-topbar__search ui-search" method="get" action="{% url 'master_busca' %}" role="search">
+                    <i data-lucide="search"></i>
+                    <input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Cliente, e-mail, portal, pedido" aria-label="Buscar na plataforma" data-hotkey-search>
+                    <kbd>/</kbd>
                 </form>
                 {% elif request.portal %}
-                <a href="{{ request.portal|url_site_portal }}" class="btn btn-sm btn-ds-ghost app-topbar__portal" target="_blank" rel="noopener"><i class="fas fa-arrow-left"></i> Ver portal</a>
+                <a href="{{ request.portal|url_site_portal }}" class="btn btn-sm btn-ds-ghost app-topbar__portal" target="_blank" rel="noopener"><i data-lucide="external-link"></i> <span>Ver portal</span></a>
                 {% endif %}
-                {% if request.is_platform_master %}<a href="{% url 'master_home' %}" class="btn btn-sm btn-ds-ghost">Master</a>{% endif %}
-                <a href="{% url 'sair' %}" class="btn btn-sm btn-ds-ghost app-topbar__sair">Sair</a>
+
+                {% if is_master_shell %}
+                {% with total_alertas=master_alertas|length %}
+                <div class="dropdown">
+                    <button class="app-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notificações">
+                        <i data-lucide="bell"></i>
+                        {% if total_alertas or atendimento_nao_lidas %}<span class="app-icon-btn__dot"></span>{% endif %}
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end app-notif">
+                        <div class="app-notif__head"><span>Notificações</span>{% if total_alertas or atendimento_nao_lidas %}<span class="ds-badge ds-badge--danger">{{ total_alertas|add:atendimento_nao_lidas|default:0 }}</span>{% endif %}</div>
+                        <div class="app-notif__list">
+                            {% if atendimento_nao_lidas %}
+                            <a class="app-notif__item is-info" href="{% url 'master_atendimento' %}"><i data-lucide="message-circle"></i><span>{{ atendimento_nao_lidas }} mensagem(ns) de clientes sem leitura</span></a>
+                            {% endif %}
+                            {% for item in master_alertas %}
+                            <a class="app-notif__item {% if item.nivel == 'falha' %}is-falha{% else %}is-alerta{% endif %}" href="{{ item.url|default:'#' }}"><i data-lucide="{% if item.nivel == 'falha' %}circle-alert{% else %}triangle-alert{% endif %}"></i><span>{{ item.texto }}</span></a>
+                            {% endfor %}
+                            {% if not total_alertas and not atendimento_nao_lidas %}
+                            <div class="app-notif__empty"><i data-lucide="circle-check" class="d-block mx-auto mb-2 text-success"></i>Tudo em ordem por aqui.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endwith %}
+                {% elif request.portal %}
+                <div class="dropdown">
+                    <button class="app-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notificações">
+                        <i data-lucide="bell"></i>
+                        {% if envios_pendentes_app or ajuda_nao_lidas %}<span class="app-icon-btn__dot"></span>{% endif %}
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end app-notif">
+                        <div class="app-notif__head"><span>Notificações</span></div>
+                        <div class="app-notif__list">
+                            {% if envios_pendentes_app %}
+                            <a class="app-notif__item is-alerta" href="{% url 'app_envios' %}"><i data-lucide="inbox"></i><span>{{ envios_pendentes_app }} envio(s) de leitores aguardando revisão</span></a>
+                            {% endif %}
+                            {% if ajuda_nao_lidas %}
+                            <a class="app-notif__item is-info" href="{% url 'app_ajuda' %}"><i data-lucide="message-circle"></i><span>{{ ajuda_nao_lidas }} resposta(s) do suporte</span></a>
+                            {% endif %}
+                            {% if not envios_pendentes_app and not ajuda_nao_lidas %}
+                            <div class="app-notif__empty"><i data-lucide="circle-check" class="d-block mx-auto mb-2 text-success"></i>Nenhuma pendência.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if user.is_authenticated %}
+                <div class="dropdown">
+                    <button class="app-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu da conta">
+                        <span class="ui-avatar">{{ user.get_username|slice:":1" }}</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <div class="dropdown-header text-none" style="text-transform:none;letter-spacing:0">
+                            <div class="fw-semibold text-body" style="font-size:.85rem">{{ user.get_full_name|default:user.get_username }}</div>
+                            {% if user.email %}<div class="small text-muted">{{ user.email }}</div>{% endif %}
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="{% url 'conta' %}"><i data-lucide="user"></i> Meu perfil</a>
+                        {% if is_master_shell %}
+                        <a class="dropdown-item" href="{% url 'master_configuracoes' %}"><i data-lucide="settings"></i> Configurações</a>
+                        {% elif request.portal and not primeiro_etapa %}
+                        <a class="dropdown-item" href="{% url 'app_config' %}"><i data-lucide="settings"></i> Configurações</a>
+                        <a class="dropdown-item" href="{% url 'app_assinatura' %}"><i data-lucide="credit-card"></i> Meu plano</a>
+                        {% endif %}
+                        {% if request.is_platform_master and not is_master_shell %}<a class="dropdown-item" href="{% url 'master_home' %}"><i data-lucide="shield"></i> Painel Master</a>{% endif %}
+                        <button class="dropdown-item" type="button" data-open-palette><i data-lucide="command"></i> Paleta de comandos <kbd class="ms-auto">Ctrl K</kbd></button>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-danger" href="{% url 'sair' %}"><i data-lucide="log-out"></i> Sair</a>
+                    </div>
+                </div>
+                {% endif %}
+                {% if request.is_platform_master %}<a href="{% url 'master_home' %}" class="btn btn-sm btn-ds-ghost d-none d-xl-inline-flex"><i data-lucide="shield"></i> Master</a>{% endif %}
+                <a href="{% url 'sair' %}" class="btn btn-sm btn-quiet app-topbar__sair d-none d-md-inline-flex">Sair</a>
             </div>
         </header>
-        <div class="app-content">
+        <main class="app-content{% block content_class %}{% endblock %}" id="conteudo">
             {% if not is_master_shell and app_active and app_active != 'dashboard' and not primeiro_etapa %}
-            <p class="app-back"><a href="{% url 'app_home' %}">← Painel</a></p>
+            <p class="app-back"><a href="{% url 'app_home' %}"><i data-lucide="arrow-left"></i> Painel</a></p>
             {% endif %}
             {% if messages %}
+            <div data-ui-flash>
             {% for message in messages %}
-            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert" data-level="{{ message.tags|default:'info' }}">
                 {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
             </div>
             {% endfor %}
+            </div>
             {% endif %}
             {% block content %}{% endblock %}
-        </div>
+        </main>
     </div>
 </div>
 <div class="app-nav-backdrop" id="appNavBackdrop"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+{% block chart_js %}{% endblock %}
+<script src="{% static 'js/ui.js' %}"></script>
 <script src="{% static 'js/app.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>
