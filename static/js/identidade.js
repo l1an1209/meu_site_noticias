@@ -96,6 +96,15 @@
         });
     });
 
+    /* ---------- layout: marca o card escolhido */
+    form.querySelectorAll('input[name="tema"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+            form.querySelectorAll('.tema-card').forEach((card) => card.classList.remove('is-selected'));
+            const card = radio.closest('.tema-card');
+            if (card) card.classList.add('is-selected');
+        });
+    });
+
     /* ---------- alterações não salvas */
     const dica = document.getElementById('idtDirty');
     let sujo = false;

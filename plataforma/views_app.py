@@ -817,6 +817,17 @@ class AppAparenciaView(AppPortalFormMixin, UpdateView):
     app_active = 'aparencia'
     success_url = reverse_lazy('app_aparencia')
 
+    def get_context_data(self, **kwargs):
+        from plataforma.temas import TEMAS, pode_usar_tema
+        ctx = super().get_context_data(**kwargs)
+        form = ctx.get('form')
+        atual = (form['tema'].value() if form is not None else None) or self.request.portal.tema or 'classico'
+        ctx['temas'] = [
+            {'tema': t, 'liberado': pode_usar_tema(self.request.portal, t.codigo), 'atual': t.codigo == atual}
+            for t in TEMAS
+        ]
+        return ctx
+
     def form_valid(self, form):
         try:
             verificar_limite_armazenamento(self.request.portal, self.request.FILES.values())

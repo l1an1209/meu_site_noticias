@@ -124,9 +124,10 @@ class AparenciaForm(forms.ModelForm):
             'cor_primaria', 'cor_secundaria', 'cor_destaque',
             'email', 'telefone', 'whatsapp', 'endereco',
             'facebook', 'instagram', 'youtube', 'twitter', 'tiktok',
-            'texto_rodape',
+            'texto_rodape', 'tema',
         ]
         widgets = {
+            'tema': forms.RadioSelect,
             'nome': forms.TextInput(attrs={'class': 'form-control'}),
             'cidade': forms.TextInput(attrs={'class': 'form-control'}),
             'estado': forms.TextInput(attrs={'class': 'form-control'}),
@@ -209,10 +210,26 @@ class AparenciaForm(forms.ModelForm):
     }
 
     def __init__(self, *args, **kwargs):
+        from plataforma.temas import TEMAS
         super().__init__(*args, **kwargs)
         for nome, texto in self._PLACEHOLDERS.items():
             if nome in self.fields:
                 self.fields[nome].widget.attrs.setdefault('placeholder', texto)
+        self.fields['tema'] = forms.ChoiceField(
+            label='Layout do site',
+            required=False,
+            choices=[(t.codigo, t.nome) for t in TEMAS],
+            widget=forms.RadioSelect,
+            initial=getattr(self.instance, 'tema', '') or 'classico',
+        )
+
+    def clean_tema(self):
+        from plataforma.temas import PADRAO, pode_usar_tema, tema_valido
+        valor = self.cleaned_data.get('tema') or getattr(self.instance, 'tema', '') or PADRAO
+        valor = tema_valido(valor)
+        if not pode_usar_tema(self.instance, valor):
+            raise forms.ValidationError('Este layout faz parte dos temas premium. Faça upgrade para usá-lo.')
+        return valor
 
     def clean_logo(self):
         return validate_image_file(self.cleaned_data.get('logo'))

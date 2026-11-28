@@ -42,6 +42,7 @@
     <link rel="stylesheet" href="{% static_v 'css/ds.css' %}">
     <link rel="stylesheet" href="{% static_v 'css/portal.css' %}">
     <link rel="stylesheet" href="{% static_v 'css/public.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/temas.css' %}">
     <style>
         :root {
             --primary: {{ site_cor_primaria }};
@@ -63,7 +64,7 @@
     {% block extra_head %}{% endblock %}
     {% include "noticias/partials/meta_pixel.html" %}
 </head>
-<body class="{% block body_class %}{% endblock %}{% block body_nav_class %} has-mobile-nav{% endblock %}">
+<body class="tema-{{ portal_tema|default:'classico' }} {% block body_class %}{% endblock %}{% block body_nav_class %} has-mobile-nav{% endblock %}">
     <div id="scrollProgress"></div>
 
     {% block top_strip %}

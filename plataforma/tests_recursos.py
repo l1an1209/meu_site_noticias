@@ -306,3 +306,45 @@ class AudienciaIsoladaTests(BaseRecursos):
         resp = self.client.get(reverse('app_audiencia') + '?portal=' + str(vizinho.pk), **self.host(meu))
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.context['visualizacoes'], 7)
+
+
+@override_settings(**CONFIG)
+class TemasTests(BaseRecursos):
+    def _post_aparencia(self, portal, tema):
+        dados = {
+            'nome': portal.nome, 'cidade': 'Cacoal', 'estado': 'RO',
+            'cor_primaria': '#0f766e', 'cor_secundaria': '#0f172a', 'cor_destaque': '#ea580c',
+            'tema': tema,
+        }
+        return self.client.post(reverse('app_aparencia'), dados, **self.host(portal))
+
+    def test_gratuito_nao_ativa_tema_premium_nem_forcando_post(self):
+        portal = self.novo_portal('tema-gratis', 'gratuito')
+        self.client.force_login(self.dono(portal))
+        resp = self._post_aparencia(portal, 'editorial')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'temas premium')
+        portal.refresh_from_db()
+        self.assertEqual(portal.tema, 'classico')
+
+    def test_pro_ativa_tema_premium_e_site_usa(self):
+        portal = self.novo_portal('tema-pro', 'profissional')
+        self.client.force_login(self.dono(portal))
+        self.assertEqual(self._post_aparencia(portal, 'revista').status_code, 302)
+        portal.refresh_from_db()
+        self.assertEqual(portal.tema, 'revista')
+        self.assertContains(self.client.get('/', **self.host(portal)), 'class="tema-revista')
+
+    def test_downgrade_volta_ao_classico_sem_apagar_escolha(self):
+        portal = self.novo_portal('tema-down', 'profissional', tema='agil')
+        self.assertContains(self.client.get('/', **self.host(portal)), 'class="tema-agil')
+        portal.plano = Plano.objects.get(codigo='basico')
+        portal.save(update_fields=['plano'])
+        self.assertContains(self.client.get('/', **self.host(portal)), 'class="tema-classico')
+        portal.refresh_from_db()
+        self.assertEqual(portal.tema, 'agil')
+
+    def test_tema_invalido_vira_classico(self):
+        from plataforma.temas import tema_efetivo
+        portal = self.novo_portal('tema-x', 'premium', tema='nao-existe')
+        self.assertEqual(tema_efetivo(portal), 'classico')
