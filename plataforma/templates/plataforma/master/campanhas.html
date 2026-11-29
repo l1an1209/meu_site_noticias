@@ -4,6 +4,32 @@
 {% block subheading %}Aprovação no Master. Sem cobrança e sem receita estimada.{% endblock %}
 {% block content %}
 {% include "plataforma/master/_page_head.html" with icone="megaphone" secao="Negócio" titulo="Campanhas locais" texto="Anúncios próprios enviados pelos portais. Nada vai ao ar sem aprovação aqui. Sem cobrança e sem receita estimada." %}
+<section class="mx-kpis mx-kpis--status" aria-label="Resumo das campanhas">
+    <a class="mx-kpi{% if contagem.analise %} mx-kpi--danger{% endif %}{% if filtro_status == 'em_analise' %} is-current{% endif %}" href="?status=em_analise">
+        <span class="mx-kpi__label"><i data-lucide="inbox"></i> Aguardando aprovação</span>
+        <strong class="mx-kpi__value">{{ contagem.analise }}</strong>
+        <span class="mx-kpi__meta">{% if contagem.analise %}decida abaixo{% else %}nada pendente{% endif %}</span>
+    </a>
+    <a class="mx-kpi mx-kpi--ok{% if filtro_status == 'aprovada' %} is-current{% endif %}" href="?status=aprovada">
+        <span class="mx-kpi__label"><i data-lucide="circle-check"></i> Aprovadas</span>
+        <strong class="mx-kpi__value">{{ contagem.aprovada }}</strong>
+        <span class="mx-kpi__meta">no ar dentro do período</span>
+    </a>
+    <div class="mx-kpi">
+        <span class="mx-kpi__label"><i data-lucide="eye"></i> Exibições</span>
+        <strong class="mx-kpi__value">{{ contagem.impressoes }}</strong>
+        <span class="mx-kpi__meta">contadas neste site</span>
+    </div>
+    <div class="mx-kpi">
+        <span class="mx-kpi__label"><i data-lucide="mouse-pointer-click"></i> Cliques</span>
+        <strong class="mx-kpi__value">{{ contagem.cliques }}</strong>
+        <span class="mx-kpi__meta">em {{ contagem.total }} campanha{{ contagem.total|pluralize }}</span>
+    </div>
+</section>
+<nav class="mx-chips" aria-label="Filtrar por status">
+    <a class="mx-chip{% if not filtro_status %} is-active{% endif %}" href="{% url 'master_campanhas' %}">Todas</a>
+    {% for valor, rotulo in status_choices %}<a class="mx-chip{% if filtro_status == valor %} is-active{% endif %}" href="?status={{ valor }}">{{ rotulo }}</a>{% endfor %}
+</nav>
 <div class="app-table-wrap">
 <table class="table align-middle">
     <thead><tr><th>Anunciante</th><th>Portal</th><th>Posição</th><th>Período</th><th>Status</th><th class="text-end">Exibições</th><th class="text-end">Cliques</th><th></th></tr></thead>
@@ -19,8 +45,9 @@
         <td data-label="Cliques" class="text-end tabular">{{ item.cliques }}</td>
         <td class="text-end">
             {% if item.status == 'em_analise' %}
-            <form method="post" class="d-inline-flex gap-1">{% csrf_token %}
+            <form method="post" class="d-inline-flex gap-1 align-items-center flex-wrap justify-content-end">{% csrf_token %}
                 <input type="hidden" name="campanha" value="{{ item.pk }}">
+                <input class="form-control form-control-sm mx-motivo" name="motivo" maxlength="200" placeholder="Motivo da recusa (opcional)" aria-label="Motivo da recusa">
                 <button class="btn btn-sm btn-contribuir" name="acao" value="aprovar" type="submit"><i data-lucide="check"></i> Aprovar</button>
                 <button class="btn btn-sm btn-ds-ghost" name="acao" value="recusar" type="submit">Recusar</button>
             </form>

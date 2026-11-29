@@ -6,6 +6,29 @@
 {% block content %}
 {% include "plataforma/master/_page_head.html" with icone="receipt" secao="Financeiro" titulo="Assinaturas" texto="Situação de cada assinatura, plano, valor e próxima cobrança. Os status vêm dos webhooks da Kiwify." %}
 
+<section class="mx-kpis mx-kpis--status" aria-label="Resumo financeiro">
+    <a class="mx-kpi mx-kpi--hero" href="{% query_string 1 status='ativa' %}">
+        <span class="mx-kpi__label"><i data-lucide="repeat"></i> Receita recorrente (MRR)</span>
+        <strong class="mx-kpi__value">{{ contagem.mrr|brl }}</strong>
+        <span class="mx-kpi__meta">{{ contagem.ativa }} ativa{{ contagem.ativa|pluralize }} · {{ contagem.pagas }} paga{{ contagem.pagas|pluralize }}</span>
+    </a>
+    <a class="mx-kpi{% if contagem.pendente %} mx-kpi--warn{% endif %}{% if request.GET.status == 'pagamento_pendente' %} is-current{% endif %}" href="{% query_string 1 status='pagamento_pendente' %}">
+        <span class="mx-kpi__label"><i data-lucide="hourglass"></i> Pagamento pendente</span>
+        <strong class="mx-kpi__value">{{ contagem.pendente }}</strong>
+        <span class="mx-kpi__meta">aguardando confirmação da Kiwify</span>
+    </a>
+    <a class="mx-kpi{% if contagem.atrasada %} mx-kpi--danger{% endif %}{% if request.GET.status == 'atrasada' %} is-current{% endif %}" href="{% query_string 1 status='atrasada' %}">
+        <span class="mx-kpi__label"><i data-lucide="calendar-x"></i> Atrasadas</span>
+        <strong class="mx-kpi__value">{{ contagem.atrasada }}</strong>
+        <span class="mx-kpi__meta">{% if contagem.atrasada %}cobrança vencida{% else %}nenhum atraso{% endif %}</span>
+    </a>
+    <div class="mx-kpi mx-kpi--muted">
+        <span class="mx-kpi__label"><i data-lucide="circle-off"></i> Canceladas / bloqueadas</span>
+        <strong class="mx-kpi__value">{{ contagem.encerrada }}</strong>
+        <span class="mx-kpi__meta">de {{ contagem.total }} no total</span>
+    </div>
+</section>
+
 <nav class="mx-chips" aria-label="Filtrar por status">
     <a class="mx-chip{% if not request.GET.status %} is-active{% endif %}" href="{% query_string 1 status='' %}">Todas</a>
     <a class="mx-chip{% if request.GET.status == 'ativa' %} is-active{% endif %}" href="{% query_string 1 status='ativa' %}">Ativas</a>

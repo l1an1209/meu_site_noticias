@@ -267,6 +267,23 @@ class MasterAssinaturasView(MasterRequiredMixin, ListView):
             )
         return qs
 
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        por_status = dict(
+            Assinatura.objects.values_list('status').annotate(n=Count('id')).values_list('status', 'n')
+        )
+        ativas = Assinatura.objects.filter(status=Assinatura.STATUS_ATIVA)
+        ctx['contagem'] = {
+            'total': sum(por_status.values()),
+            'ativa': por_status.get(Assinatura.STATUS_ATIVA, 0),
+            'pendente': por_status.get(Assinatura.STATUS_PENDENTE, 0) + por_status.get(Assinatura.STATUS_AGUARDANDO, 0),
+            'atrasada': por_status.get(Assinatura.STATUS_ATRASADA, 0),
+            'encerrada': por_status.get(Assinatura.STATUS_CANCELADA, 0) + por_status.get(Assinatura.STATUS_BLOQUEADA, 0),
+            'mrr': ativas.aggregate(t=Sum('plano__preco_mensal'))['t'] or 0,
+            'pagas': ativas.filter(plano__preco_mensal__gt=0).count(),
+        }
+        return ctx
+
 
 class MasterPlanosView(MasterRequiredMixin, ListView):
     template_name = 'plataforma/master/planos.html'
@@ -293,7 +310,7 @@ class MasterPlanosView(MasterRequiredMixin, ListView):
 
 
 class MasterPlanoUpdateView(MasterRequiredMixin, UpdateView):
-    template_name = 'plataforma/app/form.html'
+    template_name = 'plataforma/master/plano_form.html'
     model = Plano
     form_class = PlanoMasterForm
     success_url = reverse_lazy('master_planos')

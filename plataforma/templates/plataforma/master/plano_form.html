@@ -1,0 +1,62 @@
+{% extends "plataforma/app/base.html" %}
+{% load master_ui %}
+{% block title %}{{ page_title|default:'Plano' }}{% endblock %}
+{% block heading %}{{ page_title|default:'Plano' }}{% endblock %}
+{% block subheading %}Financeiro · preço, limites, recursos e checkout{% endblock %}
+{% block content %}
+<p class="app-back"><a href="{% url 'master_planos' %}"><i data-lucide="arrow-left"></i> Planos</a></p>
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="tags"></i> Plano · {{ object.codigo }}</p>
+        <h1>{{ object.nome }}</h1>
+        <p>{% if object.preco_mensal %}{{ object.preco_mensal|brl }} por mês{% else %}Gratuito{% endif %} · mudanças valem para todos os portais deste plano.</p>
+    </div>
+</header>
+<form method="post" class="js-loading-form mx-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="dash-grid">
+        <div class="dash-col-7 d-grid gap-3" style="align-content:start">
+            <section class="ds-card mx-panel">
+                <div class="mx-panel__head"><div><h2>Identificação e vitrine</h2><p>O que o cliente vê na página de planos.</p></div></div>
+                {% include "plataforma/master/_campo.html" with field=form.nome %}
+                {% include "plataforma/master/_campo.html" with field=form.descricao %}
+                {% include "plataforma/master/_campo.html" with field=form.recursos %}
+                <div class="row g-3">
+                    <div class="col-sm-6">{% include "plataforma/master/_campo.html" with field=form.ordem %}</div>
+                    <div class="col-sm-6 d-flex align-items-end">{% include "plataforma/master/_campo.html" with field=form.ativo %}</div>
+                </div>
+            </section>
+            <section class="ds-card mx-panel">
+                <div class="mx-panel__head"><div><h2>{{ form.recursos_habilitados.label }}</h2><p>{{ form.recursos_habilitados.help_text }}</p></div></div>
+                <div class="mx-check-grid">
+                    {% for opcao in form.recursos_habilitados %}
+                    <label class="mx-check-card">{{ opcao.tag }}<span>{{ opcao.choice_label }}</span></label>
+                    {% endfor %}
+                </div>
+                {% if form.recursos_habilitados.errors %}<div class="text-danger small mt-2">{{ form.recursos_habilitados.errors }}</div>{% endif %}
+            </section>
+        </div>
+        <div class="dash-col-5 d-grid gap-3" style="align-content:start">
+            <section class="ds-card mx-panel">
+                <div class="mx-panel__head"><div><h2>Preço e limites</h2></div></div>
+                {% include "plataforma/master/_campo.html" with field=form.preco_mensal %}
+                {% include "plataforma/master/_campo.html" with field=form.max_storage_mb %}
+                {% include "plataforma/master/_campo.html" with field=form.max_usuarios %}
+                {% include "plataforma/master/_campo.html" with field=form.max_noticias_mes %}
+            </section>
+            <section class="ds-card mx-panel">
+                <div class="mx-panel__head"><div><h2>Kiwify e checkout</h2><p>Links e IDs usados para identificar compras nos webhooks.</p></div></div>
+                {% include "plataforma/master/_campo.html" with field=form.checkout_url %}
+                {% include "plataforma/master/_campo.html" with field=form.kiwify_product_id %}
+                {% include "plataforma/master/_campo.html" with field=form.kiwify_plan_id %}
+            </section>
+        </div>
+    </div>
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    <div class="mx-sticky-actions d-flex gap-2 mt-3">
+        <button class="btn btn-contribuir" type="submit"><i data-lucide="save"></i> Salvar</button>
+        <a class="btn btn-ds-ghost" href="{% url 'master_planos' %}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

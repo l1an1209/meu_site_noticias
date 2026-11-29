@@ -43,8 +43,27 @@ class MasterCampanhasView(MasterRequiredMixin, View):
         return redirect('master_campanhas')
 
     def _ctx(self, request):
+        from django.db.models import Count, Sum
+
+        todas = CampanhaLocal.objects.select_related('portal', 'criado_por')
+        status = (request.GET.get('status') or '').strip()
+        validos = {codigo for codigo, _ in CampanhaLocal.STATUS_CHOICES}
+        campanhas = todas.filter(status=status) if status in validos else todas
+        por_status = dict(
+            CampanhaLocal.objects.values_list('status').annotate(n=Count('id')).values_list('status', 'n')
+        )
+        totais = CampanhaLocal.objects.aggregate(impressoes=Sum('impressoes'), cliques=Sum('cliques'))
         return {
-            'campanhas': CampanhaLocal.objects.select_related('portal', 'criado_por'),
+            'campanhas': campanhas,
+            'filtro_status': status if status in validos else '',
+            'status_choices': CampanhaLocal.STATUS_CHOICES,
+            'contagem': {
+                'total': sum(por_status.values()),
+                'analise': por_status.get(CampanhaLocal.STATUS_ANALISE, 0),
+                'aprovada': por_status.get(CampanhaLocal.STATUS_APROVADA, 0),
+                'impressoes': totais['impressoes'] or 0,
+                'cliques': totais['cliques'] or 0,
+            },
             **contexto_shell_master('campanhas'),
         }
 

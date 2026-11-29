@@ -1,14 +1,10 @@
 {% extends "plataforma/app/base.html" %}
+{% load master_ui %}
 {% block title %}Planos{% endblock %}
 {% block heading %}Planos comerciais{% endblock %}
 {% block subheading %}Preços, limites e recursos de cada plano{% endblock %}
 {% block content %}
-<div class="page-head">
-    <div>
-        <h1>Planos e recursos</h1>
-        <p>O que cada plano libera no painel e no site do cliente. Edite um plano para mudar preço, limites ou recursos.</p>
-    </div>
-</div>
+{% include "plataforma/master/_page_head.html" with icone="tags" secao="Financeiro" titulo="Planos e recursos" texto="O que cada plano libera no painel e no site do cliente. Edite um plano para mudar preço, limites ou recursos." %}
 
 {% if portais_legado %}
 <div class="alert alert-warning d-flex gap-2 align-items-start">
@@ -17,39 +13,48 @@
 </div>
 {% endif %}
 
-<div class="app-table-wrap mb-4">
-<table class="table align-middle mb-0">
-    <thead><tr><th>Plano</th><th>Preço</th><th>Equipe</th><th>Mídia</th><th>Notícias/mês</th><th>Portais</th><th>Checkout</th><th></th></tr></thead>
-    <tbody>
+<div class="mx-plan-grid mb-4">
     {% for p in planos %}
-    <tr>
-        <td><strong>{{ p.nome }}</strong> {% if not p.ativo %}<span class="ds-badge ds-badge--muted">inativo</span>{% endif %}<div class="small text-muted">{{ p.codigo }}</div></td>
-        <td>{% if p.preco_mensal %}R$ {{ p.preco_mensal }}{% else %}Grátis{% endif %}</td>
-        <td>{{ p.max_usuarios }}</td>
-        <td>{{ p.max_storage_mb }} MB</td>
-        <td>{{ p.max_noticias_mes|default:"Ilimitadas" }}</td>
-        <td>{{ p.n_portais }}</td>
-        <td>{% if p.checkout_url %}<span class="ds-badge ds-badge--ok">Configurado</span>{% elif p.preco_mensal %}<span class="ds-badge ds-badge--warn">Faltando</span>{% else %}—{% endif %}</td>
-        <td class="text-end"><a class="btn btn-sm btn-ds-ghost" href="{% url 'master_plano' p.pk %}">Editar</a></td>
-    </tr>
+    <article class="mx-plan-card{% if not p.ativo %} is-off{% endif %}">
+        <header>
+            <div>
+                <h2>{{ p.nome }}</h2>
+                <span class="small text-muted"><code>{{ p.codigo }}</code></span>
+            </div>
+            {% if not p.ativo %}<span class="ds-badge ds-badge--muted">inativo</span>{% endif %}
+        </header>
+        <p class="mx-plan-card__price">{% if p.preco_mensal %}{{ p.preco_mensal|brl }}<small>/mês</small>{% else %}Grátis{% endif %}</p>
+        <dl class="mx-plan-card__limits">
+            <div><dt><i data-lucide="users"></i> Equipe</dt><dd>{{ p.max_usuarios }}</dd></div>
+            <div><dt><i data-lucide="hard-drive"></i> Mídia</dt><dd>{{ p.max_storage_mb }} MB</dd></div>
+            <div><dt><i data-lucide="newspaper"></i> Notícias/mês</dt><dd>{{ p.max_noticias_mes|default:"Ilimitadas" }}</dd></div>
+            <div><dt><i data-lucide="globe"></i> Portais</dt><dd><a href="{% url 'master_portais' %}?plano={{ p.pk }}">{{ p.n_portais }}</a></dd></div>
+        </dl>
+        <footer>
+            <span>Checkout: {% if p.checkout_url %}<span class="ds-badge ds-badge--ok">Configurado</span>{% elif p.preco_mensal %}<span class="ds-badge ds-badge--warn">Faltando</span>{% else %}—{% endif %}</span>
+            <a class="btn btn-sm btn-ds-ghost" href="{% url 'master_plano' p.pk %}"><i data-lucide="pencil"></i> Editar</a>
+        </footer>
+    </article>
+    {% empty %}
+    <div class="ds-card empty-state"><i data-lucide="tags"></i><p class="empty-title">Nenhum plano cadastrado.</p></div>
     {% endfor %}
-    </tbody>
-</table>
 </div>
 
-<div class="plan-table-wrap mt-0">
-    <table class="plan-table">
-        <caption>Recursos por plano</caption>
-        <thead><tr><th scope="col">Recurso</th>{% for p in planos %}<th scope="col">{{ p.nome }}</th>{% endfor %}</tr></thead>
+<section>
+    <div class="mx-section-head"><h2>Recursos por plano</h2></div>
+    <div class="app-table-wrap">
+    <table class="table align-middle mx-matrix">
+        <thead><tr><th scope="col">Recurso</th>{% for p in planos %}<th scope="col" class="text-center">{{ p.nome }}</th>{% endfor %}</tr></thead>
         <tbody>
         {% for linha in matriz %}
         <tr>
-            <th scope="row"><span class="d-inline-flex align-items-center gap-2"><i data-lucide="{{ linha.recurso.icone }}"></i>{{ linha.recurso.nome }}</span></th>
-            {% for tem in linha.planos %}<td>{% if tem %}<i data-lucide="check" class="text-success"></i>{% else %}<span class="text-muted">—</span>{% endif %}</td>{% endfor %}
+            <th scope="row"><span class="d-inline-flex align-items-center gap-2"><i data-lucide="{{ linha.recurso.icone }}" class="mx-ic-xs"></i>{{ linha.recurso.nome }}</span></th>
+            {% for tem in linha.planos %}<td class="text-center">{% if tem %}<span class="mx-yes" title="Incluído"><i data-lucide="check"></i></span>{% else %}<span class="text-muted">—</span>{% endif %}</td>{% endfor %}
         </tr>
         {% endfor %}
         </tbody>
     </table>
-</div>
+    </div>
+</section>
 <p class="small text-muted mt-3">Preços e links de checkout são configuráveis. O webhook usa o token em KIWIFY_WEBHOOK_SECRET. Recursos extras de um portal específico ficam na página do portal.</p>
 {% endblock %}

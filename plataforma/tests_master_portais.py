@@ -135,3 +135,32 @@ class ShellMasterConsistenteTests(TestCase):
                 self.assertIn('master_alertas', resp.context)
                 self.assertIn('atendimento_nao_lidas', resp.context)
                 self.assertTrue(resp.context['is_master_shell'])
+
+
+class MasterPlanoFormTests(TestCase):
+    def test_formulario_do_plano_mostra_todos_os_campos_e_salva(self):
+        from plataforma.forms import PlanoMasterForm
+        User = get_user_model()
+        master = User.objects.create_superuser('pf_master', 'pf@test.local', 'senha-forte-pf1')
+        plano = Plano.objects.create(codigo='pf-pro', nome='PF Pro', preco_mensal=Decimal('39.90'))
+        self.client.force_login(master)
+        url = reverse('master_plano', args=[plano.pk])
+        resp = self.client.get(url, **HOST)
+        self.assertEqual(resp.status_code, 200)
+        form = resp.context['form']
+        for nome in PlanoMasterForm.Meta.fields:
+            with self.subTest(campo=nome):
+                self.assertContains(resp, f'name="{nome}"')
+        dados = {}
+        for nome, campo in form.fields.items():
+            valor = form.initial.get(nome, campo.initial)
+            if valor is None:
+                continue
+            dados[nome] = valor
+        dados['nome'] = 'PF Pro 2'
+        dados['preco_mensal'] = '41.90'
+        resp = self.client.post(url, dados, **HOST)
+        self.assertEqual(resp.status_code, 302, getattr(resp, 'context', {}) and resp.context['form'].errors)
+        plano.refresh_from_db()
+        self.assertEqual(plano.nome, 'PF Pro 2')
+        self.assertEqual(plano.preco_mensal, Decimal('41.90'))
