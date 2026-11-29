@@ -1,65 +1,36 @@
-{% extends "noticias/base.html" %}
-{% block faixa %}{% endblock %}
-
+{% extends "noticias/auth/base_auth.html" %}
+{% load auth_ui %}
 {% block title %}Entrar — PortalUP{% endblock %}
-{% block extra_head %}
-{% include "noticias/partials/portalup_favicon.html" %}
-{% endblock %}
-{% block body_class %}pup-auth pup-gate {% endblock %}
-{% block body_nav_class %}{% endblock %}
+{% block top_link %}<span class="au-muted">Ainda não tem portal?</span> <a href="{% url 'pagina_vendas' %}">Criar conta / Começar agora</a>{% endblock %}
 
-{% block top_strip %}{% endblock %}
+{% block card %}
+<div class="au-card">
+    {% if request.portal and not request.portal_from_compat_fallback %}
+    <p class="au-context">{% icone 'shield' %} Painel de <strong>{{ request.portal.nome }}</strong></p>
+    {% endif %}
+    <h1 class="au-title">Bem-vindo de volta</h1>
+    <p class="au-sub">Entre para acessar a área administrativa do seu portal.</p>
 
-{% block masthead %}
-<header class="login-saas-header">
-    <div class="login-saas-header__inner">
-        <div class="login-saas-header__brand">
-            {% include "noticias/partials/portalup_logo.html" %}
-        </div>
-        <p>Crie, gerencie e publique seu próprio portal de notícias.</p>
-    </div>
-</header>
-{% endblock %}
+    <form method="post" class="au-form" data-au-form novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% if form.non_field_errors %}
+        <div class="au-alert" role="alert">{% icone 'alert' %}<div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>
+        {% endif %}
+        {% campo_auth form.username 'user' %}
+        {% url 'password_reset' as url_reset %}
+        {% campo_auth form.password 'lock' url_reset 'Esqueci minha senha' %}
+        <button type="submit" class="au-btn au-btn--primary" data-au-submit data-au-enviando="Entrando…">
+            <span>Entrar</span>{% icone 'arrow-right' %}
+        </button>
+    </form>
 
-{% block cat_nav %}{% endblock %}
-
-{% block site_footer %}{% endblock %}
-
-{% block mobile_nav %}{% endblock %}
-
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="auth-card glass-card p-4 p-lg-5">
-            <div class="text-center mb-4">
-                <h1 class="display-font h3 mb-2">Entrar</h1>
-                <p class="text-muted small mb-0">Acesse a área administrativa do seu portal.</p>
-            </div>
-            <form method="post">
-                {% csrf_token %}
-                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-                {% if form.non_field_errors %}
-                <div class="alert alert-danger rounded-4">{{ form.non_field_errors }}</div>
-                {% endif %}
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">E-mail ou usuário</label>
-                    {{ form.username }}
-                </div>
-                <div class="mb-4">
-                    <label class="form-label fw-semibold">Senha</label>
-                    {{ form.password }}
-                </div>
-                <button type="submit" class="btn btn-contribuir btn-lg w-100">ENTRAR</button>
-            </form>
-            <div class="auth-links">
-                <a href="{% url 'password_reset' %}">Esqueci minha senha</a>
-                <a href="{% url 'pagina_vendas' %}">Criar conta / Começar agora</a>
-                <a href="{% url 'index' %}">Voltar ao PortalUP</a>
-            </div>
-        </div>
-    </div>
+    <p class="au-note">{% icone 'lock' %} Conexão protegida. Contas da plataforma podem exigir verificação em duas etapas.</p>
 </div>
 {% endblock %}
+
+{% block foot %}<a href="{% url 'index' %}">{% icone 'arrow-left' %} Voltar ao PortalUP</a>{% endblock %}
+
 {% block extra_js %}
 {% if not request.portal or request.portal_from_compat_fallback %}
 {% include "plataforma/partials/saas_analytics.html" %}

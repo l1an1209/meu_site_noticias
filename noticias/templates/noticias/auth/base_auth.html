@@ -1,0 +1,62 @@
+{% load static static_v auth_ui %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{% block title %}Entrar — PortalUP{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Crie, gerencie e publique seu próprio portal de notícias.{% endblock %}">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0b1220">
+    {% include "noticias/partials/portalup_favicon.html" %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Source+Serif+4:opsz,wght@8..60,600..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static_v 'css/auth.css' %}">
+</head>
+<body class="au">
+<a class="au-skip" href="#conteudo">Pular para o formulário</a>
+<div class="au-shell">
+    <aside class="au-aside" aria-label="Sobre o PortalUP">
+        <div class="au-aside__bg" aria-hidden="true"></div>
+        <a class="au-brand au-brand--light" href="{% url 'index' %}"><span class="au-brand__mark" aria-hidden="true">UP</span><span>PortalUP</span></a>
+        <div class="au-aside__body">
+            <p class="au-aside__kicker">Plataforma de portais de notícias</p>
+            <h2 class="au-aside__title">{% block aside_title %}Sua redação, em um só lugar.{% endblock %}</h2>
+            <p class="au-aside__lead">Crie, gerencie e publique seu próprio portal de notícias.</p>
+            <ul class="au-aside__list">
+                <li>{% icone 'check' %} Publique notícias com foto, vídeo e galeria</li>
+                <li>{% icone 'check' %} Layouts de jornal com a sua marca e as suas cores</li>
+                <li>{% icone 'check' %} Audiência, equipe e domínio próprio nos planos pagos</li>
+            </ul>
+        </div>
+        <figure class="au-shot">
+            <div class="au-shot__bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <img src="{% static 'img/landing/painel.webp' %}" width="1310" height="620" alt="Painel do PortalUP com atalhos de publicação e atividade recente." loading="lazy">
+        </figure>
+        <p class="au-aside__foot">© {% now "Y" %} PortalUP · <a href="{% url 'pagina_privacidade' %}">Privacidade</a> · <a href="{% url 'pagina_termos' %}">Termos</a></p>
+    </aside>
+
+    <main class="au-main" id="conteudo">
+        <header class="au-top">
+            <a class="au-brand au-brand--mobile" href="{% url 'index' %}"><span class="au-brand__mark" aria-hidden="true">UP</span><span>PortalUP</span></a>
+            <div class="au-top__link">{% block top_link %}{% endblock %}</div>
+        </header>
+        <div class="au-panel">
+            {% if messages %}
+            <div class="au-msgs" role="status">
+                {% for message in messages %}
+                <p class="au-msg au-msg--{{ message.tags|default:'info' }}">{% if message.tags == 'error' or message.tags == 'warning' %}{% icone 'alert' %}{% else %}{% icone 'check' %}{% endif %} {{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% block card %}{% endblock %}
+        </div>
+        <footer class="au-foot">
+            {% block foot %}<a href="{% url 'index' %}">{% icone 'arrow-left' %} Voltar ao site</a>{% endblock %}
+        </footer>
+    </main>
+</div>
+<script src="{% static_v 'js/auth.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

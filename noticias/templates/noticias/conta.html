@@ -1,90 +1,34 @@
-{% extends "noticias/base.html" %}
-{% block faixa %}{% endblock %}
-
+{% extends "noticias/auth/base_auth.html" %}
+{% load auth_ui %}
 {% block title %}Minha conta — PortalUP{% endblock %}
 {% block meta_description %}Gerencie sua conta e seu portal de notícias.{% endblock %}
-{% block og_title %}Minha conta — PortalUP{% endblock %}
-{% block og_description %}Gerencie sua conta e seu portal de notícias.{% endblock %}
-{% block og_image %}{% endblock %}
-{% block og_site_name %}PortalUP{% endblock %}
-{% block tw_title %}Minha conta — PortalUP{% endblock %}
-{% block tw_description %}Gerencie sua conta e seu portal de notícias.{% endblock %}
-{% block tenant_icons %}{% endblock %}
-{% block extra_head %}
-{% include "noticias/partials/portalup_favicon.html" %}
-{% endblock %}
-{% block json_ld %}{% endblock %}
+{% block aside_title %}Gerencie sua conta e seu portal de notícias.{% endblock %}
+{% block top_link %}{% if request.membership or request.is_platform_master %}<a href="{% url 'app_home' %}">Ir para o painel</a>{% endif %}{% endblock %}
 
-{% block body_class %}pup-auth {% endblock %}
-{% block body_nav_class %}{% endblock %}
-
-{% block top_strip %}{% endblock %}
-
-{% block masthead %}
-<header class="login-saas-header">
-    <div class="login-saas-header__inner">
-        <div class="login-saas-header__brand">
-            {% include "noticias/partials/portalup_logo.html" %}
+{% block card %}
+<div class="au-card">
+    <div class="au-account">
+        <span class="au-avatar" aria-hidden="true">{{ user.get_username|slice:":1"|upper }}</span>
+        <div>
+            <h1 class="au-title au-title--sm">{{ user.get_full_name|default:user.username }}</h1>
+            <p class="au-account__tags">
+                <span class="au-pill">{{ perfil.badge_label }}</span>
+                {% if perfil.is_assinante %}<span class="au-pill au-pill--gold">Assinante</span>{% endif %}
+            </p>
         </div>
-        <p>Gerencie sua conta e seu portal de notícias.</p>
     </div>
-</header>
-{% endblock %}
-
-{% block cat_nav %}{% endblock %}
-
-{% block site_footer %}
-<footer class="login-saas-footer">
-    <strong>PortalUP</strong>
-    <p>Gerencie sua conta e seu portal de notícias.</p>
-</footer>
-{% endblock %}
-
-{% block mobile_nav %}{% endblock %}
-
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="glass-card p-4 p-lg-5">
-            <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
-                <div class="account-avatar">
-                    <i class="fas fa-user"></i>
-                </div>
-                <div>
-                    <h1 class="display-font h4 mb-1">{{ user.get_full_name|default:user.username }}</h1>
-                    <span class="badge bg-primary-subtle text-primary">{{ perfil.badge_label }}</span>
-                    {% if perfil.is_assinante %}
-                    <span class="badge bg-warning text-dark ms-1"><i class="fas fa-star me-1"></i>Assinante</span>
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="row g-3 mb-4">
-                <div class="col-6 col-md-4">
-                    <div class="stat-box">
-                        <div class="num">{{ curtidas_count }}</div>
-                        <div class="lbl">Curtidas dadas</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-4">
-                    <div class="stat-box">
-                        <div class="num">{{ comentarios_count }}</div>
-                        <div class="lbl">Comentários</div>
-                    </div>
-                </div>
-                <div class="col-12 col-md-4">
-                    <div class="stat-box">
-                        <div class="num"><i class="fas fa-envelope text-primary"></i></div>
-                        <div class="lbl small">{{ user.email }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="d-flex flex-wrap gap-2">
-                <a href="{% url 'password_change' %}" class="btn btn-outline-primary rounded-pill">Alterar senha</a>
-                {% include "noticias/partials/logout_form.html" with btn_class="btn btn-outline-danger rounded-pill" %}
-            </div>
-        </div>
+    <p class="au-sub">Gerencie sua conta e seu portal de notícias.</p>
+    <dl class="au-stats">
+        <div><dt>Curtidas dadas</dt><dd>{{ curtidas_count }}</dd></div>
+        <div><dt>Comentários</dt><dd>{{ comentarios_count }}</dd></div>
+        <div class="au-stats__wide"><dt>E-mail</dt><dd class="au-stats__email">{{ user.email|default:"—" }}</dd></div>
+    </dl>
+    <div class="au-actions">
+        <a href="{% url 'password_change' %}" class="au-btn au-btn--outline">{% icone 'key' %}<span>Alterar senha</span></a>
+        <form method="post" action="{% url 'sair' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="au-btn au-btn--danger">{% icone 'log-out' %}<span>Sair</span></button>
+        </form>
     </div>
 </div>
 {% endblock %}

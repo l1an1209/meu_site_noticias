@@ -1,0 +1,18 @@
+{% load auth_ui %}<div class="au-field{% if field.errors %} has-error{% endif %}">
+    <div class="au-label-row">
+        <label class="au-label" for="{{ id_campo }}">{{ field.label }}</label>
+        {% if link_url %}<a class="au-label-link" href="{{ link_url }}">{{ link_texto }}</a>{% endif %}
+    </div>
+    <div class="au-control{% if icone_nome %} has-icone{% endif %}{% if senha %} has-toggle{% endif %}">
+        {% if icone_nome %}{% icone icone_nome 'au-ico au-control__ico' %}{% endif %}
+        {{ widget_html }}
+        {% if senha %}
+        <button type="button" class="au-toggle" data-au-toggle aria-controls="{{ id_campo }}" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha">
+            {% icone 'eye' 'au-ico au-toggle__ver' %}{% icone 'eye-off' 'au-ico au-toggle__ocultar' %}
+        </button>
+        {% endif %}
+    </div>
+    {% if senha %}<p class="au-caps" data-au-caps hidden>{% icone 'alert' %} Caps Lock está ativado.</p>{% endif %}
+    {% if field.errors %}<p class="au-erro" id="{{ id_campo }}-erro">{% icone 'alert' %} {% for e in field.errors %}{{ e }}{% if not forloop.last %} {% endif %}{% endfor %}</p>{% endif %}
+    {% if field.help_text %}<div class="au-ajuda" id="{{ id_campo }}-ajuda">{{ field.help_text }}</div>{% endif %}
+</div>

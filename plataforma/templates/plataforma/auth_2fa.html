@@ -1,24 +1,25 @@
-{% extends "plataforma/sales_base.html" %}
+{% extends "noticias/auth/base_auth.html" %}
+{% load auth_ui %}
 {% block title %}Verificação em duas etapas — PortalUP{% endblock %}
-{% block sales_nav %}{% endblock %}
-{% block sales_footer %}{% endblock %}
-{% block content %}
-<section class="py-5">
-    <div class="ds-card p-4 p-lg-5 mx-auto text-center" style="max-width: 26rem">
-        <div class="mx-auto mb-3 d-grid" style="place-items:center;width:56px;height:56px;border-radius:16px;background:var(--up-brand-50);color:var(--up-brand)">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+{% block aside_title %}Sua conta, sempre protegida.{% endblock %}
+
+{% block card %}
+<div class="au-card">
+    <span class="au-badge-ico">{% icone 'shield' %}</span>
+    <h1 class="au-title">Verificação em duas etapas</h1>
+    <p class="au-sub">Digite o código de 6 dígitos do seu aplicativo autenticador.</p>
+    {% if erro %}<div class="au-alert" role="alert">{% icone 'alert' %}<div><p>{{ erro }}</p></div></div>{% endif %}
+    <form method="post" class="au-form" data-au-form autocomplete="off">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="au-field">
+            <div class="au-label-row"><label class="au-label" for="codigo">Código</label></div>
+            <div class="au-control">
+                <input id="codigo" name="codigo" class="au-input au-input--codigo" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" autofocus required{% if erro %} aria-invalid="true"{% endif %}>
+            </div>
         </div>
-        <h1 class="display-font h3 mb-2">Verificação em duas etapas</h1>
-        <p class="text-muted mb-4">Digite o código de 6 dígitos do seu aplicativo autenticador.</p>
-        {% if erro %}<div class="alert alert-danger text-start">{{ erro }}</div>{% endif %}
-        <form method="post" autocomplete="off">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ next }}">
-            <label class="visually-hidden" for="codigo">Código</label>
-            <input id="codigo" name="codigo" class="form-control form-control-lg text-center mb-3" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" autofocus required style="letter-spacing:0.4em;font-variant-numeric:tabular-nums">
-            <button class="btn btn-contribuir btn-lg w-100" type="submit">Confirmar</button>
-        </form>
-        <p class="small text-muted mt-4 mb-0"><a href="{% url 'sair' %}">Sair e entrar com outra conta</a></p>
-    </div>
-</section>
+        <button class="au-btn au-btn--primary" type="submit" data-au-submit data-au-enviando="Confirmando…"><span>Confirmar</span>{% icone 'arrow-right' %}</button>
+    </form>
+</div>
 {% endblock %}
+{% block foot %}<a href="{% url 'sair' %}">{% icone 'log-out' %} Sair e entrar com outra conta</a>{% endblock %}

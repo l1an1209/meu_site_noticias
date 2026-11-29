@@ -134,6 +134,8 @@ class CadastroForm(UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['email'].label = 'E-mail'
+        self.fields['username'].label = 'Nome de usuário'
         self.fields['password1'].widget.attrs.update({
             'class': 'form-control form-control-lg',
             'autocomplete': 'new-password',
@@ -161,10 +163,14 @@ class CadastroForm(UserCreationForm):
 class LoginForm(AuthenticationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # O login é pelo nome de usuário (não há backend por e-mail): o texto não promete e-mail.
+        self.fields['username'].label = 'Nome de usuário'
         self.fields['username'].widget.attrs.update({
             'class': 'form-control form-control-lg',
-            'placeholder': 'Usuário ou e-mail',
+            'placeholder': 'Seu nome de usuário',
             'autocomplete': 'username',
+            'autocapitalize': 'none',
+            'spellcheck': 'false',
         })
         self.fields['password'].widget.attrs.update({
             'class': 'form-control form-control-lg',
@@ -189,6 +195,15 @@ class ComentarioForm(forms.ModelForm):
 
 
 class RecuperarSenhaForm(PasswordResetForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['email'].label = 'E-mail da conta'
+        self.fields['email'].widget.attrs.update({
+            'placeholder': 'voce@exemplo.com.br',
+            'autocomplete': 'email',
+            'autofocus': True,
+        })
+
     def send_mail(
         self,
         subject_template_name,

@@ -1,75 +1,29 @@
-{% extends "noticias/base.html" %}
-{% block faixa %}{% endblock %}
-
+{% extends "noticias/auth/base_auth.html" %}
+{% load auth_ui %}
 {% block title %}Criar conta — PortalUP{% endblock %}
 {% block meta_description %}Crie, gerencie e publique seu próprio portal de notícias.{% endblock %}
-{% block og_title %}Criar conta — PortalUP{% endblock %}
-{% block og_description %}Crie, gerencie e publique seu próprio portal de notícias.{% endblock %}
-{% block og_image %}{% endblock %}
-{% block og_site_name %}PortalUP{% endblock %}
-{% block tw_title %}Criar conta — PortalUP{% endblock %}
-{% block tw_description %}Crie, gerencie e publique seu próprio portal de notícias.{% endblock %}
-{% block tenant_icons %}{% endblock %}
-{% block extra_head %}
-{% include "noticias/partials/portalup_favicon.html" %}
-{% endblock %}
-{% block json_ld %}{% endblock %}
+{% block aside_title %}Participe com uma conta gratuita.{% endblock %}
+{% block top_link %}<span class="au-muted">Já tem conta?</span> <a href="{% url 'entrar' %}">Entrar</a>{% endblock %}
 
-{% block body_class %}pup-auth pup-gate {% endblock %}
-{% block body_nav_class %}{% endblock %}
-
-{% block top_strip %}{% endblock %}
-
-{% block masthead %}
-<header class="login-saas-header">
-    <div class="login-saas-header__inner">
-        <div class="login-saas-header__brand">
-            {% include "noticias/partials/portalup_logo.html" %}
-        </div>
-        <p>Crie, gerencie e publique seu próprio portal de notícias.</p>
-    </div>
-</header>
-{% endblock %}
-
-{% block cat_nav %}{% endblock %}
-
-{% block site_footer %}
-<footer class="login-saas-footer">
-    <strong>PortalUP</strong>
-    <p>Crie seu próprio portal de notícias.</p>
-</footer>
-{% endblock %}
-
-{% block mobile_nav %}{% endblock %}
-
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-7">
-        <div class="auth-card glass-card p-4 p-lg-5">
-            <div class="text-center mb-4">
-                <div class="auth-icon"><i class="fas fa-user-plus"></i></div>
-                <h1 class="display-font h3">Criar conta</h1>
-                    <p class="text-muted small">Grátis — crie sua conta para participar.</p>
-            </div>
-            <form method="post" novalidate>
-                {% csrf_token %}
-                {% for field in form %}
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
-                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-                </div>
-                {% endfor %}
-                <button type="submit" class="btn btn-contribuir btn-lg w-100 mt-2">Cadastrar</button>
-            </form>
-            <p class="text-center mt-4 mb-0 small">
-                Já tem conta? <a href="{% url 'entrar' %}">Entrar</a>
-            </p>
-        </div>
-    </div>
+{% block card %}
+<div class="au-card">
+    <h1 class="au-title">Criar conta</h1>
+    <p class="au-sub">Grátis. Crie sua conta para curtir, comentar e participar.</p>
+    <form method="post" class="au-form" data-au-form novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="au-alert" role="alert">{% icone 'alert' %}<div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>
+        {% endif %}
+        {% for field in form %}
+        {% campo_auth field 'auto' %}
+        {% endfor %}
+        <button type="submit" class="au-btn au-btn--primary" data-au-submit data-au-enviando="Criando conta…"><span>Cadastrar</span>{% icone 'arrow-right' %}</button>
+    </form>
+    <p class="au-note au-note--center">Já tem conta? <a href="{% url 'entrar' %}">Entrar</a></p>
+    <p class="au-note au-note--center">Quer um portal só seu? Crie seu próprio portal de notícias. <a href="{% url 'pagina_vendas' %}">Conheça o PortalUP</a></p>
 </div>
 {% endblock %}
+
 {% block extra_js %}
 {% if not request.portal or request.portal_from_compat_fallback %}
 {% include "plataforma/partials/saas_analytics.html" %}
