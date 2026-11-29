@@ -35,11 +35,21 @@ class Command(BaseCommand):
         if opts['limite']:
             arquivos = arquivos[: opts['limite']]
 
+        # Cloudinary: lista o que já existe em lote (poucas chamadas) em vez de
+        # perguntar arquivo por arquivo. Outros backends usam exists().
+        listar = getattr(default_storage, 'public_ids_existentes', None)
+        existentes = listar() if listar else None
+
+        def ja_existe(nome):
+            if existentes is not None:
+                return default_storage.public_id(nome) in existentes
+            return default_storage.exists(nome)
+
         enviados = pulados = falhas = 0
         for caminho in arquivos:
             nome = caminho.relative_to(raiz).as_posix()
             try:
-                if default_storage.exists(nome):
+                if ja_existe(nome):
                     pulados += 1
                     continue
                 if opts['simular']:

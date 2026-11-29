@@ -64,6 +64,23 @@ class CloudinaryStorageTests(SimpleTestCase):
         with mock.patch('cloudinary.api.resource', side_effect=cloudinary.exceptions.NotFound('x')):
             self.assertFalse(self.st.exists('a/b.jpg'))
 
+    def test_public_ids_existentes_pagina_por_tipo(self):
+        respostas = {
+            'image': [{'resources': [{'public_id': 'portalup/a/1'}], 'next_cursor': 'c2'},
+                      {'resources': [{'public_id': 'portalup/a/2'}]}],
+            'video': [{'resources': []}],
+            'raw': [{'resources': [{'public_id': 'portalup/a/d.pdf'}]}],
+        }
+
+        def falso(**kw):
+            return respostas[kw['resource_type']].pop(0)
+
+        with mock.patch('cloudinary.api.resources', side_effect=falso) as r:
+            ids = self.st.public_ids_existentes()
+        self.assertEqual(ids, {'portalup/a/1', 'portalup/a/2', 'portalup/a/d.pdf'})
+        self.assertEqual(r.call_count, 4)
+        self.assertEqual(r.call_args_list[0].kwargs['prefix'], 'portalup/')
+
     def test_delete(self):
         with mock.patch('cloudinary.uploader.destroy') as d:
             self.st.delete('a/b.jpg')

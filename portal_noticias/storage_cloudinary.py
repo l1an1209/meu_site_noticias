@@ -101,6 +101,27 @@ class CloudinaryStorage(Storage):
         except cloudinary.exceptions.NotFound:
             return False
 
+    def public_ids_existentes(self):
+        """Todos os public_ids sob o prefixo, em poucas chamadas (lotes de 500).
+
+        Usado na cópia em massa para não gastar uma chamada da Admin API por
+        arquivo (o plano gratuito limita essas chamadas por hora).
+        """
+        ids = set()
+        base = f'{self.prefixo}/' if self.prefixo else ''
+        for tipo in ('image', 'video', 'raw'):
+            cursor = None
+            while True:
+                opcoes = dict(type='upload', resource_type=tipo, prefix=base, max_results=500)
+                if cursor:
+                    opcoes['next_cursor'] = cursor
+                resp = cloudinary.api.resources(**opcoes)
+                ids.update(r['public_id'] for r in resp.get('resources', []))
+                cursor = resp.get('next_cursor')
+                if not cursor:
+                    break
+        return ids
+
     def delete(self, name):
         if not name:
             return
