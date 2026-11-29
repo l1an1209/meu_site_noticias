@@ -43,7 +43,10 @@ def verificar_saude():
     )
 
     media = Path(getattr(settings, 'MEDIA_ROOT', '') or '')
-    if media:
+    if getattr(settings, 'MIDIA_NA_NUVEM', False):
+        backend = settings.STORAGES['default']['BACKEND'].rsplit('.', 1)[-1]
+        itens.append(_item('ok', 'Mídia', f'Armazenamento em nuvem ({backend})'))
+    elif media:
         try:
             media.mkdir(parents=True, exist_ok=True)
             writable = media.is_dir()

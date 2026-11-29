@@ -291,6 +291,19 @@ if AWS_STORAGE_BUCKET_NAME:
         },
     }
 
+# Mídia no Cloudinary (plano gratuito, sem cartão). Basta definir CLOUDINARY_URL
+# (cloudinary://<api_key>:<api_secret>@<cloud_name>). Bucket S3 tem prioridade.
+# Nos testes nunca é usado: os testes não podem enviar arquivos para a nuvem.
+CLOUDINARY_URL = os.environ.get('CLOUDINARY_URL', '').strip()
+CLOUDINARY_PREFIXO = os.environ.get('CLOUDINARY_PREFIXO', 'portalup').strip().strip('/') or 'portalup'
+MIDIA_NA_NUVEM = bool(AWS_STORAGE_BUCKET_NAME)
+if CLOUDINARY_URL and not AWS_STORAGE_BUCKET_NAME and not _RODANDO_TESTES:
+    STORAGES['default'] = {
+        'BACKEND': 'portal_noticias.storage_cloudinary.CloudinaryStorage',
+        'OPTIONS': {'prefixo': CLOUDINARY_PREFIXO},
+    }
+    MIDIA_NA_NUVEM = True
+
 # Logs estruturados no stdout (o Render coleta). Nível por LOG_LEVEL.
 LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO').upper()
 LOGGING = {

@@ -13,5 +13,6 @@ whitenoise==6.7.0
 # Infra opcional (ativada por variavel de ambiente)
 django-storages[s3]==1.14.6
 boto3==1.44.13
+cloudinary==1.47.0
 redis==6.4.0
 sentry-sdk==2.47.0
