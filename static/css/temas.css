@@ -207,3 +207,10 @@ body.tema-regional { background: color-mix(in srgb, var(--primary) 5%, #f5f6fa);
     .tema-regional .mosaic-hero__overlay { padding: 1.25rem; }
     .tema-regional .video-rail { margin-left: 0; margin-right: 0; padding: 1.25rem; border-radius: 8px; }
 }
+/* Regional: menu alinhado ao contêiner do conteúdo */
+.tema-regional .cat-nav > .container-fluid { max-width: 1140px; margin-inline: auto; padding-inline: 12px; }
+@media (max-width: 1199px) { .tema-regional .cat-nav > .container-fluid { max-width: 960px; } }
+@media (max-width: 991px) { .tema-regional .cat-nav > .container-fluid { max-width: none; } }.tema-regional .masthead > .container { max-width: 1140px; }
+@media (max-width: 1199px) { .tema-regional .masthead > .container { max-width: 960px; } }
+@media (max-width: 991px) { .tema-regional .masthead > .container { max-width: 720px; } }
+@media (max-width: 767px) { .tema-regional .masthead > .container { max-width: 540px; } }

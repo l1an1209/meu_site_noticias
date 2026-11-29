@@ -68,7 +68,7 @@
                 </a>
                 <div class="feed-card__body">
                     <div class="feed-card__top">
-                        <span class="feed-card__time">{{ noticia.data_publicacao|timesince }} atrás</span>
+                        <span class="feed-card__time">{{ noticia.data_publicacao|ha_quanto }}</span>
                         {% if noticia.categoria %}
                         <a href="{% url 'noticias_por_categoria' noticia.categoria.slug %}" class="feed-card__cat">{{ noticia.categoria.nome }}</a>
                         {% endif %}

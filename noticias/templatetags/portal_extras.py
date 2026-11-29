@@ -68,6 +68,19 @@ def ad_slot(context, slot):
     return {'anuncio': anuncio, 'slot': slot, 'rede': None, 'campanha': None}
 
 
+@register.filter
+def ha_quanto(data):
+    """'há 5 minutos', 'há 2 horas', 'há 3 dias'. Uma unidade só, como nos portais."""
+    from django.utils import timezone
+    from django.utils.timesince import timesince
+
+    if not data:
+        return ''
+    if (timezone.now() - data).total_seconds() < 60:
+        return 'agora'
+    return f'há {timesince(data, depth=1)}'
+
+
 @register.simple_tag
 def noticia_capa(noticia):
     """URL da capa: foto real, galeria ou imagem editorial de fallback."""
