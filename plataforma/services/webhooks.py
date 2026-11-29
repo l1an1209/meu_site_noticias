@@ -3,9 +3,10 @@ import logging
 
 from django.utils.timezone import now
 
-from plataforma.models import WebhookEvent
-from plataforma.services.kiwify import classificar_evento
+from plataforma.models import Plano, WebhookEvent
+from plataforma.services.kiwify import classificar_evento, extrair_assinatura_kiwify
 from plataforma.services.onboarding import (
+    _localizar_assinatura,
     cancelar_ou_bloquear,
     marcar_atrasada,
     marcar_pendente,
@@ -13,6 +14,27 @@ from plataforma.services.onboarding import (
 )
 
 logger = logging.getLogger('plataforma.kiwify')
+
+
+def produto_fora_do_portalup(payload):
+    """True quando o evento é de outro produto da mesma conta Kiwify.
+
+    A Kiwify só deixa um produto (ou "todos") por webhook, então vendas de
+    produtos que não são do PortalUP chegam aqui. Só filtra quando o Master já
+    cadastrou IDs de produto Kiwify; assinaturas já existentes sempre passam.
+    """
+    dados = extrair_assinatura_kiwify(payload or {})
+    produto = dados['product_id']
+    if not produto:
+        return False
+    conhecidos = set(
+        Plano.objects.exclude(kiwify_product_id='').values_list('kiwify_product_id', flat=True)
+    )
+    if not conhecidos or produto in conhecidos:
+        return False
+    if dados['plan_id'] and Plano.objects.filter(kiwify_plan_id=dados['plan_id']).exists():
+        return False
+    return _localizar_assinatura(dados) is None
 
 
 def processar_evento(event, payload=None, request=None, forcar=False):
@@ -29,6 +51,15 @@ def processar_evento(event, payload=None, request=None, forcar=False):
     event.payload = payload
     tipo = event.tipo
     classe = classificar_evento(tipo)
+    if classe != 'ignorado' and produto_fora_do_portalup(payload):
+        event.status = WebhookEvent.STATUS_IGNORADO
+        event.processado = True
+        event.processado_em = now()
+        event.erro = 'Produto Kiwify que não é do PortalUP; nada foi alterado.'
+        event.save(update_fields=[
+            'status', 'processado', 'processado_em', 'payload', 'erro', 'tentativas',
+        ])
+        return {'ok': True, 'ignorado': True, 'tipo': tipo, 'classe': 'outro_produto'}
     try:
         if classe == 'aprovado':
             provisionar_pagamento_aprovado(payload, request=request)

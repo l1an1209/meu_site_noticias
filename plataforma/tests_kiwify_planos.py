@@ -80,6 +80,36 @@ class KiwifyPlanosTests(TestCase):
         Plano.objects.filter(codigo='premium').update(ativo=False)
         self.assertIsNone(resolver_plano_exato({'plan_id': 'kw-premium', 'product_id': ''}))
 
+    def _evento(self, payload):
+        from plataforma.models import WebhookEvent
+        from plataforma.services.webhooks import processar_evento
+        event = WebhookEvent.objects.create(
+            provedor='kiwify', tipo='order_approved', id_externo=payload['order_id'], payload=payload,
+        )
+        return event, processar_evento(event, payload=payload)
+
+    def test_venda_de_outro_produto_da_conta_e_ignorada(self):
+        from plataforma.models import Portal, WebhookEvent
+        Plano.objects.filter(codigo='basico').update(kiwify_product_id='prod-start')
+        portais = Portal.objects.count()
+        event, res = self._evento(_payload(sub='sub-ebook', order='ord-ebook', plan_id='kw-ebook', product_id='prod-ebook'))
+        self.assertTrue(res['ignorado'])
+        self.assertEqual(Portal.objects.count(), portais)
+        event.refresh_from_db()
+        self.assertEqual(event.status, WebhookEvent.STATUS_IGNORADO)
+        # Produto do PortalUP continua criando o portal.
+        _, res = self._evento(_payload(sub='sub-ok', order='ord-ok', plan_id='', product_id='prod-start'))
+        self.assertTrue(res['ok'])
+        self.assertNotIn('ignorado', res)
+        self.assertEqual(Portal.objects.count(), portais + 1)
+        # Assinatura já existente passa mesmo com produto antigo/desconhecido.
+        _, res = self._evento(_payload(sub='sub-ok', order='ord-ok2', plan_id='', product_id='prod-antigo'))
+        self.assertNotIn('ignorado', res)
+
+    def test_sem_ids_de_produto_no_master_nada_e_filtrado(self):
+        _, res = self._evento(_payload(sub='sub-n', order='ord-n', plan_id='', product_id='prod-qualquer'))
+        self.assertNotIn('ignorado', res)
+
     def test_alerta_de_plano_pago_sem_checkout(self):
         Plano.objects.filter(codigo='premium').update(checkout_url='')
         textos = [p['texto'] for p in problemas_operacao()]
