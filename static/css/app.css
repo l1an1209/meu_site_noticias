@@ -1323,4 +1323,7 @@ body.app-body { background: var(--ui-bg); font-size: var(--fs-base); }
 .tema-thumb--revista i { border-radius: 6px; }
 .tema-thumb--agil { grid-template-columns: 22px 1fr; grid-template-rows: repeat(2, 1fr); background: #fff; border: 1px solid var(--ui-border); }
 .tema-thumb--agil i:nth-child(odd) { background: #ea580c; opacity: 0.75; }
-@media (max-width: 575px) { .tema-grid { grid-template-columns: 1fr; } }
+@media (max-width: 575px) { .tema-grid { grid-template-columns: 1fr; } }.idt-switch { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.85rem 0.9rem 0.85rem 3.2rem; border: 1px solid var(--ui-border); border-radius: var(--r-lg); background: var(--ui-surface-2); }
+.idt-switch .form-check-input { margin-top: 0.2rem; }
+.idt-switch strong { display: block; font-size: var(--fs-sm); }
+.idt-switch small { display: block; color: var(--ui-muted); font-size: var(--fs-xs); }

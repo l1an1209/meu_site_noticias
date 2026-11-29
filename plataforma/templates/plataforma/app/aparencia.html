@@ -115,6 +115,13 @@
                 <em>Ver planos</em>
             </a>
             {% endif %}
+            <div class="form-check form-switch idt-switch mb-3">
+                {{ form.faixa_noticias }}
+                <label class="form-check-label" for="{{ form.faixa_noticias.id_for_label }}">
+                    <strong>Faixa de manchetes</strong>
+                    <small>Últimas notícias passando abaixo do menu, com selo para urgentes, pausa e atualização automática.</small>
+                </label>
+            </div>
         </section>
 
         <section class="ds-card idt-section" id="sec-contato">

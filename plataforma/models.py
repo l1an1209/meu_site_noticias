@@ -211,6 +211,10 @@ class Portal(models.Model):
         blank=True,
         help_text='Recursos concedidos pelo Master além do plano (códigos de plataforma.recursos).',
     )
+    faixa_noticias = models.BooleanField(
+        default=True,
+        help_text='Exibe a faixa de manchetes em movimento abaixo do menu do site.',
+    )
     tema = models.CharField(
         max_length=24,
         default='regional',

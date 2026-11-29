@@ -87,6 +87,11 @@ class Noticia(models.Model):
     )
     visualizacoes = models.PositiveIntegerField(default=0)
     destaque = models.BooleanField(default=False)
+    urgente = models.BooleanField(
+        default=False,
+        verbose_name='Urgente',
+        help_text='Abre a faixa de manchetes com o selo "Urgente" nas 12 horas seguintes à publicação.',
+    )
     criado_por = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

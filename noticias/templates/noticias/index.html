@@ -4,13 +4,6 @@
 {% block title %}{% if pagina_videos %}Vídeos — {{ site_name }}{% elif categoria %}{{ categoria.nome }} — {{ site_name }}{% else %}{{ site_seo_title }}{% endif %}{% endblock %}
 
 {% block content %}
-{% if manchete_urgente and not categoria and not busca and not pagina_videos and page_obj.number == 1 %}
-<div class="urgente-bar">
-    <span class="urgente-bar__label">Última hora</span>
-    <a href="{% url 'detalhe' manchete_urgente.id %}" class="urgente-bar__text">{{ manchete_urgente.titulo }}</a>
-</div>
-{% endif %}
-
 {% if not categoria and not busca and not pagina_videos and noticias_destaques and page_obj.number == 1 %}
 <section class="mosaic-hero" aria-label="Destaques">
     {% with principal=noticias_destaques.0 %}

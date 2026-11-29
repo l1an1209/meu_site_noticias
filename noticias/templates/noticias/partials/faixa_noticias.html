@@ -1,0 +1,27 @@
+{% if itens %}
+<section class="faixa{% if itens.0.urgente %} faixa--urgente{% endif %}" aria-label="Últimas notícias" data-faixa data-url="{% url 'faixa_json' %}">
+    <div class="container faixa__inner">
+        <span class="faixa__rotulo" aria-hidden="true">
+            <span class="faixa__pulso"></span>
+            <span data-faixa-rotulo>{% if itens.0.urgente %}Urgente{% else %}Agora{% endif %}</span>
+        </span>
+        <div class="faixa__janela">
+            <ul class="faixa__trilha" data-faixa-trilha>
+                {% for item in itens %}
+                <li class="faixa__item{% if item.urgente %} is-urgente{% endif %}">
+                    <a href="{{ item.url }}">
+                        {% if item.urgente %}<span class="faixa__selo">Urgente</span>{% elif item.categoria %}<span class="faixa__cat">{{ item.categoria }}</span>{% endif %}
+                        <span class="faixa__titulo">{{ item.titulo }}</span>
+                        {% if item.quando %}<time class="faixa__quando" datetime="{{ item.publicado }}">{{ item.quando }}</time>{% endif %}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <button type="button" class="faixa__pausa" data-faixa-pausa aria-pressed="false" aria-label="Pausar manchetes" title="Pausar manchetes">
+            <svg class="faixa__icone-pausa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            <svg class="faixa__icone-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        </button>
+    </div>
+</section>
+{% endif %}

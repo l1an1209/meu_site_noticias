@@ -93,6 +93,9 @@
                     {% if form.autor.errors %}<div class="text-danger small">{{ form.autor.errors }}</div>{% endif %}
                 </div>
                 <div class="form-check mb-2">{{ form.destaque }} <label class="form-check-label">{{ form.destaque.label }}</label></div>
+                <div class="form-check mb-2">{{ form.urgente }} <label class="form-check-label" for="{{ form.urgente.id_for_label }}">Urgente</label>
+                    <div class="form-text mt-0">Abre a faixa de manchetes com selo vermelho por 12 horas.</div>
+                </div>
                 {% if pode_exclusivo %}
                 <div class="form-check mb-3">{{ form.exclusivo_assinantes }} <label class="form-check-label" for="{{ form.exclusivo_assinantes.id_for_label }}">{{ form.exclusivo_assinantes.label }}</label></div>
                 {% else %}

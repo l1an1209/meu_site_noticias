@@ -15,6 +15,6 @@ def limpar_cache_portal(portal=None):
         'categorias_sidebar', 'nav_categorias', 'noticias_populares',
         'noticias_destaques', 'noticias_destaques_v2',
         'anuncio_top', 'anuncio_sidebar', 'anuncio_article',
-        'anuncio_feed', 'anuncio_mobile',
+        'anuncio_feed', 'anuncio_mobile', 'faixa_noticias',
     ]
     cache.delete_many([cache_key_portal(k, portal) for k in keys])

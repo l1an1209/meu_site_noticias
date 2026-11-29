@@ -68,6 +68,16 @@ def ad_slot(context, slot):
     return {'anuncio': anuncio, 'slot': slot, 'rede': None, 'campanha': None}
 
 
+@register.inclusion_tag('noticias/partials/faixa_noticias.html', takes_context=True)
+def faixa_noticias(context):
+    from noticias.faixa import itens_faixa
+    request = context.get('request')
+    portal = getattr(request, 'portal', None) if request else None
+    if portal is None or getattr(request, 'portal_from_compat_fallback', False):
+        return {'itens': []}
+    return {'itens': itens_faixa(portal)}
+
+
 @register.filter
 def ha_quanto(data):
     """'há 5 minutos', 'há 2 horas', 'há 3 dias'. Uma unidade só, como nos portais."""

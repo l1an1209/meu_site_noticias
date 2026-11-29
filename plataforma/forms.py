@@ -36,7 +36,7 @@ class NoticiaForm(forms.ModelForm):
         model = Noticia
         fields = [
             'titulo', 'resumo', 'conteudo', 'categoria', 'autor',
-            'imagem', 'video', 'destaque', 'exclusivo_assinantes',
+            'imagem', 'video', 'destaque', 'urgente', 'exclusivo_assinantes',
         ]
         widgets = {
             'titulo': forms.TextInput(attrs={'class': 'form-control cms-title', 'placeholder': 'Título da matéria'}),
@@ -47,6 +47,7 @@ class NoticiaForm(forms.ModelForm):
             'imagem': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
             'video': forms.FileInput(attrs={'class': 'form-control', 'accept': 'video/*'}),
             'destaque': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'urgente': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'exclusivo_assinantes': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
@@ -124,10 +125,11 @@ class AparenciaForm(forms.ModelForm):
             'cor_primaria', 'cor_secundaria', 'cor_destaque',
             'email', 'telefone', 'whatsapp', 'endereco',
             'facebook', 'instagram', 'youtube', 'twitter', 'tiktok',
-            'texto_rodape', 'tema',
+            'texto_rodape', 'tema', 'faixa_noticias',
         ]
         widgets = {
             'tema': forms.RadioSelect,
+            'faixa_noticias': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
             'nome': forms.TextInput(attrs={'class': 'form-control'}),
             'cidade': forms.TextInput(attrs={'class': 'form-control'}),
             'estado': forms.TextInput(attrs={'class': 'form-control'}),
