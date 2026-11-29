@@ -44,7 +44,7 @@ class LeituraTests(TestCase):
 
     def test_noticia_filtro_permissao_e_vazio(self):
         noticia = Noticia.all_objects.create(portal=self.a, titulo='Manchete lida', conteudo='Texto.')
-        self.client.get(reverse('detalhe', args=[noticia.pk]), HTTP_HOST='leitura-a.test', HTTP_USER_AGENT='Mozilla/5.0')
+        self.client.get(noticia.get_absolute_url(), HTTP_HOST='leitura-a.test', HTTP_USER_AGENT='Mozilla/5.0')
         self.client.force_login(self.comum)
         self.assertEqual(self.client.get(reverse('master_audiencia'), HTTP_HOST='localhost').status_code, 403)
         self.client.force_login(self.master)

@@ -11,12 +11,17 @@ from .utils import cache_key_portal
 def site_context(request):
     portal = getattr(request, 'portal', None)
     pwa_disponivel = resolve_portal_from_host(request.get_host()) is not None
+    from django.conf import settings
     extra = {
         'envios_pendentes': 0,
         'user_is_assinante': False,
         'is_platform_master': getattr(request, 'is_platform_master', False),
         'nav_categorias': [],
         'pwa_disponivel': pwa_disponivel,
+        # Ativados só por variável de ambiente (nada é simulado).
+        'seo_ga4_id': getattr(settings, 'GA4_MEASUREMENT_ID', ''),
+        'seo_google_verificacao': getattr(settings, 'GOOGLE_SITE_VERIFICATION', ''),
+        'seo_base_canonica': '',
     }
     if portal is None:
         data = identidade_vazia()
@@ -24,6 +29,10 @@ def site_context(request):
         return data
 
     data = identidade_do_portal(portal, request)
+    data.update({k: extra[k] for k in ('seo_ga4_id', 'seo_google_verificacao')})
+    if not getattr(request, 'portal_from_compat_fallback', False):
+        from plataforma.urls_portal import url_publica_portal_para_request
+        data['seo_base_canonica'] = url_publica_portal_para_request(request, portal).rstrip('/')
     nav_key = cache_key_portal('nav_categorias', portal)
     categorias = cache.get(nav_key)
     if categorias is None:

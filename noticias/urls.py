@@ -42,6 +42,8 @@ urlpatterns = [
     path('noticia/<int:id>/', NoticiaDetailView.as_view(), name='detalhe'),
     path('noticia/<int:noticia_id>/curtir/', toggle_curtida, name='curtir'),
     path('noticia/<int:noticia_id>/comentar/', adicionar_comentario, name='comentar'),
+    # Depois de curtir/comentar: senão o slug "curtir" seria lido como título.
+    path('noticia/<int:id>/<slug:slug>/', NoticiaDetailView.as_view(), name='detalhe_slug'),
     path('categoria/<slug:slug>/', NoticiaPorCategoriaListView.as_view(), name='noticias_por_categoria'),
     path('contribuir/', ContribuicaoCreateView.as_view(), name='contribuir'),
     path('entrar/', EntrarView.as_view(), name='entrar'),

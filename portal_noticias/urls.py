@@ -6,6 +6,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from noticias.sitemaps import sitemaps
 from noticias.views_seo import AdsTxtView, RobotsTxtView
+from noticias.views_seo_news import NewsSitemapView
 from plataforma.views_vendas import (
     PaginaCheckoutPlanoView,
     PaginaContatoView,
@@ -32,6 +33,7 @@ urlpatterns = [
     path('termos/', PaginaTermosView.as_view(), name='pagina_termos'),
     path('contato/', PaginaContatoView.as_view(), name='pagina_contato'),
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
+    path('news-sitemap.xml', NewsSitemapView.as_view(), name='news_sitemap'),
     path('robots.txt', RobotsTxtView.as_view(), name='robots_txt'),
     path('ads.txt', AdsTxtView.as_view(), name='ads_txt'),
     path('app/', include('plataforma.urls')),

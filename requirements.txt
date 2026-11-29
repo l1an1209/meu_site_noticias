@@ -16,3 +16,6 @@ boto3==1.44.13
 cloudinary==1.47.0
 redis==6.4.0
 sentry-sdk==2.47.0
+# PortalUP Intelligence: Search Console e GA4 (conta de servico)
+google-auth==2.63.1
+cryptography==50.0.2

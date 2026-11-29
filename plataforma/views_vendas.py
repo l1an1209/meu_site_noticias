@@ -55,11 +55,31 @@ class PaginaHomeSaaSView(CommercialAnalyticsMixin, TemplateView):
         return ctx
 
 
+def _subdominio_sem_portal(request):
+    """URL do domínio principal quando o host é {algo}.TENANT_BASE_DOMAIN sem portal."""
+    from django.conf import settings
+    from plataforma.resolvers import PLATFORM_LABELS, _host_only, is_local_or_platform_host
+
+    host = _host_only(request.get_host())
+    base = (getattr(settings, 'TENANT_BASE_DOMAIN', '') or '').lower()
+    if not base or not host.endswith('.' + base) or is_local_or_platform_host(host):
+        return ''
+    if host.split('.')[0] in PLATFORM_LABELS:
+        return ''
+    return f'https://{base}/'
+
+
 class HomePublicaView(View):
     """`/` no host da plataforma = landing SaaS. `/` no host do cliente = portal."""
 
     def dispatch(self, request, *args, **kwargs):
         if resolve_portal_from_host(request.get_host()) is None:
+            destino = _subdominio_sem_portal(request)
+            if destino:
+                # Subdomínio sem portal não pode servir a landing com 200 (cópia do domínio
+                # principal para o Google). 302: o portal pode ser criado depois.
+                from django.shortcuts import redirect
+                return redirect(destino)
             return PaginaHomeSaaSView.as_view()(request, *args, **kwargs)
         from noticias.views import NoticiaListView
         return NoticiaListView.as_view()(request, *args, **kwargs)

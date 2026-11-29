@@ -54,7 +54,9 @@ class NoticiaCentral(models.Model):
     MODO_ESTADO = 'estado'
     MODO_REGIAO = 'regiao'
     MODO_TODOS = 'todos'
+    MODO_AUTOMATICO = 'automatico'
     MODO_CHOICES = (
+        (MODO_AUTOMATICO, 'Automático pela geografia da notícia (Rede Estadual)'),
         (MODO_SELECIONADOS, 'Portais selecionados'),
         (MODO_CIDADE, 'Portais de uma cidade'),
         (MODO_ESTADO, 'Portais de um estado'),
@@ -105,6 +107,11 @@ class NoticiaCentral(models.Model):
         related_name='noticias_rede_revisadas',
     )
     ultimo_erro = models.TextField(blank=True)
+    geo_classificacao = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text='Última classificação geográfica automática (estado, cidade, abrangência, evidências).',
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
     publicado_em = models.DateTimeField(null=True, blank=True)

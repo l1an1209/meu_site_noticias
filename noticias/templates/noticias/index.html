@@ -2,13 +2,14 @@
 {% load static portal_extras %}
 
 {% block title %}{% if pagina_videos %}Vídeos — {{ site_name }}{% elif categoria %}{{ categoria.nome }} — {{ site_name }}{% else %}{{ site_seo_title }}{% endif %}{% endblock %}
+{% block meta_description %}{% if categoria %}{{ categoria.nome }}: últimas notícias de {{ site_region|default:site_city }}{% if site_state %} ({{ site_state }}){% endif %} no {{ site_name }}.{% else %}{{ site_description }}{% endif %}{% endblock %}
 
 {% block content %}
 {% if not categoria and not busca and not pagina_videos and noticias_destaques and page_obj.number == 1 %}
 <section class="mosaic-hero" aria-label="Destaques">
     {% with principal=noticias_destaques.0 %}
-    <a href="{% url 'detalhe' principal.id %}" class="mosaic-hero__main">
-        <img src="{% noticia_capa principal %}" alt="{{ principal.titulo }}" loading="eager">
+    <a href="{{ principal.get_absolute_url }}" class="mosaic-hero__main">
+        <img src="{% noticia_capa principal %}" alt="{{ principal.titulo }}" loading="eager" fetchpriority="high" decoding="async">
         <div class="mosaic-hero__overlay">
             {% if principal.categoria %}<span class="mosaic-hero__cat">{{ principal.categoria.nome }}</span>{% endif %}
             <h2 class="mosaic-hero__title display-font">{{ principal.titulo }}</h2>
@@ -19,7 +20,7 @@
     {% endwith %}
     <div class="mosaic-hero__side">
         {% for destaque in noticias_destaques|slice:"1:5" %}
-        <a href="{% url 'detalhe' destaque.id %}" class="mosaic-hero__item">
+        <a href="{{ destaque.get_absolute_url }}" class="mosaic-hero__item">
             <img src="{% noticia_capa destaque %}" alt="{{ destaque.titulo }}" loading="lazy">
             <div class="mosaic-hero__item-body">
                 {% if destaque.categoria %}<span class="mosaic-hero__item-cat">{{ destaque.categoria.nome }}</span>{% endif %}
@@ -56,7 +57,7 @@
         <div class="news-feed">
             {% for noticia in noticias %}
             <article class="feed-card">
-                <a href="{% url 'detalhe' noticia.id %}" class="feed-card__image">
+                <a href="{{ noticia.get_absolute_url }}" class="feed-card__image">
                     <img src="{% noticia_capa noticia %}" alt="{{ noticia.titulo }}" loading="lazy">
                 </a>
                 <div class="feed-card__body">
@@ -67,7 +68,7 @@
                         {% endif %}
                     </div>
                     <h3 class="feed-card__title display-font">
-                        <a href="{% url 'detalhe' noticia.id %}">{{ noticia.titulo }}</a>
+                        <a href="{{ noticia.get_absolute_url }}">{{ noticia.titulo }}</a>
                     </h3>
                     <p class="feed-card__excerpt">{{ noticia.resumo_curto|truncatechars:160 }}</p>
                     <div class="feed-card__foot">
@@ -105,7 +106,7 @@
                 </div>
                 <div class="video-rail__grid">
                     {% for v in noticias_com_video %}
-                    <a href="{% url 'detalhe' v.id %}" class="media-tile">
+                    <a href="{{ v.get_absolute_url }}" class="media-tile">
                         <img src="{% noticia_capa v %}" alt="">
                         <div class="media-tile__body">
                             <span class="ds-badge mb-2" style="width:fit-content;background:#fff;color:#0f172a"><i class="fas fa-play"></i> Vídeo</span>
@@ -124,7 +125,7 @@
                 </div>
                 <div class="cat-rail__grid">
                     {% for n in bloco.noticias %}
-                    <a href="{% url 'detalhe' n.id %}" class="media-tile">
+                    <a href="{{ n.get_absolute_url }}" class="media-tile">
                         <img src="{% noticia_capa n %}" alt="">
                         <div class="media-tile__body">
                             <h3>{{ n.titulo|truncatechars:70 }}</h3>

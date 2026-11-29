@@ -21,7 +21,7 @@
     <h3 class="sidebar-box__title"><i class="fas fa-fire text-danger"></i> Mais lidas</h3>
     <div class="sidebar-popular">
         {% for popular in noticias_populares %}
-        <a href="{% url 'detalhe' popular.id %}" class="sidebar-popular__item">
+        <a href="{{ popular.get_absolute_url }}" class="sidebar-popular__item">
             <img src="{% noticia_capa popular %}" alt="" loading="lazy">
             <div>
                 <h4>{{ popular.titulo|truncatechars:58 }}</h4>

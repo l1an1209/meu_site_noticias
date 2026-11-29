@@ -173,6 +173,10 @@ class NoticiaDetailView(NoticiasBaseMixin, DetailView):
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
+        from plataforma.seo.meta import slug_noticia
+        if kwargs.get('slug') != slug_noticia(self.object):
+            # Endereço antigo (/noticia/<id>/) ou slug desatualizado: 301 para a URL amigável.
+            return redirect(self.object.get_absolute_url(), permanent=True)
         Noticia.objects.filter(pk=self.object.pk).update(visualizacoes=F('visualizacoes') + 1)
         self.object.refresh_from_db(fields=['visualizacoes'])
         response = super().get(request, *args, **kwargs)
@@ -192,12 +196,22 @@ class NoticiaDetailView(NoticiasBaseMixin, DetailView):
             or bool(getattr(self.request, 'membership', None))
             or (perfil and perfil.is_assinante)
         )
-        context['noticias_relacionadas'] = (
+        relacionadas = list(
             _qs_noticias()
-            .filter(categoria=noticia.categoria)
+            .filter(categoria=noticia.categoria, exclusivo_assinantes=False)
             .exclude(id=noticia.id)
-            .order_by('-data_publicacao')[:3]
-        )
+            .order_by('-data_publicacao')[:6]
+        ) if noticia.categoria_id else []
+        if len(relacionadas) < 3:
+            # Completa com as mais recentes do portal: toda notícia ganha links internos.
+            ja = {n.pk for n in relacionadas} | {noticia.pk}
+            relacionadas += list(
+                _qs_noticias().filter(exclusivo_assinantes=False).exclude(id__in=ja)
+                .order_by('-data_publicacao')[:6 - len(relacionadas)]
+            )
+        context['noticias_relacionadas'] = relacionadas[:6]
+        from plataforma.seo.meta import contexto_seo_noticia
+        context.update(contexto_seo_noticia(noticia, self.request))
         context['comentarios'] = (
             Comentario.objects.filter(noticia=noticia, ativo=True)
             .select_related('usuario', 'usuario__perfil')[:50]
@@ -208,7 +222,7 @@ class NoticiaDetailView(NoticiasBaseMixin, DetailView):
             self.request.user.is_authenticated
             and Curtida.objects.filter(noticia=noticia, usuario=self.request.user).exists()
         )
-        context['share_url'] = f"{self.request.scheme}://{self.request.get_host()}{self.request.path}"
+        context['share_url'] = context['seo_url_propria']
         context['share_text'] = noticia.titulo
         return context
 

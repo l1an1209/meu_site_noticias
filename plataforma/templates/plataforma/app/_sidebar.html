@@ -20,6 +20,7 @@
         <div class="nav-label">Visão geral</div>
         <a href="{% url 'master_home' %}" class="{% if app_active == 'home' %}is-active{% endif %}"><i data-lucide="layout-dashboard"></i> <span>Visão geral</span></a>
         <a href="{% url 'master_analytics' %}" class="{% if app_active == 'analytics' %}is-active{% endif %}"><i data-lucide="chart-line"></i> <span>Analytics</span></a>
+        <a href="{% url 'master_inteligencia' %}" class="{% if app_active == 'inteligencia' %}is-active{% endif %}"><i data-lucide="radar"></i> <span>Intelligence · SEO</span></a>
         <a href="{% url 'master_audiencia' %}" class="{% if app_active == 'audiencia' %}is-active{% endif %}"><i data-lucide="book-open"></i> <span>Audiência</span></a>
         <a href="{% url 'master_experimentos' %}" class="{% if app_active == 'experimentos' %}is-active{% endif %}"><i data-lucide="flask-conical"></i> <span>Experimentos</span></a>
         <a href="{% url 'master_saude' %}" class="{% if app_active == 'saude' %}is-active{% endif %}"><i data-lucide="activity"></i> <span>Saúde do sistema</span></a>

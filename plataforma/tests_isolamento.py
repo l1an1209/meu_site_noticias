@@ -141,7 +141,7 @@ class IsolamentoDoisTenantsTests(TestCase):
         self.assertEqual(resp.status_code, 404)
 
     def test_02_noticia_a_no_host_a_retorna_200(self):
-        resp = self._client('portala').get(f'/noticia/{self.noticia_a.pk}/')
+        resp = self._client('portala').get(self.noticia_a.get_absolute_url())
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'Segredo exclusivo Alfa')
 

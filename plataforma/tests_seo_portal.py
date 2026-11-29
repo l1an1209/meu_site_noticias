@@ -6,7 +6,7 @@ from noticias.models import Noticia
 from plataforma.models import Portal
 
 
-@override_settings(ALLOWED_HOSTS=['*'], TENANT_COMPAT_FALLBACK=False)
+@override_settings(ALLOWED_HOSTS=['*'], TENANT_COMPAT_FALLBACK=False, TENANT_BASE_DOMAIN='portalnoticias.com.br')
 class SeoPortalTests(TestCase):
     def test_canonical_ignora_consulta_e_404_nao_mostra_outro_portal(self):
         a = Portal.objects.create(
@@ -20,11 +20,18 @@ class SeoPortalTests(TestCase):
         noticia = Noticia.all_objects.create(
             portal=a, titulo='Ponte de Vilhena', conteudo='Texto da ponte.', resumo='Resumo da ponte.',
         )
+        antigo = self.client.get(reverse('detalhe', args=[noticia.pk]), HTTP_HOST='seo-a.test')
+        self.assertEqual(antigo.status_code, 301)
+        self.assertEqual(antigo['Location'], noticia.get_absolute_url())
         pagina = self.client.get(
-            reverse('detalhe', args=[noticia.pk]) + '?utm_source=teste',
+            noticia.get_absolute_url() + '?utm_source=teste',
             HTTP_HOST='seo-a.test',
         )
-        self.assertContains(pagina, 'rel="canonical" href="http://seo-a.test/noticia/%s/"' % noticia.pk)
+        # Canonical sempre no host público do portal, com URL amigável.
+        self.assertContains(
+            pagina,
+            'rel="canonical" href="https://seo-a.portalnoticias.com.br/noticia/%s/ponte-de-vilhena/"' % noticia.pk,
+        )
         self.assertNotContains(pagina, 'utm_source')
         self.assertContains(pagina, 'datePublished')
         self.assertContains(pagina, 'dateModified')

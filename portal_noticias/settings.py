@@ -231,6 +231,20 @@ if PRODUCTION:
     SECURE_HSTS_PRELOAD = _env_bool('SECURE_HSTS_PRELOAD', 'false')
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
+# PortalUP Intelligence — Google (vazio = integração desligada; nada é simulado)
+# GA4_MEASUREMENT_ID: ID de medição "G-XXXX" (tag em todos os portais; uma propriedade para a rede).
+# GA4_PROPERTY_ID: número da propriedade GA4 (API de relatórios).
+# GSC_PROPERTY: propriedade do Search Console, ex.: "sc-domain:portalnoticias.com.br".
+# GOOGLE_SERVICE_ACCOUNT_JSON: JSON da conta de serviço (texto ou base64) com acesso de leitura.
+# GOOGLE_SITE_VERIFICATION: código da meta tag de verificação (opcional; DNS é o recomendado).
+GA4_MEASUREMENT_ID = os.environ.get('GA4_MEASUREMENT_ID', '').strip()
+GA4_PROPERTY_ID = os.environ.get('GA4_PROPERTY_ID', '').strip()
+GSC_PROPERTY = os.environ.get('GSC_PROPERTY', '').strip()
+GOOGLE_SERVICE_ACCOUNT_JSON = os.environ.get('GOOGLE_SERVICE_ACCOUNT_JSON', '').strip()
+GOOGLE_SITE_VERIFICATION = os.environ.get('GOOGLE_SITE_VERIFICATION', '').strip()
+# Nome da publicação no News Sitemap (vazio = nome de cada portal).
+SEO_NOME_PUBLICACAO = os.environ.get('SEO_NOME_PUBLICACAO', '').strip()
+
 # Placeholders comerciais (preenchidos nas etapas Kiwify / AdSense por portal)
 KIWIFY_WEBHOOK_SECRET = os.environ.get('KIWIFY_WEBHOOK_SECRET', '')
 ADSENSE_PLATFORM_CLIENT_ID = os.environ.get('ADSENSE_PLATFORM_CLIENT_ID', '')

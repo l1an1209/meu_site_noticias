@@ -44,7 +44,7 @@ def _montar(portal):
         itens.append({
             'id': noticia.pk,
             'titulo': noticia.titulo,
-            'url': reverse('detalhe', args=[noticia.pk]),
+            'url': noticia.get_absolute_url(),
             'urgente': noticia.pk in ids,
             'categoria': noticia.categoria.nome if noticia.categoria_id else '',
             'publicado': noticia.data_publicacao.isoformat() if noticia.data_publicacao else '',

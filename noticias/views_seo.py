@@ -23,6 +23,8 @@ class AdsTxtView(View):
 class RobotsTxtView(View):
     def get(self, request):
         base = request.build_absolute_uri('/').rstrip('/')
+        portal = getattr(request, 'portal', None)
+        do_portal = portal is not None and not getattr(request, 'portal_from_compat_fallback', False)
         sitemap_url = base
         body = (
             'User-agent: *\n'
@@ -37,6 +39,11 @@ class RobotsTxtView(View):
             'Disallow: /cadastro/\n'
             'Disallow: /sair/\n'
             'Disallow: /senha/\n'
+            'Disallow: /*?q=\n'
+            'Disallow: /a/collect/\n'
+            'Disallow: /anuncio/\n'
             f'Sitemap: {sitemap_url}/sitemap.xml\n'
         )
+        if do_portal:
+            body += f'Sitemap: {sitemap_url}/news-sitemap.xml\n'
         return HttpResponse(body, content_type='text/plain')

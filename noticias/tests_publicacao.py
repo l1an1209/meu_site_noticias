@@ -34,7 +34,7 @@ class PublicacaoTests(TestCase):
         self.n.refresh_from_db()
         self.assertFalse(self.n.publicada)
         self.client.logout()
-        self.assertEqual(self.client.get(reverse('detalhe', args=[self.n.pk]), **self.host).status_code, 404)
+        self.assertEqual(self.client.get(self.n.get_absolute_url(), **self.host).status_code, 404)
         self.assertNotContains(self.client.get('/', **self.host), 'Manchete Visivel Unica')
         self.assertNotContains(self.client.get('/?q=zebra', **self.host), 'Manchete Visivel Unica')
         self.assertNotContains(self.client.get(reverse('noticias_por_categoria', args=['cidades']), **self.host), 'Manchete Visivel Unica')
@@ -46,7 +46,7 @@ class PublicacaoTests(TestCase):
         self.assertContains(painel, 'Fora do ar')
         self.client.post(reverse('app_noticia_publicacao', args=[self.n.pk]), {'publicada': '1'}, **self.host)
         self.client.logout()
-        self.assertEqual(self.client.get(reverse('detalhe', args=[self.n.pk]), **self.host).status_code, 200)
+        self.assertEqual(self.client.get(self.n.get_absolute_url(), **self.host).status_code, 200)
 
     def test_formulario_sem_o_campo_mantem_publicada_e_com_o_campo_respeita(self):
         self.client.force_login(self.admin)

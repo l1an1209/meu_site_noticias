@@ -149,7 +149,7 @@ class RedeNoticiasTests(TestCase):
         copia = Noticia.all_objects.get(origem_central=central)
         self.assertEqual(copia.portal, self.vilhena)
         self.assertIn('Fonte: Redação da rede', copia.conteudo)
-        pagina = self.client.get(reverse('detalhe', args=[copia.pk]), HTTP_HOST='noticias-vilhena.test')
+        pagina = self.client.get(copia.get_absolute_url(), HTTP_HOST='noticias-vilhena.test')
         self.assertContains(pagina, 'Obra na ponte')
         self.assertNotContains(
             self.client.get('/', HTTP_HOST='noticias-cacoal.test'),
@@ -169,7 +169,7 @@ class RedeNoticiasTests(TestCase):
             2,
         )
         urls = {
-            reverse('detalhe', args=[item.pk])
+            item.get_absolute_url()
             for item in Noticia.all_objects.filter(origem_central=central)
         }
         self.assertEqual(len(urls), 2)
@@ -351,9 +351,9 @@ class RedeNoticiasTests(TestCase):
         self.assertTrue(copia.imagem.name.startswith(f'portais/{self.vilhena.slug}/noticias/'))
         self.assertEqual(copia.categoria.portal_id, self.vilhena.pk)
         self.assertEqual(copia.categoria.nome, 'Cidade')
-        pagina = self.client.get(reverse('detalhe', args=[copia.pk]), HTTP_HOST='noticias-vilhena.test')
+        pagina = self.client.get(copia.get_absolute_url(), HTTP_HOST='noticias-vilhena.test')
         self.assertContains(pagina, 'Ponte sobre o rio')
-        outra = self.client.get(reverse('detalhe', args=[copia.pk]), HTTP_HOST='noticias-cacoal.test')
+        outra = self.client.get(copia.get_absolute_url(), HTTP_HOST='noticias-cacoal.test')
         self.assertEqual(outra.status_code, 404)
 
     def test_retirar_remove_somente_copia_nao_editada(self):

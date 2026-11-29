@@ -145,6 +145,11 @@ class Noticia(models.Model):
     def __str__(self):
         return self.titulo
 
+    def get_absolute_url(self):
+        """URL amigável (/noticia/<id>/<slug>/). /noticia/<id>/ continua valendo e redireciona."""
+        from plataforma.seo.meta import caminho_noticia
+        return caminho_noticia(self)
+
     @property
     def resumo_curto(self):
         if self.resumo:

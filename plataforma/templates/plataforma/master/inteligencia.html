@@ -1,0 +1,148 @@
+{% extends "plataforma/app/base.html" %}
+{% block title %}PortalUP Intelligence{% endblock %}
+{% block heading %}PortalUP Intelligence — Audiência e SEO{% endblock %}
+{% block subheading %}Rede Estadual: 27 estados, uma plataforma. Período desde {{ inicio|date:"d/m/Y" }} · gerado {{ gerado_em|date:"d/m H:i" }}{% endblock %}
+{% block extra_css %}
+<style>
+.int-fonte{font-size:.72rem;color:var(--bs-secondary-color,#64748b)}
+.int-semdado{color:#94a3b8;font-style:italic}
+.int-tabela td,.int-tabela th{white-space:nowrap;font-size:.85rem;vertical-align:middle}
+.int-tabela .num{text-align:right;font-variant-numeric:tabular-nums}
+.int-pos{color:#047857}.int-neg{color:#b91c1c}
+.int-rec{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem 0;border-bottom:1px solid rgba(148,163,184,.25)}
+.int-rec:last-child{border-bottom:0}
+.int-tag{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:.15rem .45rem;border-radius:999px;background:#e2e8f0;color:#0f172a;flex:0 0 auto}
+.int-tag--1{background:#fee2e2;color:#991b1b}.int-tag--2{background:#fef3c7;color:#92400e}.int-tag--3{background:#ccfbf1;color:#115e59}
+.int-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.int-google li{margin-bottom:.35rem}
+</style>
+{% endblock %}
+{% block content %}
+<form method="get" class="app-toolbar rede-filtros">
+    <select class="form-select" name="dias" aria-label="Período" onchange="this.form.submit()">
+        {% for p in periodos %}<option value="{{ p }}" {% if dias == p %}selected{% endif %}>Últimos {{ p }} dias</option>{% endfor %}
+    </select>
+    <a class="btn btn-ds-ghost" href="?dias={{ dias }}&atualizar=1">Recalcular agora</a>
+</form>
+
+<div class="stat-grid mb-2">
+    <div class="stat-card"><span>Portais ativos</span><strong>{{ totais.portais_ativos }} / 27</strong></div>
+    <div class="stat-card"><span>Notícias publicadas</span><strong>{{ totais.publicadas }}</strong><small>{{ totais.publicadas_periodo }} no período · {{ totais.publicadas_48h }} em 48 h</small></div>
+    <div class="stat-card"><span>Leituras (PortalUP)</span><strong>{{ totais.leituras }}</strong><small>{% if totais.crescimento is not None %}{{ totais.crescimento }}% vs. período anterior{% else %}sem período anterior{% endif %}</small></div>
+    <div class="stat-card"><span>Leituras vindas de busca</span><strong>{{ totais.leituras_busca }}</strong><small>referência Google/Bing/DDG</small></div>
+    <div class="stat-card"><span>Impressões no Google</span><strong>{% if totais.impressoes is None %}<span class="int-semdado">sem dados</span>{% else %}{{ totais.impressoes }}{% endif %}</strong><small>Search Console</small></div>
+    <div class="stat-card"><span>Cliques orgânicos</span><strong>{% if totais.cliques is None %}<span class="int-semdado">sem dados</span>{% else %}{{ totais.cliques }}{% endif %}</strong><small>Search Console</small></div>
+    <div class="stat-card"><span>Indexadas (confirmado)</span><strong>{% if totais.indexadas is None %}<span class="int-semdado">sem dados</span>{% else %}{{ totais.indexadas }} / {{ totais.inspecionadas }}{% endif %}</strong><small>URL Inspection API</small></div>
+    <div class="stat-card"><span>Visitantes (GA4)</span><strong>{% if totais.usuarios_ga4 is None %}<span class="int-semdado">sem dados</span>{% else %}{{ totais.usuarios_ga4 }}{% endif %}</strong><small>Google Analytics 4</small></div>
+</div>
+<p class="int-fonte mb-3">“Sem dados” = o Google ainda não está conectado ou não devolveu números. O painel nunca estima nem preenche valores do Google. “Leituras” são contadas pelo próprio PortalUP (sem robôs, sem IP).</p>
+
+<div class="ds-card p-3 p-md-4 mb-3">
+    <h2 class="h6">Recomendações automáticas</h2>
+    {% for r in recomendacoes %}
+    <div class="int-rec"><span class="int-tag int-tag--{{ r.prioridade }}">{{ r.area }}</span><span>{{ r.texto }}</span></div>
+    {% empty %}<p class="mb-0 text-muted">Nada urgente agora.</p>{% endfor %}
+</div>
+
+<div class="ds-card p-3 p-md-4 mb-3">
+    <h2 class="h6">Os 27 estados</h2>
+    <div class="table-responsive">
+    <table class="table int-tabela mb-0">
+        <thead><tr>
+            <th>UF</th><th>Portal</th><th class="num">Publicadas</th><th class="num">48 h</th>
+            <th class="num">Leituras</th><th class="num">Cresc.</th><th class="num">De busca</th>
+            <th class="num">Impressões</th><th class="num">Cliques</th><th class="num">Indexadas</th><th class="num">GA4</th><th class="num">Problemas</th>
+        </tr></thead>
+        <tbody>
+        {% for e in estados %}
+        <tr>
+            <td><strong>{{ e.uf }}</strong> <span class="text-muted small">{{ e.regiao }}</span></td>
+            {% if e.portal %}
+            <td>{% if e.ativo %}<span class="ds-badge ds-badge--ok">ativo</span>{% else %}<span class="ds-badge ds-badge--muted">{{ e.portal.get_status_display }}</span>{% endif %}
+                <a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.portal.nome }}</a></td>
+            <td class="num">{{ e.publicadas }} <span class="text-muted small">({{ e.publicadas_periodo }})</span></td>
+            <td class="num">{{ e.publicadas_48h }}</td>
+            <td class="num">{{ e.leituras }}</td>
+            <td class="num">{% if e.crescimento is None %}<span class="int-semdado">—</span>{% elif e.crescimento >= 0 %}<span class="int-pos">+{{ e.crescimento }}%</span>{% else %}<span class="int-neg">{{ e.crescimento }}%</span>{% endif %}</td>
+            <td class="num">{{ e.leituras_busca }}</td>
+            <td class="num">{% if e.impressoes is None %}<span class="int-semdado">—</span>{% else %}{{ e.impressoes }}{% endif %}</td>
+            <td class="num">{% if e.cliques is None %}<span class="int-semdado">—</span>{% else %}{{ e.cliques }}{% endif %}</td>
+            <td class="num">{% if e.indexadas is None %}<span class="int-semdado">—</span>{% else %}{{ e.indexadas }}/{{ e.inspecionadas }}{% endif %}</td>
+            <td class="num">{% if e.usuarios_ga4 is None %}<span class="int-semdado">—</span>{% else %}{{ e.usuarios_ga4 }}{% endif %}</td>
+            <td class="num">{% if e.graves %}<span class="ds-badge ds-badge--danger">{{ e.graves }}</span>{% endif %} {% if e.atencao %}<span class="ds-badge ds-badge--warn">{{ e.atencao }}</span>{% endif %}</td>
+            {% else %}
+            <td colspan="11"><span class="ds-badge ds-badge--muted">sem portal</span> <span class="text-muted small">{{ e.estado }} — portal ainda não criado</span></td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<div class="int-grid mb-3">
+    <div class="ds-card p-3">
+        <h2 class="h6">Notícias mais lidas</h2>
+        <ol class="mb-0 small">
+        {% for n in top_noticias %}<li>{{ n.noticia__titulo|truncatechars:90 }} <span class="text-muted">· {{ n.portal__estado }} · {{ n.v }} leituras{% if n.busca %} ({{ n.busca }} de busca){% endif %}</span></li>
+        {% empty %}<li class="text-muted">Nenhuma leitura registrada no período.</li>{% endfor %}
+        </ol>
+    </div>
+    <div class="ds-card p-3">
+        <h2 class="h6">Palavras-chave (consultas reais no Google)</h2>
+        {% if tem_gsc %}
+        <ol class="mb-0 small">
+        {% for c in top_consultas %}<li>“{{ c.chave }}” <span class="text-muted">· {{ c.portal__estado }} · {{ c.imp }} impr. · {{ c.cli }} cliques</span></li>
+        {% empty %}<li class="text-muted">Sem consultas no período.</li>{% endfor %}
+        </ol>
+        {% else %}<p class="small int-semdado mb-0">Sem dados — conecte o Search Console. Consultas só aparecem com dados reais do Google.</p>{% endif %}
+    </div>
+    <div class="ds-card p-3">
+        <h2 class="h6">Oportunidades de tráfego orgânico</h2>
+        {% if oportunidades %}
+        <ul class="mb-0 small">{% for o in oportunidades %}<li>“{{ o.chave }}” ({{ o.portal__nome }}): pos. {{ o.posicao }}, CTR {{ o.ctr }}% — {{ o.motivo }}</li>{% endfor %}</ul>
+        {% else %}<p class="small text-muted mb-0">{% if tem_gsc %}Nenhuma consulta com volume suficiente fora do topo.{% else %}Depende dos dados do Search Console.{% endif %}</p>{% endif %}
+    </div>
+    <div class="ds-card p-3">
+        <h2 class="h6">Pautas regionais sugeridas</h2>
+        <p class="int-fonte">Buscas reais sem matéria recente sobre o tema. É sugestão de apuração — o sistema não escreve notícias.</p>
+        {% if pautas %}
+        <ul class="mb-0 small">{% for p in pautas %}<li>{{ p.uf }} · “{{ p.consulta }}” ({{ p.impressoes }} impressões)</li>{% endfor %}</ul>
+        {% else %}<p class="small text-muted mb-0">{% if tem_gsc %}Sem lacunas de pauta detectadas.{% else %}Depende dos dados do Search Console.{% endif %}</p>{% endif %}
+        {% if categorias_por_uf %}
+        <h3 class="h6 mt-3">Editorias que mais rendem por estado</h3>
+        <ul class="mb-0 small">{% for uf, cats in categorias_por_uf.items %}<li><strong>{{ uf }}</strong>: {% for c in cats %}{{ c.categoria }} ({{ c.leituras }}){% if not forloop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul>
+        {% endif %}
+    </div>
+</div>
+
+<div class="ds-card p-3 p-md-4 mb-3">
+    <h2 class="h6">Problemas de SEO na rede</h2>
+    {% if problemas %}
+    <div class="table-responsive">
+    <table class="table int-tabela mb-0">
+        <thead><tr><th>Nível</th><th>Problema</th><th class="num">Ocorrências</th><th>Exemplos</th></tr></thead>
+        <tbody>{% for p in problemas %}
+        <tr>
+            <td>{% if p.nivel == 'grave' %}<span class="ds-badge ds-badge--danger">grave</span>{% elif p.nivel == 'atencao' %}<span class="ds-badge ds-badge--warn">atenção</span>{% else %}<span class="ds-badge ds-badge--muted">dica</span>{% endif %}</td>
+            <td style="white-space:normal">{{ p.texto }}</td>
+            <td class="num">{{ p.quantidade }}</td>
+            <td style="white-space:normal" class="small">{% for n in p.exemplos %}{{ n.uf }}: {{ n.texto|truncatechars:50 }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+        </tr>{% endfor %}</tbody>
+    </table>
+    </div>
+    {% else %}<p class="mb-0 text-muted">Nenhum problema encontrado.</p>{% endif %}
+</div>
+
+<div class="ds-card p-3 p-md-4 mb-3">
+    <h2 class="h6">Integração com o Google</h2>
+    <ul class="int-google small">
+    {% for g in google.itens %}<li>{% if g.ok %}<span class="ds-badge ds-badge--ok">ok</span>{% else %}<span class="ds-badge ds-badge--danger">falta</span>{% endif %} <strong>{{ g.nome }}</strong> — {{ g.detalhe }}</li>{% endfor %}
+    </ul>
+    <p class="small mb-2"><strong>Últimas sincronizações:</strong>
+    {% for fonte, s in sincronizacoes.items %}{% if s %}{{ s.get_fonte_display }}: {{ s.iniciado_em|date:"d/m H:i" }} {% if s.ok %}ok{% else %}erro — {{ s.mensagem|truncatechars:120 }}{% endif %}; {% endif %}{% empty %}nenhuma{% endfor %}
+    {% if not sincronizacoes.search_console and not sincronizacoes.ga4 and not sincronizacoes.inspecao %}nenhuma ainda.{% endif %}</p>
+    <form method="post">{% csrf_token %}<button class="btn btn-contribuir btn-sm" type="submit" {% if not google.gsc_pronto and not google.ga4_pronto %}disabled{% endif %}>Sincronizar com o Google agora</button></form>
+    <p class="int-fonte mt-2 mb-0">Rotina diária: <code>python manage.py sincronizar_google</code>. Sitemaps de cada portal: <code>/sitemap.xml</code> e <code>/news-sitemap.xml</code>.</p>
+</div>
+{% endblock %}

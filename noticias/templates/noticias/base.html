@@ -15,12 +15,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="{{ site_cor_primaria }}">
     <meta name="description" content="{% block meta_description %}{{ site_description }}{% endblock %}">
-    <link rel="canonical" href="{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">
+    <meta name="robots" content="{% block robots %}{% if request.GET.q %}noindex, follow{% else %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% endif %}{% endblock %}">
+    {% if seo_google_verificacao %}<meta name="google-site-verification" content="{{ seo_google_verificacao }}">{% endif %}
+    <link rel="canonical" href="{% block canonical %}{{ seo_base_canonica|default:request.scheme }}{% if not seo_base_canonica %}://{{ request.get_host }}{% endif %}{{ request.path }}{% endblock %}">
     <title>{% block title %}{{ site_seo_title }}{% endblock %}</title>
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta property="og:title" content="{% block og_title %}{{ site_seo_title }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ site_description }}{% endblock %}">
-    <meta property="og:url" content="{% block og_url %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">
+    <meta property="og:url" content="{% block og_url %}{{ seo_base_canonica|default:request.scheme }}{% if not seo_base_canonica %}://{{ request.get_host }}{% endif %}{{ request.path }}{% endblock %}">
     <meta property="og:image" content="{% block og_image %}{% if site_og_image_abs %}{{ site_og_image_abs }}{% elif site_og_image_url %}{{ request.scheme }}://{{ request.get_host }}{{ site_og_image_url }}{% endif %}{% endblock %}">
     <meta property="og:locale" content="pt_BR">
     <meta property="og:site_name" content="{% block og_site_name %}{{ site_name }}{% endblock %}">
@@ -63,6 +65,10 @@
     {% block extra_css %}{% endblock %}
     {% block extra_head %}{% endblock %}
     {% include "noticias/partials/meta_pixel.html" %}
+    {% if seo_ga4_id %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ seo_ga4_id }}"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ seo_ga4_id|escapejs }}',{portal_uf:'{{ site_state|escapejs }}',portal_nome:'{{ site_name|escapejs }}'});</script>
+    {% endif %}
 </head>
 <body class="tema-{{ portal_tema|default:'classico' }} {% block body_class %}{% endblock %}{% block body_nav_class %} has-mobile-nav{% endblock %}">
     <div id="scrollProgress"></div>

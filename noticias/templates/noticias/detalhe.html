@@ -1,28 +1,26 @@
 {% extends "noticias/base.html" %}
 {% load static portal_extras %}
 
-{% block title %}{{ noticia.titulo }} — {{ site_name }}{% endblock %}
-{% block meta_description %}{{ noticia.resumo_curto }}{% endblock %}
+{% block title %}{{ seo_titulo }}{% endblock %}
+{% block meta_description %}{{ seo_descricao }}{% endblock %}
+{% block robots %}{{ seo_robots }}{% endblock %}
+{% block canonical %}{{ seo_canonical }}{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block og_title %}{{ noticia.titulo }}{% endblock %}
-{% block og_description %}{{ noticia.resumo_curto }}{% endblock %}
+{% block og_description %}{{ seo_descricao }}{% endblock %}
+{% block og_url %}{{ seo_url_propria }}{% endblock %}
+{% block og_image %}{% if seo_imagem %}{{ seo_imagem }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block tw_title %}{{ noticia.titulo }}{% endblock %}
+{% block tw_description %}{{ seo_descricao }}{% endblock %}
 {% block extra_head %}
-{% if noticia.imagem %}
-<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ noticia.imagem.url }}">
-{% endif %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "NewsArticle",
-  "headline": "{{ noticia.titulo|escapejs }}",
-  "datePublished": "{{ noticia.data_publicacao|date:'c' }}",
-  "dateModified": "{% if noticia.atualizado_em %}{{ noticia.atualizado_em|date:'c' }}{% else %}{{ noticia.data_publicacao|date:'c' }}{% endif %}",
-  "description": "{{ noticia.resumo_curto|escapejs }}",
-  "mainEntityOfPage": "{{ request.scheme }}://{{ request.get_host }}{{ request.path }}",
-  "author": {"@type": "Person", "name": "{{ noticia.autor|default:'Redação'|escapejs }}"},
-  "publisher": {"@type": "NewsMediaOrganization", "name": "{{ site_name|escapejs }}"{% if site_logo_url %}, "logo": {"@type": "ImageObject", "url": "{{ request.scheme }}://{{ request.get_host }}{{ site_logo_url }}"}{% endif %}}
-}
-</script>
+{% if seo_imagem %}<meta property="og:image:alt" content="{{ seo_imagem_alt }}">
+<meta name="twitter:image" content="{{ seo_imagem }}">
+<link rel="preload" as="image" href="{{ seo_imagem }}" fetchpriority="high">{% endif %}
+<meta property="article:published_time" content="{{ seo_publicado }}">
+<meta property="article:modified_time" content="{{ seo_modificado }}">
+{% if noticia.categoria %}<meta property="article:section" content="{{ noticia.categoria.nome }}">{% endif %}
+<script type="application/ld+json">{{ seo_json_ld_artigo|safe }}</script>
+<script type="application/ld+json">{{ seo_json_ld_trilha|safe }}</script>
 {% endblock %}
 {% block body_class %}page-detalhe{% endblock %}
 
@@ -32,9 +30,9 @@
         <article class="article-shell">
             <div class="article-hero-img">
                 {% if noticia.imagem %}
-                <img src="{{ noticia.imagem.url }}" alt="{% if noticia.origem_central.imagem_alt %}{{ noticia.origem_central.imagem_alt }}{% else %}{{ noticia.titulo }}{% endif %}">
+                <img src="{{ noticia.imagem.url }}" alt="{{ seo_imagem_alt }}" fetchpriority="high" decoding="async">
                 {% else %}
-                <img src="{% noticia_capa noticia %}" alt="{{ noticia.titulo }}">
+                <img src="{% noticia_capa noticia %}" alt="{{ noticia.titulo }}" decoding="async">
                 {% endif %}
             </div>
             <div class="p-3 p-md-4 p-lg-5">
@@ -46,7 +44,8 @@
                     {% if noticia.exclusivo_assinantes %}<span class="ds-badge ds-badge--warn">Exclusivo assinantes</span>{% endif %}
                     <span>{{ site_city }}</span>
                     <span>{{ noticia.autor|default:"Redação" }}</span>
-                    <span>{{ noticia.data_publicacao|date:"d/m/Y H:i" }}</span>
+                    <time datetime="{{ seo_publicado }}">{{ noticia.data_publicacao|date:"d/m/Y H:i" }}</time>
+                    {% if noticia.atualizado_em %}<span>Atualizada em <time datetime="{{ seo_modificado }}">{{ noticia.atualizado_em|date:"d/m/Y H:i" }}</time></span>{% endif %}
                     <span>{{ noticia.visualizacoes }} leituras</span>
                 </div>
 
@@ -153,12 +152,12 @@
 
                 {% if noticias_relacionadas %}
                 <hr class="my-5">
-                <h3 class="display-font h5 mb-3">Relacionadas</h3>
+                <h2 class="display-font h5 mb-3">Leia também</h2>
                 <div class="row g-3">
                     {% for rel in noticias_relacionadas %}
                     <div class="col-12 col-sm-6 col-md-4">
-                        <a href="{% url 'detalhe' rel.id %}" class="media-card h-100">
-                            <img src="{% noticia_capa rel %}" class="related-thumb" alt="">
+                        <a href="{{ rel.get_absolute_url }}" class="media-card h-100">
+                            <img src="{% noticia_capa rel %}" class="related-thumb" alt="" loading="lazy" decoding="async">
                             <div class="media-card__cap">{{ rel.titulo|truncatechars:48 }}</div>
                         </a>
                     </div>

@@ -63,10 +63,10 @@ class RedeDemoTests(TestCase):
         home = self.client.get('/', **host_ro)
         self.assertContains(home, 'Portal Rondônia')
         self.assertNotContains(home, n_am.titulo)
-        detalhe = self.client.get(reverse('detalhe', args=[n_ro.pk]), **host_ro)
+        detalhe = self.client.get(n_ro.get_absolute_url(), **host_ro)
         self.assertContains(detalhe, 'Fonte original')
         self.assertContains(detalhe, n_ro.fonte_url)
-        self.assertEqual(self.client.get(reverse('detalhe', args=[n_am.pk]), **host_ro).status_code, 404)
+        self.assertEqual(self.client.get(n_am.get_absolute_url(), **host_ro).status_code, 404)
         palavra = n_am.titulo.split()[0]
         self.assertNotContains(self.client.get('/?q=' + palavra, **host_ro), n_am.titulo)
         self.assertEqual(self.client.get(reverse('noticias_por_categoria', args=['politica']), **host_ro).status_code, 200)

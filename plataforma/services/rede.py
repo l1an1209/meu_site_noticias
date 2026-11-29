@@ -92,10 +92,44 @@ def _restringir_lugar(destinos, cidade='', estado='', regiao=''):
     return destinos.filter(pk__in=escolhidos)
 
 
+def portais_rede_estadual():
+    """Portais autorizados para distribuição automática: os da Rede Estadual PortalUP.
+
+    Portais de clientes nunca recebem notícia automaticamente; só por escolha manual.
+    """
+    from plataforma.rede_estadual import MARCA
+    return portais_elegiveis().filter(cliente_nome=MARCA)
+
+
+def destinos_automaticos(central):
+    """Classifica a notícia e devolve (destinos, aviso). Grava a classificação na notícia."""
+    from plataforma.seo.geo import classificar_central
+
+    classe = classificar_central(central)
+    dados = classe.como_dict()
+    if central.pk and central.geo_classificacao != dados:
+        central.geo_classificacao = dados
+        NoticiaCentral.objects.filter(pk=central.pk).update(geo_classificacao=dados)
+    base = portais_rede_estadual()
+    if not classe.confiavel:
+        return base.none(), (
+            'Não foi possível identificar com segurança o estado ou a abrangência desta notícia '
+            f'(confiança {int(classe.confianca * 100)}%). Informe a UF ou escolha os portais manualmente.'
+        )
+    escolhidos = [p.pk for p in base if any(mesmo_uf(p.estado, uf) for uf in classe.ufs_destino)]
+    destinos = base.filter(pk__in=escolhidos).order_by('nome')
+    if not escolhidos:
+        ufs = ', '.join(classe.ufs_destino[:6])
+        return destinos, f'Notícia classificada para {ufs}, mas esses estados ainda não têm portal ativo na Rede Estadual.'
+    return destinos, ''
+
+
 def destinos_da_noticia(central):
     """Queryset de portais que a seleção salva realmente alcança, e um aviso se vier vazio."""
     base = portais_elegiveis()
     modo = central.modo_destino
+    if modo == NoticiaCentral.MODO_AUTOMATICO:
+        return destinos_automaticos(central)
     if modo == NoticiaCentral.MODO_TODOS:
         destinos = base
         aviso = ''
@@ -184,6 +218,16 @@ def distribuir_para_portal(central, portal, forcar=False):
                 dist.erro = ''
                 dist.save(update_fields=['noticia', 'status', 'erro', 'atualizado_em'])
                 return dist
+            if copia is None:
+                repetida = noticia_parecida_no_portal(portal, central.titulo)
+                if repetida is not None:
+                    dist.status = DistribuicaoNoticia.STATUS_FALHOU
+                    dist.erro = (
+                        f'Bloqueada para não duplicar: o portal já tem a notícia "{repetida.titulo[:120]}" '
+                        f'(id {repetida.pk}) com título praticamente igual.'
+                    )
+                    dist.save(update_fields=['status', 'erro', 'atualizado_em'])
+                    return dist
             dist.status = DistribuicaoNoticia.STATUS_PROCESSANDO
             dist.tentativas += 1
             dist.erro = ''
@@ -206,6 +250,29 @@ def distribuir_para_portal(central, portal, forcar=False):
     except Exception:
         logger.exception('Falha ao limpar o cache do portal %s', portal.pk)
     return DistribuicaoNoticia.objects.get(noticia_central=central, portal=portal)
+
+
+LIMIAR_TITULO_IGUAL = 0.9
+
+
+def noticia_parecida_no_portal(portal, titulo, dias=30, excluir_pk=None):
+    """Notícia do portal (últimos `dias`) com título praticamente igual, ou None."""
+    from datetime import timedelta
+    from difflib import SequenceMatcher
+
+    from plataforma.seo.geo import normalizar
+
+    alvo = normalizar(titulo)
+    if not alvo:
+        return None
+    limite = timezone.now() - timedelta(days=dias)
+    qs = Noticia.all_objects.filter(portal=portal, data_publicacao__gte=limite).only('pk', 'titulo')
+    if excluir_pk:
+        qs = qs.exclude(pk=excluir_pk)
+    for item in qs.order_by('-data_publicacao')[:300]:
+        if SequenceMatcher(None, alvo, normalizar(item.titulo)).ratio() >= LIMIAR_TITULO_IGUAL:
+            return item
+    return None
 
 
 def materializar_copia(central, portal, dist):

@@ -17,6 +17,14 @@
         <p class="section-kicker">Destinos</p>
         <p class="rede-contador">{% if total_destinos == 1 %}1 portal será alcançado{% else %}{{ total_destinos }} portais serão alcançados{% endif %}</p>
         {% if aviso_destinos %}<p class="rede-aviso">{{ aviso_destinos }}</p>{% endif %}
+        {% with g=noticia.geo_classificacao %}{% if g.abrangencia %}
+        <div class="small mb-2" data-geo-classificacao>
+            <strong>Classificação geográfica automática:</strong>
+            {{ g.abrangencia|capfirst }}{% if g.estado %} · {{ g.estado }}{% endif %}{% if g.cidade %} · {{ g.cidade }}{% endif %}{% if g.regiao %} · {{ g.regiao }}{% endif %}
+            · confiança {% widthratio g.confianca 1 100 %}%{% if not g.confiavel %} <span class="ds-badge ds-badge--warn">decisão manual</span>{% endif %}
+            {% if g.evidencias %}<br><span class="text-muted">Evidências: {{ g.evidencias|join:"; "|truncatechars:300 }}</span>{% endif %}
+        </div>
+        {% endif %}{% endwith %}
         {% if not pode_distribuir %}
         <p class="rede-aviso">Envie a notícia para revisão antes de distribuir. Rascunho não sai para os portais.</p>
         {% endif %}
