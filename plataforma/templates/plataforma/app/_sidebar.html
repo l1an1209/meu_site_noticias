@@ -40,6 +40,7 @@
         <div class="nav-label">Sistema</div>
         <a href="{% url 'master_configuracoes' %}" class="{% if app_active == 'config' %}is-active{% endif %}"><i data-lucide="mail"></i> <span>Configuração de e-mail</span></a>
         <a href="{% url 'master_auditoria' %}" class="{% if app_active == 'auditoria' %}is-active{% endif %}"><i data-lucide="clipboard-list"></i> <span>Auditoria</span></a>
+        <a href="{% url 'master_seguranca' %}" class="{% if app_active == 'seguranca' %}is-active{% endif %}"><i data-lucide="shield-check"></i> <span>Segurança da conta</span></a>
         {% else %}
         {% if primeiro_etapa %}
         {% include "plataforma/app/_progresso.html" %}

@@ -118,6 +118,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'plataforma.middleware.TenantMiddleware',
+    'plataforma.middleware_2fa.SegundoFatorMiddleware',
     'plataforma.middleware.SecurityHeadersMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -323,6 +324,9 @@ if SENTRY_DSN and not _RODANDO_TESTES:
         )
     except ImportError:  # pragma: no cover - pacote opcional
         pass
+
+# 2FA: com true, superuser sem 2FA precisa ativar antes de usar o Master.
+MASTER_2FA_OBRIGATORIO = _env_bool('MASTER_2FA_OBRIGATORIO', 'false')
 
 # Backups lógicos (manage.py backup_dados).
 BACKUP_DIR = os.environ.get('BACKUP_DIR', str(BASE_DIR.parent / 'backups' / 'dados'))

@@ -29,12 +29,23 @@ def portal_aguarda_confirmacao_local(portal):
     return AuditLog.objects.filter(portal=portal, acao=ACAO_CONFIRMAR_LOCAL).exists()
 
 
-def resolver_plano(dados_kiwify):
+ACAO_PLANO_NAO_IDENTIFICADO = 'plano_nao_identificado'
+
+
+def resolver_plano_exato(dados_kiwify):
+    """Plano cujo ID Kiwify bate exatamente com o webhook. None se nenhum bate."""
     plano = None
     if dados_kiwify.get('plan_id'):
         plano = Plano.objects.filter(ativo=True, kiwify_plan_id=dados_kiwify['plan_id']).first()
     if plano is None and dados_kiwify.get('product_id'):
         plano = Plano.objects.filter(ativo=True, kiwify_product_id=dados_kiwify['product_id']).first()
+    return plano
+
+
+def resolver_plano(dados_kiwify):
+    """Plano para uma compra nova. Sem correspondência exata, usa o pago mais
+    barato para o cliente não ficar sem portal; quem chama registra o alerta."""
+    plano = resolver_plano_exato(dados_kiwify)
     if plano is None:
         plano = (
             Plano.objects.filter(ativo=True)
@@ -45,6 +56,25 @@ def resolver_plano(dados_kiwify):
     if plano is None:
         plano = Plano.objects.filter(codigo='basico').first() or Plano.objects.order_by('id').first()
     return plano
+
+
+def _registrar_plano_nao_identificado(request, dados_sub, portal, plano):
+    """Compra paga sem plano correspondente: o portal recebe um plano de reserva
+    e o Master vê o alerta para conferir o que o cliente realmente pagou."""
+    logger.warning(
+        'Plano Kiwify não identificado (plan_id=%s, product_id=%s). Portal %s ficou no plano %s.',
+        dados_sub.get('plan_id'), dados_sub.get('product_id'), portal.pk, plano.codigo if plano else '-',
+    )
+    log_audit(
+        request, ACAO_PLANO_NAO_IDENTIFICADO, objeto='Portal', objeto_id=portal.pk, portal=portal,
+        detalhes={
+            'plan_id': dados_sub.get('plan_id', ''),
+            'plan_name': dados_sub.get('plan_name', ''),
+            'product_id': dados_sub.get('product_id', ''),
+            'product_name': dados_sub.get('product_name', ''),
+            'plano_aplicado': plano.codigo if plano else '',
+        },
+    )
 
 
 def _username_de_email(email):
@@ -268,7 +298,10 @@ def provisionar_pagamento_aprovado(payload, request=None):
         gratuita = _assinatura_gratuita_para_upgrade(cliente_previo)
         if gratuita is not None:
             plano = resolver_plano(dados_sub)
-            return _aplicar_upgrade_pago(gratuita, dados_sub, plano, request=request)
+            resultado = _aplicar_upgrade_pago(gratuita, dados_sub, plano, request=request)
+            if resolver_plano_exato(dados_sub) is None:
+                _registrar_plano_nao_identificado(request, dados_sub, resultado['portal'], plano)
+            return resultado
 
     cliente, _ = Cliente.objects.get_or_create(
         email=dados_cli['email'],
@@ -361,6 +394,8 @@ def provisionar_pagamento_aprovado(payload, request=None):
         portal=portal,
         detalhes={'email': cliente.email, 'slug': portal.slug},
     )
+    if resolver_plano_exato(dados_sub) is None:
+        _registrar_plano_nao_identificado(request, dados_sub, portal, plano)
     usuario = user
     portal_ref = portal
     cliente_ref = cliente
@@ -397,6 +432,16 @@ def atualizar_assinatura_aprovada(assinatura, dados_sub, request=None):
         assinatura.proximo_vencimento = dados_sub['next_payment']
     if dados_sub.get('start_date') and not assinatura.iniciado_em:
         assinatura.iniciado_em = dados_sub['start_date']
+    # Troca de plano dentro da mesma assinatura Kiwify: só com correspondência
+    # exata de ID. Nunca rebaixa pelo plano de reserva.
+    plano_pago = resolver_plano_exato(dados_sub)
+    if plano_pago is not None and plano_pago.pk != assinatura.plano_id:
+        log_audit(
+            request, 'plano_alterado_kiwify', objeto='Assinatura', objeto_id=assinatura.pk,
+            portal=assinatura.portal,
+            detalhes={'de': assinatura.plano.codigo if assinatura.plano_id else '', 'para': plano_pago.codigo},
+        )
+        assinatura.plano = plano_pago
     assinatura.bloqueado_em = None
     assinatura.cancelado_em = None
     assinatura.save()

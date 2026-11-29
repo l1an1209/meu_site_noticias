@@ -1,0 +1,54 @@
+{% extends "plataforma/app/base.html" %}
+{% block title %}Segurança da conta{% endblock %}
+{% block heading %}Segurança da conta{% endblock %}
+{% block subheading %}Verificação em duas etapas do Master{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Verificação em duas etapas</h1>
+        <p>A conta Master controla todos os portais. Com o segundo fator, uma senha vazada não basta para entrar.</p>
+    </div>
+</div>
+{% if erro %}<div class="alert alert-danger">{{ erro }}</div>{% endif %}
+
+<div class="ds-card p-4" style="max-width: 46rem">
+    {% if fator and fator.ativo %}
+    <p class="mb-2"><span class="ds-badge ds-badge--ok">Ativa</span> desde {{ fator.ativado_em|date:"d/m/Y H:i" }}.</p>
+    <p class="text-muted">O código do aplicativo é pedido a cada novo login desta conta.</p>
+    <form method="post" class="d-flex flex-wrap gap-2 align-items-end mt-3">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="desativar">
+        <div>
+            <label class="form-label small mb-1" for="codigo-off">Código atual para desativar</label>
+            <input id="codigo-off" name="codigo" class="form-control" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required>
+        </div>
+        <button class="btn btn-outline-danger">Desativar</button>
+    </form>
+    {% elif fator %}
+    <ol class="mb-3">
+        <li>Abra o aplicativo autenticador (Google Authenticator, Authy, 1Password ou Microsoft Authenticator).</li>
+        <li>Adicione uma conta e digite a chave abaixo, ou abra o link no celular.</li>
+        <li>Confirme com o código de 6 dígitos que aparecer.</li>
+    </ol>
+    <p class="small text-muted mb-1">Chave secreta</p>
+    <p class="mb-2"><code style="font-size:1.05rem;letter-spacing:0.08em">{{ segredo_formatado }}</code></p>
+    <p class="small mb-4"><a href="{{ uri }}">Abrir no aplicativo autenticador</a></p>
+    <form method="post" class="d-flex flex-wrap gap-2 align-items-end">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="confirmar">
+        <div>
+            <label class="form-label small mb-1" for="codigo-on">Código do aplicativo</label>
+            <input id="codigo-on" name="codigo" class="form-control" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required autofocus>
+        </div>
+        <button class="btn btn-contribuir">Ativar</button>
+    </form>
+    {% else %}
+    <p class="mb-3">Ainda não está ativa nesta conta.{% if obrigatorio %} <strong>Neste ambiente ela é obrigatória para usar o Master.</strong>{% endif %}</p>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="iniciar">
+        <button class="btn btn-contribuir"><i data-lucide="shield-check"></i> Configurar verificação em duas etapas</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

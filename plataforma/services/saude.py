@@ -66,6 +66,26 @@ def verificar_saude():
     return itens
 
 
+def portais_com_plano_nao_identificado():
+    """IDs de portais com compra Kiwify sem plano correspondente ainda não
+    resolvida (resolve quando o Master altera o plano do portal depois)."""
+    from plataforma.models import AuditLog
+
+    pendentes = []
+    vistos = set()
+    alertas = AuditLog.objects.filter(acao='plano_nao_identificado').exclude(portal=None).order_by('-criado_em')
+    for alerta in alertas[:200]:
+        if alerta.portal_id in vistos:
+            continue
+        vistos.add(alerta.portal_id)
+        resolvido = AuditLog.objects.filter(
+            portal_id=alerta.portal_id, acao='portal_plano', criado_em__gt=alerta.criado_em,
+        ).exists()
+        if not resolvido:
+            pendentes.append(alerta.portal_id)
+    return pendentes
+
+
 def problemas_operacao():
     from django.urls import reverse
 
@@ -124,6 +144,25 @@ def problemas_operacao():
             'texto': f'{n_mail} e-mail(s) falharam{extra_mail}'[:240],
             'acao': 'Ver configurações',
             'url': reverse('master_configuracoes'),
+        })
+    pendentes_plano = portais_com_plano_nao_identificado()
+    if pendentes_plano:
+        problemas.append({
+            'nivel': 'falha',
+            'texto': f'{len(pendentes_plano)} compra(s) Kiwify sem plano identificado: confira o plano pago e ajuste o portal',
+            'acao': 'Ver portal',
+            'url': reverse('master_portal', args=[pendentes_plano[0]]),
+        })
+    from plataforma.models import Plano
+    sem_checkout = list(
+        Plano.objects.filter(ativo=True, preco_mensal__gt=0, checkout_url='').values_list('nome', flat=True)
+    )
+    if sem_checkout:
+        problemas.append({
+            'nivel': 'atencao',
+            'texto': f'Plano(s) sem link de checkout: {", ".join(sem_checkout)}'[:240],
+            'acao': 'Ver planos',
+            'url': reverse('master_planos'),
         })
     n_block = Cliente.objects.filter(status=Cliente.STATUS_INATIVO).count()
     if n_block:

@@ -48,7 +48,10 @@ from plataforma.views_rede import (
     MasterRedeUpdateView,
 )
 
+from plataforma.views_2fa import MasterSegurancaView
+
 urlpatterns = [
+    path('seguranca/', MasterSegurancaView.as_view(), name='master_seguranca'),
     path('', MasterHomeView.as_view(), name='master_home'),
     path('busca/', MasterBuscaView.as_view(), name='master_busca'),
     path('saude/', MasterSaudeView.as_view(), name='master_saude'),
