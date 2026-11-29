@@ -67,6 +67,17 @@ class MasterAtendimentoListView(MasterRequiredMixin, ListView):
         ctx = super().get_context_data(**kwargs)
         ctx['filtro_status'] = self.request.GET.get('status') or ''
         ctx['status_choices'] = ConversaAjuda.STATUS_CHOICES
+        from django.db.models import Count, Sum
+        base = ConversaAjuda.all_objects.all()
+        por_status = dict(base.values_list('status').annotate(n=Count('id')).values_list('status', 'n'))
+        ctx['contagem'] = {
+            'total': sum(por_status.values()),
+            'abertas': sum(n for s, n in por_status.items() if s != ConversaAjuda.STATUS_ENCERRADA),
+            'aguardando_suporte': por_status.get(ConversaAjuda.STATUS_AGUARDANDO_SUPORTE, 0) + por_status.get(ConversaAjuda.STATUS_ABERTA, 0),
+            'nao_lidas': base.aggregate(n=Sum('nao_lidas_master'))['n'] or 0,
+            'conversas_nao_lidas': base.filter(nao_lidas_master__gt=0).count(),
+            'encerradas': por_status.get(ConversaAjuda.STATUS_ENCERRADA, 0),
+        }
         return ctx
 
 

@@ -4,7 +4,30 @@
 {% block heading %}Atendimento{% endblock %}
 {% block subheading %}Conversas dos clientes da plataforma{% endblock %}
 {% block content %}
-{% include "plataforma/master/_page_head.html" with icone="headset" secao="Comando" titulo="Atendimento" texto="Conversas abertas pelos clientes no painel. Conversas com mensagens não lidas aparecem destacadas." %}
+{% include "plataforma/master/_page_head.html" with icone="headset" secao="Comando" titulo="Atendimento" texto="Conversas abertas pelos clientes no painel. Conversas com mensagens não lidas aparecem destacadas; suporte prioritário vem primeiro." %}
+
+<section class="mx-kpis mx-kpis--status" aria-label="Resumo do atendimento">
+    <a class="mx-kpi{% if not filtro_status %} is-current{% endif %}" href="{% url 'master_atendimento' %}">
+        <span class="mx-kpi__label"><i data-lucide="messages-square"></i> Em andamento</span>
+        <strong class="mx-kpi__value">{{ contagem.abertas }}</strong>
+        <span class="mx-kpi__meta">de {{ contagem.total }} conversa{{ contagem.total|pluralize }}</span>
+    </a>
+    <div class="mx-kpi{% if contagem.nao_lidas %} mx-kpi--danger{% endif %}">
+        <span class="mx-kpi__label"><i data-lucide="mail-warning"></i> Mensagens não lidas</span>
+        <strong class="mx-kpi__value">{{ contagem.nao_lidas }}</strong>
+        <span class="mx-kpi__meta">em {{ contagem.conversas_nao_lidas }} conversa{{ contagem.conversas_nao_lidas|pluralize }}</span>
+    </div>
+    <a class="mx-kpi mx-kpi--ok{% if filtro_status == 'aguardando_suporte' %} is-current{% endif %}" href="?status=aguardando_suporte">
+        <span class="mx-kpi__label"><i data-lucide="hourglass"></i> Aguardando a equipe</span>
+        <strong class="mx-kpi__value">{{ contagem.aguardando_suporte }}</strong>
+        <span class="mx-kpi__meta">abertas ou aguardando suporte</span>
+    </a>
+    <a class="mx-kpi mx-kpi--muted{% if filtro_status == 'encerrada' %} is-current{% endif %}" href="?status=encerrada">
+        <span class="mx-kpi__label"><i data-lucide="archive"></i> Encerradas</span>
+        <strong class="mx-kpi__value">{{ contagem.encerradas }}</strong>
+        <span class="mx-kpi__meta">histórico</span>
+    </a>
+</section>
 
 <nav class="mx-chips" aria-label="Filtrar por status">
     <a class="mx-chip{% if not filtro_status %} is-active{% endif %}" href="{% query_string 1 status='' %}">Todas</a>

@@ -85,3 +85,25 @@ class MasterPortaisTests(TestCase):
         self.assertEqual(iniciais('Notícias Ji-Paraná'), 'JP')
         self.assertEqual(iniciais('Portal'), 'PO')
         self.assertIn(tom(13), range(8))
+
+
+class MasterClientesListaTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.master = User.objects.create_superuser('mc_master', 'mcm@test.local', 'senha-forte-mc1')
+        self.ativo = Cliente.objects.create(nome='Ana Ativa', email='ana@mc.test')
+        self.inativo = Cliente.objects.create(nome='Bruno Inativo', email='bruno@mc.test', status=Cliente.STATUS_INATIVO)
+        Portal.objects.create(nome='Portal da Ana', slug='mc-ana', cidade='Vilhena', estado='RO', cliente=self.ativo)
+        self.client.force_login(self.master)
+
+    def test_indicadores_filtro_e_atalho_para_portais(self):
+        resp = self.client.get(reverse('master_clientes'), **HOST)
+        c = resp.context['contagem']
+        self.assertEqual(c['total'], Cliente.objects.count())
+        self.assertEqual(c['inativo'], Cliente.objects.filter(status='inativo').count())
+        self.assertContains(resp, 'Total de clientes')
+        so_inativos = self.client.get(reverse('master_clientes'), {'status': 'inativo'}, **HOST)
+        self.assertEqual({x.nome for x in so_inativos.context['clientes']}, {'Bruno Inativo'})
+        # O número de portais leva à busca por e-mail na lista de Portais.
+        portais = self.client.get(reverse('master_portais'), {'q': 'ana@mc.test'}, **HOST)
+        self.assertEqual({p.nome for p in portais.context['portais']}, {'Portal da Ana'})

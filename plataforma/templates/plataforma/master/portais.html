@@ -47,7 +47,7 @@
 <form class="mx-filters" method="get" role="search">
     {% if request.GET.vista %}<input type="hidden" name="vista" value="{{ request.GET.vista }}">{% endif %}
     <label class="mx-filters__search"><i data-lucide="search"></i><span class="ui-sr">Buscar portal</span>
-        <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar portal…" title="Nome, slug ou cidade">
+        <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar portal…" title="Nome, slug, cidade ou e-mail do cliente">
     </label>
     <select name="status" class="form-select" aria-label="Status" onchange="this.form.submit()">
         <option value="">Todos os status</option>

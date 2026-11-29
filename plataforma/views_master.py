@@ -96,6 +96,7 @@ class MasterPortaisView(MasterRequiredMixin, ListView):
         if q:
             qs = qs.filter(
                 Q(nome__icontains=q) | Q(slug__icontains=q) | Q(cidade__icontains=q)
+                | Q(cliente__email__icontains=q) | Q(cliente_email__icontains=q)
             )
         status = self.request.GET.get('status')
         if status:
@@ -192,6 +193,25 @@ class MasterClientesView(MasterRequiredMixin, ListView):
         if status:
             qs = qs.filter(status=status)
         return qs
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        por_status = dict(
+            Cliente.objects.values_list('status').annotate(n=Count('id')).values_list('status', 'n')
+        )
+        ctx['contagem'] = {
+            'total': sum(por_status.values()),
+            'ativo': por_status.get(Cliente.STATUS_ATIVO, 0),
+            'inativo': por_status.get(Cliente.STATUS_INATIVO, 0),
+            'sem_portal': Cliente.objects.filter(portais__isnull=True).count(),
+            'email_falha': (
+                EmailLog.objects.filter(
+                    cliente__isnull=False,
+                    status__in=[EmailLog.STATUS_FALHOU, EmailLog.STATUS_NAO_CONFIGURADO],
+                ).values('cliente_id').distinct().count()
+            ),
+        }
+        return ctx
 
 
 class MasterClienteDetailView(MasterRequiredMixin, DetailView):

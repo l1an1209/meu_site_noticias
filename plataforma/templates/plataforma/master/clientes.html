@@ -1,22 +1,39 @@
 {% extends "plataforma/app/base.html" %}
-{% load portal_extras %}
+{% load portal_extras master_ui %}
 {% block title %}Clientes{% endblock %}
 {% block heading %}Clientes{% endblock %}
 {% block subheading %}Negócio · contas que contrataram ou criaram portais{% endblock %}
 {% block content %}
 {% include "plataforma/master/_page_head.html" with icone="users" secao="Negócio" titulo="Clientes" texto="Quem contratou ou criou portais. Abra um cliente para ver portais, assinaturas, histórico e reenviar o acesso." %}
 
-<nav class="mx-chips" aria-label="Filtrar por status">
-    <a class="mx-chip{% if not request.GET.status %} is-active{% endif %}" href="{% query_string 1 status='' %}">Todos</a>
-    <a class="mx-chip{% if request.GET.status == 'ativo' %} is-active{% endif %}" href="{% query_string 1 status='ativo' %}">Ativos</a>
-    <a class="mx-chip{% if request.GET.status == 'inativo' %} is-active{% endif %}" href="{% query_string 1 status='inativo' %}">Inativos / bloqueados</a>
-</nav>
+<section class="mx-kpis mx-kpis--status" aria-label="Clientes por situação">
+    <a class="mx-kpi{% if not request.GET.status %} is-current{% endif %}" href="{% query_string 1 status='' %}">
+        <span class="mx-kpi__label"><i data-lucide="users"></i> Total de clientes</span>
+        <strong class="mx-kpi__value">{{ contagem.total|milhar }}</strong>
+        <span class="mx-kpi__meta">{{ contagem.sem_portal }} sem portal vinculado</span>
+    </a>
+    <a class="mx-kpi mx-kpi--ok{% if request.GET.status == 'ativo' %} is-current{% endif %}" href="{% query_string 1 status='ativo' %}">
+        <span class="mx-kpi__label"><i data-lucide="user-check"></i> Ativos</span>
+        <strong class="mx-kpi__value">{{ contagem.ativo|milhar }}</strong>
+        <span class="mx-kpi__meta"><span class="meter mx-kpi__meter"><i style="width: {{ contagem.ativo|pct_de:contagem.total }}%"></i></span>{{ contagem.ativo|pct_de:contagem.total }}% do total</span>
+    </a>
+    <a class="mx-kpi mx-kpi--muted{% if request.GET.status == 'inativo' %} is-current{% endif %}" href="{% query_string 1 status='inativo' %}">
+        <span class="mx-kpi__label"><i data-lucide="user-x"></i> Inativos / bloqueados</span>
+        <strong class="mx-kpi__value">{{ contagem.inativo|milhar }}</strong>
+        <span class="mx-kpi__meta">acesso suspenso, dados preservados</span>
+    </a>
+    <div class="mx-kpi{% if contagem.email_falha %} mx-kpi--danger{% endif %}">
+        <span class="mx-kpi__label"><i data-lucide="mail-x"></i> Com falha de e-mail</span>
+        <strong class="mx-kpi__value">{{ contagem.email_falha }}</strong>
+        <span class="mx-kpi__meta">{% if contagem.email_falha %}abra o cliente e reenvie o acesso{% else %}nenhuma falha registrada{% endif %}</span>
+    </div>
+</section>
 
 <form class="mx-filters" method="get" role="search">
     <label class="mx-filters__search"><i data-lucide="search"></i><span class="ui-sr">Buscar cliente</span>
         <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Nome, e-mail ou telefone">
     </label>
-    <select class="form-select" name="status" aria-label="Status">
+    <select class="form-select" name="status" aria-label="Status" onchange="this.form.submit()">
         <option value="">Todos</option>
         <option value="ativo" {% if request.GET.status == 'ativo' %}selected{% endif %}>Ativo</option>
         <option value="inativo" {% if request.GET.status == 'inativo' %}selected{% endif %}>Inativo</option>
@@ -28,13 +45,18 @@
 
 <div class="app-table-wrap">
 <table class="table align-middle">
-    <thead><tr><th>Cliente</th><th>E-mail</th><th>Envio</th><th>Status</th><th class="text-end">Portais</th></tr></thead>
+    <thead><tr><th>Cliente</th><th>E-mail</th><th>Envio do acesso</th><th>Status</th><th class="text-end">Portais</th><th class="text-end">Ações</th></tr></thead>
     <tbody>
     {% for c in clientes %}
     <tr>
-        <td data-label="Cliente"><a class="mx-table__title" href="{% url 'master_cliente' c.pk %}">{{ c.nome }}</a>{% if c.telefone %}<div class="small text-muted">{{ c.telefone }}</div>{% endif %}</td>
+        <td data-label="Cliente">
+            <div class="mx-portal-id">
+                <span class="mx-av mx-av--{{ c.pk|tom }} mx-av--round" aria-hidden="true">{{ c.nome|iniciais }}</span>
+                <div><a class="mx-table__title" href="{% url 'master_cliente' c.pk %}">{{ c.nome }}</a>{% if c.telefone %}<div class="small text-muted">{{ c.telefone }}</div>{% endif %}</div>
+            </div>
+        </td>
         <td data-label="E-mail" class="mx-truncate">{{ c.email }}</td>
-        <td data-label="Envio">
+        <td data-label="Envio do acesso">
             {% if c.ultimo_email_status == 'enviado' %}<span class="mx-status mx-status--ok">Enviado</span>
             {% elif c.ultimo_email_status == 'falhou' %}<span class="mx-status mx-status--danger">Falhou</span>
             {% elif c.ultimo_email_status == 'nao_configurado' %}<span class="mx-status mx-status--danger">Falhou</span>
@@ -45,10 +67,11 @@
             {% if c.status == 'ativo' %}<span class="ds-badge ds-badge--ok">{{ c.get_status_display }}</span>
             {% else %}<span class="ds-badge ds-badge--muted">{{ c.get_status_display }}</span>{% endif %}
         </td>
-        <td data-label="Portais" class="text-end tabular">{{ c.n_portais }}</td>
+        <td data-label="Portais" class="text-end tabular">{% if c.n_portais %}<a href="{% url 'master_portais' %}?q={{ c.email|urlencode }}" title="Buscar portais">{{ c.n_portais }}</a>{% else %}0{% endif %}</td>
+        <td class="text-end"><a class="btn btn-sm btn-ds-ghost" href="{% url 'master_cliente' c.pk %}">Abrir</a></td>
     </tr>
     {% empty %}
-    <tr><td colspan="5"><div class="empty-state my-3"><i data-lucide="users"></i><p class="empty-title">Nenhum cliente cadastrado ainda.</p>{% if request.GET.q or request.GET.status %}<p>Nenhum resultado para este filtro. <a href="{% url 'master_clientes' %}">Limpar filtros</a></p>{% endif %}</div></td></tr>
+    <tr><td colspan="6"><div class="empty-state my-3"><i data-lucide="users"></i><p class="empty-title">Nenhum cliente cadastrado ainda.</p>{% if request.GET.q or request.GET.status %}<p>Nenhum resultado para este filtro. <a href="{% url 'master_clientes' %}">Limpar filtros</a></p>{% endif %}</div></td></tr>
     {% endfor %}
     </tbody>
 </table>
