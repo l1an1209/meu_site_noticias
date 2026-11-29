@@ -18,6 +18,7 @@
 </style>
 {% endblock %}
 {% block content %}
+{% include "plataforma/master/_page_head.html" with icone="radar" secao="Inteligência" titulo="Intelligence · Audiência e SEO" texto="Leituras, busca orgânica, indexação e Google (Search Console e GA4) da Rede Estadual. Valores do Google nunca são estimados." %}
 <form method="get" class="app-toolbar rede-filtros">
     <select class="form-select" name="dias" aria-label="Período" onchange="this.form.submit()">
         {% for p in periodos %}<option value="{{ p }}" {% if dias == p %}selected{% endif %}>Últimos {{ p }} dias</option>{% endfor %}

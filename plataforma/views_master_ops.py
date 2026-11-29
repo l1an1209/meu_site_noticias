@@ -26,6 +26,10 @@ class MasterSaudeView(MasterRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx['checks'] = verificar_saude()
+        niveis = [c.get('nivel') for c in ctx['checks']]
+        ctx['n_ok'] = niveis.count('ok')
+        ctx['n_atencao'] = niveis.count('atencao')
+        ctx['n_falha'] = len(niveis) - ctx['n_ok'] - ctx['n_atencao']
         return ctx
 
 

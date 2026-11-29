@@ -52,35 +52,31 @@ class MasterHomeView(MasterRequiredMixin, TemplateView):
     app_active = 'home'
 
     def get_context_data(self, **kwargs):
+        from plataforma.services.master_dashboard import dados_dashboard, portais_recentes
+
         ctx = super().get_context_data(**kwargs)
-        portais = Portal.objects.select_related('plano', 'cliente')
-        ativas = Assinatura.objects.filter(status=Assinatura.STATUS_ATIVA)
-        receita = ativas.aggregate(total=Sum('plano__preco_mensal'))['total']
+        painel = dados_dashboard(self.request.GET.get('periodo'))
+        k = painel['kpis']
+        ctx.update(painel)
         ctx.update({
-            'total_portais': portais.count(),
-            'portais_ativos': portais.filter(status=Portal.STATUS_ATIVO).count(),
-            'portais_bloqueados': portais.filter(status=Portal.STATUS_BLOQUEADO).count(),
-            'total_noticias': Noticia.all_objects.count(),
+            # Chaves históricas mantidas para compatibilidade.
+            'total_portais': k['total_portais'],
+            'portais_ativos': k['portais_ativos'],
+            'portais_bloqueados': k['portais_bloqueados'],
+            'total_noticias': k['noticias_total'],
             'total_membros': Membership.objects.count(),
-            'total_clientes': Cliente.objects.filter(status=Cliente.STATUS_ATIVO).count(),
-            'assinaturas_ativas': ativas.count(),
-            'pagamentos_pendentes': Assinatura.objects.filter(
-                status__in=[Assinatura.STATUS_PENDENTE, Assinatura.STATUS_AGUARDANDO],
-            ).count(),
-            'assinaturas_atrasadas': Assinatura.objects.filter(
-                status=Assinatura.STATUS_ATRASADA,
-            ).count(),
-            'clientes_bloqueados': Cliente.objects.filter(status=Cliente.STATUS_INATIVO).count(),
-            'emails_falha': EmailLog.objects.filter(status=EmailLog.STATUS_FALHOU).count(),
-            'webhooks_erro': WebhookEvent.objects.filter(status=WebhookEvent.STATUS_ERRO).count(),
-            'receita_recorrente': receita,
-            'problemas': problemas_operacao(),
-            'portais': list(portais[:50]),
+            'total_clientes': k['clientes_ativos'],
+            'assinaturas_ativas': k['assinaturas_ativas'],
+            'pagamentos_pendentes': k['pagamentos_pendentes'],
+            'assinaturas_atrasadas': k['assinaturas_atrasadas'],
+            'clientes_bloqueados': k['clientes_bloqueados'],
+            'emails_falha': k['emails_falha'],
+            'webhooks_erro': k['webhooks_erro'],
+            'receita_recorrente': k['mrr'],
+            'problemas': ctx['master_alertas'],
+            'portais': portais_recentes(),
             'rede': indicadores_rede(),
         })
-        for p in ctx['portais']:
-            p.noticias_n = Noticia.all_objects.filter(portal=p).count()
-            p.storage_mb = format_mb(storage_bytes_portal(p))
         return ctx
 
 

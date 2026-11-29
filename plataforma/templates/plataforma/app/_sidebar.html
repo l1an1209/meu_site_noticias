@@ -17,28 +17,30 @@
     {% endif %}
     <nav class="app-nav">
         {% if is_master_shell %}
-        <div class="nav-label">Visão geral</div>
+        <div class="nav-label">Comando</div>
         <a href="{% url 'master_home' %}" class="{% if app_active == 'home' %}is-active{% endif %}"><i data-lucide="layout-dashboard"></i> <span>Visão geral</span></a>
-        <a href="{% url 'master_analytics' %}" class="{% if app_active == 'analytics' %}is-active{% endif %}"><i data-lucide="chart-line"></i> <span>Analytics</span></a>
-        <a href="{% url 'master_inteligencia' %}" class="{% if app_active == 'inteligencia' %}is-active{% endif %}"><i data-lucide="radar"></i> <span>Intelligence · SEO</span></a>
-        <a href="{% url 'master_audiencia' %}" class="{% if app_active == 'audiencia' %}is-active{% endif %}"><i data-lucide="book-open"></i> <span>Audiência</span></a>
-        <a href="{% url 'master_experimentos' %}" class="{% if app_active == 'experimentos' %}is-active{% endif %}"><i data-lucide="flask-conical"></i> <span>Experimentos</span></a>
-        <a href="{% url 'master_saude' %}" class="{% if app_active == 'saude' %}is-active{% endif %}"><i data-lucide="activity"></i> <span>Saúde do sistema</span></a>
         <a href="{% url 'master_busca' %}" class="{% if app_active == 'busca' %}is-active{% endif %}"><i data-lucide="search"></i> <span>Busca</span></a>
         <a href="{% url 'master_atendimento' %}" class="{% if app_active == 'atendimento' %}is-active{% endif %}">
             <i data-lucide="headset"></i> <span>Atendimento</span>
             {% if atendimento_nao_lidas %}<span class="ds-badge ms-auto">{{ atendimento_nao_lidas }}</span>{% endif %}
         </a>
-        <div class="nav-label">Operação</div>
+        <div class="nav-label">Negócio</div>
         <a href="{% url 'master_clientes' %}" class="{% if app_active == 'clientes' %}is-active{% endif %}"><i data-lucide="users"></i> <span>Clientes</span></a>
         <a href="{% url 'master_portais' %}" class="{% if app_active == 'portais' %}is-active{% endif %}"><i data-lucide="newspaper"></i> <span>Portais</span></a>
         <a href="{% url 'master_rede' %}" class="{% if app_active == 'rede' %}is-active{% endif %}"><i data-lucide="share-2"></i> <span>Rede de Notícias</span></a>
         <a href="{% url 'master_campanhas' %}" class="{% if app_active == 'campanhas' %}is-active{% endif %}"><i data-lucide="megaphone"></i> <span>Campanhas</span></a>
+        <div class="nav-label">Financeiro</div>
         <a href="{% url 'master_assinaturas' %}" class="{% if app_active == 'assinaturas' %}is-active{% endif %}"><i data-lucide="receipt"></i> <span>Assinaturas</span></a>
         <a href="{% url 'master_planos' %}" class="{% if app_active == 'planos' %}is-active{% endif %}"><i data-lucide="tags"></i> <span>Planos</span></a>
         <a href="{% url 'master_monetizacao' %}" class="{% if app_active == 'monetizacao' %}is-active{% endif %}"><i data-lucide="badge-dollar-sign"></i> <span>Monetização</span></a>
+        <div class="nav-label">Inteligência</div>
+        <a href="{% url 'master_analytics' %}" class="{% if app_active == 'analytics' %}is-active{% endif %}"><i data-lucide="chart-line"></i> <span>Analytics</span></a>
+        <a href="{% url 'master_inteligencia' %}" class="{% if app_active == 'inteligencia' %}is-active{% endif %}"><i data-lucide="radar"></i> <span>Intelligence · SEO</span></a>
+        <a href="{% url 'master_audiencia' %}" class="{% if app_active == 'audiencia' %}is-active{% endif %}"><i data-lucide="book-open"></i> <span>Audiência</span></a>
+        <a href="{% url 'master_experimentos' %}" class="{% if app_active == 'experimentos' %}is-active{% endif %}"><i data-lucide="flask-conical"></i> <span>Experimentos</span></a>
+        <div class="nav-label">Plataforma</div>
+        <a href="{% url 'master_saude' %}" class="{% if app_active == 'saude' %}is-active{% endif %}"><i data-lucide="activity"></i> <span>Saúde do sistema</span>{% if master_alertas %}<span class="mx-nav-dot" aria-label="Há alertas"></span>{% endif %}</a>
         <a href="{% url 'master_webhooks' %}" class="{% if app_active == 'webhooks' %}is-active{% endif %}"><i data-lucide="webhook"></i> <span>Webhooks</span></a>
-        <div class="nav-label">Sistema</div>
         <a href="{% url 'master_configuracoes' %}" class="{% if app_active == 'config' %}is-active{% endif %}"><i data-lucide="mail"></i> <span>Configuração de e-mail</span></a>
         <a href="{% url 'master_auditoria' %}" class="{% if app_active == 'auditoria' %}is-active{% endif %}"><i data-lucide="clipboard-list"></i> <span>Auditoria</span></a>
         <a href="{% url 'master_seguranca' %}" class="{% if app_active == 'seguranca' %}is-active{% endif %}"><i data-lucide="shield-check"></i> <span>Segurança da conta</span></a>

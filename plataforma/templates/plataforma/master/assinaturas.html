@@ -1,10 +1,26 @@
 {% extends "plataforma/app/base.html" %}
+{% load portal_extras master_ui %}
 {% block title %}Assinaturas{% endblock %}
 {% block heading %}Assinaturas{% endblock %}
+{% block subheading %}Financeiro · cobranças recorrentes via Kiwify{% endblock %}
 {% block content %}
-<form class="app-toolbar" method="get">
-    <input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Cliente, slug, pedido ou assinatura" style="max-width:18rem">
-    <select class="form-select" name="status" style="max-width:14rem">
+{% include "plataforma/master/_page_head.html" with icone="receipt" secao="Financeiro" titulo="Assinaturas" texto="Situação de cada assinatura, plano, valor e próxima cobrança. Os status vêm dos webhooks da Kiwify." %}
+
+<nav class="mx-chips" aria-label="Filtrar por status">
+    <a class="mx-chip{% if not request.GET.status %} is-active{% endif %}" href="{% query_string 1 status='' %}">Todas</a>
+    <a class="mx-chip{% if request.GET.status == 'ativa' %} is-active{% endif %}" href="{% query_string 1 status='ativa' %}">Ativas</a>
+    <a class="mx-chip{% if request.GET.status == 'pagamento_pendente' %} is-active{% endif %}" href="{% query_string 1 status='pagamento_pendente' %}">Pendentes</a>
+    <a class="mx-chip{% if request.GET.status == 'aguardando_pagamento' %} is-active{% endif %}" href="{% query_string 1 status='aguardando_pagamento' %}">Aguardando</a>
+    <a class="mx-chip{% if request.GET.status == 'atrasada' %} is-active{% endif %}" href="{% query_string 1 status='atrasada' %}">Atrasadas</a>
+    <a class="mx-chip{% if request.GET.status == 'cancelada' %} is-active{% endif %}" href="{% query_string 1 status='cancelada' %}">Canceladas</a>
+    <a class="mx-chip{% if request.GET.status == 'bloqueada' %} is-active{% endif %}" href="{% query_string 1 status='bloqueada' %}">Bloqueadas</a>
+</nav>
+
+<form class="mx-filters" method="get" role="search">
+    <label class="mx-filters__search"><i data-lucide="search"></i><span class="ui-sr">Buscar assinatura</span>
+        <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Cliente, slug, pedido ou assinatura">
+    </label>
+    <select class="form-select" name="status" aria-label="Status">
         <option value="">Todos os status</option>
         <option value="ativa" {% if request.GET.status == 'ativa' %}selected{% endif %}>Ativa</option>
         <option value="pagamento_pendente" {% if request.GET.status == 'pagamento_pendente' %}selected{% endif %}>Pendente</option>
@@ -13,47 +29,44 @@
         <option value="cancelada" {% if request.GET.status == 'cancelada' %}selected{% endif %}>Cancelada</option>
         <option value="bloqueada" {% if request.GET.status == 'bloqueada' %}selected{% endif %}>Bloqueada</option>
     </select>
-    <button class="btn btn-ds-ghost">Filtrar</button>
+    <button class="btn btn-ds-ghost"><i data-lucide="filter"></i> Filtrar</button>
+    {% if request.GET.q or request.GET.status %}<a class="mx-filters__clear" href="{% url 'master_assinaturas' %}">Limpar</a>{% endif %}
+    {% if paginator %}<span class="mx-filters__count">{{ paginator.count }} assinatura{{ paginator.count|pluralize }}</span>{% endif %}
 </form>
+
 <div class="app-table-wrap">
 <table class="table align-middle">
-    <thead><tr><th>Cliente</th><th>Portal</th><th>Plano</th><th>Valor</th><th>Status</th><th>Início</th><th>Próxima cobrança</th><th>Kiwify</th></tr></thead>
+    <thead><tr><th>Cliente</th><th>Portal</th><th>Plano</th><th class="text-end">Valor</th><th>Status</th><th>Início</th><th>Próxima cobrança</th><th>Kiwify</th></tr></thead>
     <tbody>
     {% for a in assinaturas %}
     <tr>
-        <td><a href="{% url 'master_cliente' a.cliente_id %}">{{ a.cliente.nome }}</a></td>
-        <td><a href="{% url 'master_portal' a.portal_id %}">{{ a.portal.slug }}</a></td>
-        <td>{{ a.plano.nome }}</td>
-        <td>R$ {{ a.plano.preco_mensal }}</td>
-        <td>
+        <td data-label="Cliente"><a class="mx-table__title" href="{% url 'master_cliente' a.cliente_id %}">{{ a.cliente.nome }}</a></td>
+        <td data-label="Portal"><a href="{% url 'master_portal' a.portal_id %}">{{ a.portal.slug }}</a></td>
+        <td data-label="Plano">{{ a.plano.nome }}</td>
+        <td data-label="Valor" class="text-end tabular">{{ a.plano.preco_mensal|brl }}</td>
+        <td data-label="Status">
             <span class="sub-status is-{{ a.status }} ds-badge
                 {% if a.status == 'ativa' %}ds-badge--ok
                 {% elif a.status == 'pagamento_pendente' or a.status == 'aguardando_pagamento' %}ds-badge--warn
                 {% elif a.status == 'atrasada' %}ds-badge--warn
                 {% else %}ds-badge--danger{% endif %}">
-                {% if a.status == 'ativa' %}🟢 Ativa
-                {% elif a.status == 'pagamento_pendente' or a.status == 'aguardando_pagamento' %}🟡 Pagamento pendente
-                {% elif a.status == 'atrasada' %}🟠 Atrasada
-                {% elif a.status == 'cancelada' %}🔴 Cancelada
-                {% elif a.status == 'bloqueada' %}🔴 Bloqueada
+                {% if a.status == 'ativa' %}Ativa
+                {% elif a.status == 'pagamento_pendente' or a.status == 'aguardando_pagamento' %}Pagamento pendente
+                {% elif a.status == 'atrasada' %}Atrasada
+                {% elif a.status == 'cancelada' %}Cancelada
+                {% elif a.status == 'bloqueada' %}Bloqueada
                 {% else %}{{ a.get_status_display }}{% endif %}
             </span>
         </td>
-        <td>{{ a.iniciado_em|date:"d/m/Y"|default:"—" }}</td>
-        <td>{{ a.proximo_vencimento|date:"d/m/Y"|default:"—" }}</td>
-        <td class="small">{{ a.kiwify_subscription_id|default:a.kiwify_order_id|default:"—" }}</td>
+        <td data-label="Início" class="tabular">{{ a.iniciado_em|date:"d/m/Y"|default:"—" }}</td>
+        <td data-label="Próxima cobrança" class="tabular">{{ a.proximo_vencimento|date:"d/m/Y"|default:"—" }}</td>
+        <td data-label="Kiwify" class="small text-muted mx-truncate"><code>{{ a.kiwify_subscription_id|default:a.kiwify_order_id|default:"—" }}</code></td>
     </tr>
     {% empty %}
-    <tr><td colspan="8"><div class="empty-state my-3"><p class="empty-title">Nenhuma assinatura encontrada.</p></div></td></tr>
+    <tr><td colspan="8"><div class="empty-state my-3"><i data-lucide="receipt"></i><p class="empty-title">Nenhuma assinatura encontrada.</p>{% if request.GET.q or request.GET.status %}<p><a href="{% url 'master_assinaturas' %}">Limpar filtros</a></p>{% else %}<p>As assinaturas aparecem quando a Kiwify confirmar a primeira compra.</p>{% endif %}</div></td></tr>
     {% endfor %}
     </tbody>
 </table>
 </div>
-{% if is_paginated %}
-<div class="d-flex gap-2 mt-3">
-    {% if page_obj.has_previous %}<a class="btn btn-ds-ghost btn-sm" href="?q={{ request.GET.q }}&status={{ request.GET.status }}&page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
-    <span class="align-self-center small text-muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}<a class="btn btn-ds-ghost btn-sm" href="?q={{ request.GET.q }}&status={{ request.GET.status }}&page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
-</div>
-{% endif %}
+{% include "plataforma/master/_paginacao.html" %}
 {% endblock %}

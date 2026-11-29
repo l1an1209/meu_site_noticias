@@ -1,53 +1,64 @@
 {% extends "plataforma/app/base.html" %}
+{% load portal_extras %}
 {% block title %}Webhooks{% endblock %}
 {% block heading %}Webhooks{% endblock %}
+{% block subheading %}Plataforma · eventos recebidos da Kiwify{% endblock %}
 {% block content %}
-<form class="app-toolbar" method="get">
-    <input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="order_id ou tipo" style="max-width:16rem">
-    <select class="form-select" name="status" style="max-width:12rem">
+{% include "plataforma/master/_page_head.html" with icone="webhook" secao="Plataforma" titulo="Webhooks" texto="Eventos de pagamento recebidos da Kiwify. Eventos com falha podem ser processados novamente na página de detalhes, sem duplicar." %}
+
+<nav class="mx-chips" aria-label="Filtrar por status">
+    <a class="mx-chip{% if not request.GET.status %} is-active{% endif %}" href="{% query_string 1 status='' %}">Todos</a>
+    <a class="mx-chip{% if request.GET.status == 'erro' %} is-active{% endif %}" href="{% query_string 1 status='erro' %}"><span class="mx-status mx-status--danger">Falhou</span></a>
+    <a class="mx-chip{% if request.GET.status == 'recebido' %} is-active{% endif %}" href="{% query_string 1 status='recebido' %}"><span class="mx-status mx-status--warn">Pendente</span></a>
+    <a class="mx-chip{% if request.GET.status == 'processado' %} is-active{% endif %}" href="{% query_string 1 status='processado' %}"><span class="mx-status mx-status--ok">Processado</span></a>
+    <a class="mx-chip{% if request.GET.status == 'ignorado' %} is-active{% endif %}" href="{% query_string 1 status='ignorado' %}">Ignorado</a>
+</nav>
+
+<form class="mx-filters" method="get" role="search">
+    <label class="mx-filters__search"><i data-lucide="search"></i><span class="ui-sr">Buscar evento</span>
+        <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="order_id ou tipo">
+    </label>
+    <select class="form-select" name="status" aria-label="Status">
         <option value="">Todos</option>
         <option value="processado" {% if request.GET.status == 'processado' %}selected{% endif %}>Processado</option>
         <option value="erro" {% if request.GET.status == 'erro' %}selected{% endif %}>Falhou</option>
         <option value="recebido" {% if request.GET.status == 'recebido' %}selected{% endif %}>Pendente</option>
         <option value="ignorado" {% if request.GET.status == 'ignorado' %}selected{% endif %}>Ignorado</option>
     </select>
-    <button class="btn btn-ds-ghost">Filtrar</button>
+    <button class="btn btn-ds-ghost"><i data-lucide="filter"></i> Filtrar</button>
+    {% if request.GET.q or request.GET.status %}<a class="mx-filters__clear" href="{% url 'master_webhooks' %}">Limpar</a>{% endif %}
+    {% if paginator %}<span class="mx-filters__count">{{ paginator.count }} evento{{ paginator.count|pluralize }}</span>{% endif %}
 </form>
+
 <div class="app-table-wrap">
 <table class="table align-middle">
-    <thead><tr><th>Data</th><th>Tipo</th><th>Pedido</th><th>Assinatura</th><th>Cliente</th><th>Status</th><th>Tentativas</th><th></th></tr></thead>
+    <thead><tr><th>Data</th><th>Tipo</th><th>Pedido</th><th>Assinatura</th><th>Cliente</th><th>Status</th><th class="text-end">Tentativas</th><th></th></tr></thead>
     <tbody>
     {% for e in eventos %}
     <tr>
-        <td>{{ e.criado_em|date:"d/m/Y H:i" }}</td>
-        <td>{{ e.tipo }}</td>
-        <td>{{ e.order_id_publico }}</td>
-        <td>{{ e.subscription_id_publico|default:"—" }}</td>
-        <td>
+        <td data-label="Data" class="tabular">{{ e.criado_em|date:"d/m/Y H:i" }}</td>
+        <td data-label="Tipo"><code>{{ e.tipo }}</code></td>
+        <td data-label="Pedido" class="small">{{ e.order_id_publico }}</td>
+        <td data-label="Assinatura" class="small">{{ e.subscription_id_publico|default:"—" }}</td>
+        <td data-label="Cliente" class="mx-truncate">
             {% if e.assinatura_rel %}
             <a href="{% url 'master_cliente' e.assinatura_rel.cliente_id %}">{{ e.assinatura_rel.cliente.email }}</a>
             {% else %}—{% endif %}
         </td>
-        <td>
-            {% if e.status == 'processado' %}🟢 Processado
-            {% elif e.status == 'erro' %}🔴 Falhou
-            {% elif e.status == 'recebido' %}🟡 Pendente
-            {% else %}{{ e.get_status_display }}{% endif %}
+        <td data-label="Status">
+            {% if e.status == 'processado' %}<span class="mx-status mx-status--ok">Processado</span>
+            {% elif e.status == 'erro' %}<span class="mx-status mx-status--danger">Falhou</span>
+            {% elif e.status == 'recebido' %}<span class="mx-status mx-status--warn">Pendente</span>
+            {% else %}<span class="mx-status mx-status--muted">{{ e.get_status_display }}</span>{% endif %}
         </td>
-        <td>{{ e.tentativas }}</td>
-        <td><a href="{% url 'master_webhook' e.pk %}">Ver detalhes</a></td>
+        <td data-label="Tentativas" class="text-end tabular">{{ e.tentativas }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-ds-ghost" href="{% url 'master_webhook' e.pk %}">Ver detalhes</a></td>
     </tr>
     {% empty %}
-    <tr><td colspan="8"><div class="empty-state my-3"><p class="empty-title">Nenhum webhook recebido.</p></div></td></tr>
+    <tr><td colspan="8"><div class="empty-state my-3"><i data-lucide="webhook"></i><p class="empty-title">Nenhum webhook recebido.</p></div></td></tr>
     {% endfor %}
     </tbody>
 </table>
 </div>
-{% if is_paginated %}
-<div class="d-flex gap-2 mt-3">
-    {% if page_obj.has_previous %}<a class="btn btn-ds-ghost btn-sm" href="?q={{ request.GET.q }}&status={{ request.GET.status }}&page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
-    <span class="align-self-center small text-muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}<a class="btn btn-ds-ghost btn-sm" href="?q={{ request.GET.q }}&status={{ request.GET.status }}&page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
-</div>
-{% endif %}
+{% include "plataforma/master/_paginacao.html" %}
 {% endblock %}

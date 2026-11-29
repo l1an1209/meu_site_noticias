@@ -1,71 +1,276 @@
 {% extends "plataforma/app/base.html" %}
-{% load urls_portal %}
+{% load urls_portal master_ui %}
 {% block title %}Master{% endblock %}
 {% block heading %}Painel da plataforma{% endblock %}
-{% block subheading %}Visão de todos os tenants{% endblock %}
+{% block subheading %}Central de comando · todos os portais{% endblock %}
 {% block content %}
-<div class="stat-grid mb-4">
-    <div class="stat-card"><span>Portais</span><strong>{{ total_portais }}</strong></div>
-    <div class="stat-card"><span>Ativos</span><strong>{{ portais_ativos }}</strong></div>
-    <div class="stat-card"><span>Clientes ativos</span><strong>{{ total_clientes }}</strong></div>
-    <div class="stat-card"><span>Assinaturas ativas</span><strong>{{ assinaturas_ativas }}</strong></div>
-    <div class="stat-card"><span>Pagamentos pendentes</span><strong>{{ pagamentos_pendentes }}</strong></div>
-    <div class="stat-card"><span>Assinaturas atrasadas</span><strong>{{ assinaturas_atrasadas }}</strong></div>
-    <div class="stat-card"><span>Clientes bloqueados</span><strong>{{ clientes_bloqueados }}</strong></div>
-    <div class="stat-card"><span>E-mails com falha</span><strong>{{ emails_falha }}</strong></div>
-    <div class="stat-card"><span>Webhooks com erro</span><strong>{{ webhooks_erro }}</strong></div>
-    <div class="stat-card"><span>Receita recorrente</span><strong>{% if receita_recorrente != None %}R$ {{ receita_recorrente }}{% else %}R$ 0,00{% endif %}</strong></div>
-</div>
-<div class="ds-card p-4 mb-4">
-    <h2 class="h6 mb-3">Problemas que precisam de atenção</h2>
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="layout-dashboard"></i> Visão geral</p>
+        <h1>Central de comando</h1>
+        <p>Dados reais do banco · atualizado às {{ gerado_em|date:"H:i" }}</p>
+    </div>
+    <div class="mx-head__actions">
+        <nav class="ui-segment" aria-label="Período">
+            {% for chave, nome in periodos %}
+            <a href="?periodo={{ chave }}" class="{% if chave == periodo %}is-active{% endif %}" title="{{ nome }}">{{ chave }}</a>
+            {% endfor %}
+        </nav>
+        <a class="btn btn-ds-ghost btn-sm" href="{% url 'master_rede_nova' %}" data-command="Publicar na Rede de Notícias" data-command-icon="send"><i data-lucide="send"></i> Publicar na rede</a>
+        <a class="btn btn-contribuir btn-sm" href="{% url 'master_portais' %}"><i data-lucide="newspaper"></i> Portais</a>
+    </div>
+</header>
+
+{# ---------------------------------------------------- Alertas #}
+<section class="mx-alerts{% if problemas %} has-items{% endif %}" aria-labelledby="mxAlertas">
+    <div class="mx-alerts__head">
+        <h2 id="mxAlertas">Problemas que precisam de atenção</h2>
+        {% if problemas %}<span class="ds-badge ds-badge--danger">{{ problemas|length }}</span>{% endif %}
+    </div>
     {% if problemas %}
-    <ul class="ops-problems">
+    <ul class="health-list">
         {% for item in problemas %}
-        <li>
-            {% if item.nivel == 'falha' %}🔴{% else %}🟡{% endif %}
-            {{ item.texto }}
-            {% if item.url %}<a href="{{ item.url }}">{{ item.acao }}</a>{% endif %}
+        <li class="{% if item.nivel == 'falha' %}is-falha{% else %}is-alerta{% endif %}">
+            <i data-lucide="{% if item.nivel == 'falha' %}circle-alert{% else %}triangle-alert{% endif %}"></i>
+            <span>{{ item.texto }}</span>
+            {% if item.url %}<a href="{{ item.url }}">{{ item.acao }} <i data-lucide="arrow-right"></i></a>{% endif %}
         </li>
         {% endfor %}
     </ul>
     {% else %}
-    <p class="mb-0">🟢 Tudo funcionando normalmente.</p>
+    <p class="health-ok mb-0"><i data-lucide="circle-check"></i> Tudo funcionando normalmente.</p>
     {% endif %}
+</section>
+
+{# ---------------------------------------------------- Indicadores principais #}
+<section class="mx-kpis mx-kpis--hero" aria-label="Indicadores financeiros e de base">
+    <a class="mx-kpi mx-kpi--hero" href="{% url 'master_assinaturas' %}?status=ativa">
+        <span class="mx-kpi__label"><i data-lucide="repeat"></i> Receita recorrente (MRR)</span>
+        <strong class="mx-kpi__value">{{ kpis.mrr|brl }}</strong>
+        <span class="mx-kpi__meta">{{ kpis.assinaturas_pagas }} assinatura{{ kpis.assinaturas_pagas|pluralize }} paga{{ kpis.assinaturas_pagas|pluralize }} ativa{{ kpis.assinaturas_pagas|pluralize }}</span>
+    </a>
+    <a class="mx-kpi" href="{% url 'master_analytics' %}">
+        <span class="mx-kpi__label"><i data-lucide="wallet"></i> Receita total registrada</span>
+        <strong class="mx-kpi__value">{{ kpis.receita_total|brl }}</strong>
+        <span class="mx-kpi__meta">{{ kpis.compras_total }} compra{{ kpis.compras_total|pluralize }} aprovada{{ kpis.compras_total|pluralize }} · {{ kpis.receita_periodo|brl }} em {{ periodo }}</span>
+    </a>
+    <a class="mx-kpi" href="{% url 'master_assinaturas' %}">
+        <span class="mx-kpi__label"><i data-lucide="receipt"></i> Assinaturas ativas</span>
+        <strong class="mx-kpi__value">{{ kpis.assinaturas_ativas|milhar }}</strong>
+        <span class="mx-kpi__meta">{% delta comparativos.assinaturas %} novas no período</span>
+    </a>
+    <a class="mx-kpi" href="{% url 'master_portais' %}">
+        <span class="mx-kpi__label"><i data-lucide="newspaper"></i> Portais</span>
+        <strong class="mx-kpi__value">{{ kpis.total_portais|milhar }}</strong>
+        <span class="mx-kpi__meta">{% delta comparativos.portais %} {{ kpis.portais_ativos }} ativo{{ kpis.portais_ativos|pluralize }} · {{ kpis.portais_inativos }} inativo{{ kpis.portais_inativos|pluralize }}</span>
+    </a>
+</section>
+
+<section class="mx-kpis mx-kpis--compact" aria-label="Indicadores operacionais">
+    <a class="mx-stat" href="{% url 'master_clientes' %}">
+        <span>Clientes</span><strong>{{ kpis.total_clientes|milhar }}</strong>
+        <small>{% delta comparativos.clientes %}</small>
+    </a>
+    <a class="mx-stat" href="{% url 'master_rede' %}">
+        <span>Notícias publicadas</span><strong>{{ kpis.noticias_publicadas|milhar }}</strong>
+        <small>{% delta comparativos.noticias %}</small>
+    </a>
+    <a class="mx-stat{% if kpis.pagamentos_pendentes %} is-warn{% endif %}" href="{% url 'master_assinaturas' %}?status=pagamento_pendente">
+        <span>Pagamentos pendentes</span><strong>{{ kpis.pagamentos_pendentes }}</strong><small>aguardando confirmação</small>
+    </a>
+    <a class="mx-stat{% if kpis.assinaturas_atrasadas %} is-warn{% endif %}" href="{% url 'master_assinaturas' %}?status=atrasada">
+        <span>Assinaturas atrasadas</span><strong>{{ kpis.assinaturas_atrasadas }}</strong><small>cobrança vencida</small>
+    </a>
+    <a class="mx-stat{% if kpis.clientes_bloqueados %} is-warn{% endif %}" href="{% url 'master_clientes' %}?status=inativo">
+        <span>Clientes bloqueados</span><strong>{{ kpis.clientes_bloqueados }}</strong><small>{{ kpis.portais_bloqueados }} portal{{ kpis.portais_bloqueados|pluralize:"is" }} bloqueado{{ kpis.portais_bloqueados|pluralize }}</small>
+    </a>
+    <a class="mx-stat{% if kpis.emails_falha %} is-danger{% endif %}" href="{% url 'master_configuracoes' %}">
+        <span>Falhas de e-mail</span><strong>{{ kpis.emails_falha }}</strong><small>envios sem sucesso</small>
+    </a>
+    <a class="mx-stat{% if kpis.webhooks_erro %} is-danger{% endif %}" href="{% url 'master_webhooks' %}?status=erro">
+        <span>Webhooks com erro</span><strong>{{ kpis.webhooks_erro }}</strong><small>reprocessáveis</small>
+    </a>
+</section>
+
+{# ---------------------------------------------------- Gráficos #}
+<div class="dash-grid">
+    <section class="ds-card mx-panel dash-col-8">
+        <div class="mx-panel__head">
+            <div><h2>Crescimento da base</h2><p>Total acumulado de portais e clientes · {{ periodo_rotulo|lower }}</p></div>
+        </div>
+        {% if tem_crescimento %}
+        <div class="chart-box"><canvas data-chart="chCrescimento" data-kind="line" aria-label="Gráfico de crescimento de portais e clientes"></canvas></div>
+        {{ graficos.crescimento|json_script:"chCrescimento" }}
+        {% else %}
+        <div class="empty-state"><i data-lucide="chart-line"></i><p class="empty-title">Ainda não há dados suficientes</p><p>O gráfico aparece quando houver portais ou clientes cadastrados.</p></div>
+        {% endif %}
+    </section>
+
+    <section class="ds-card mx-panel dash-col-4">
+        <div class="mx-panel__head">
+            <div><h2>Assinaturas por status</h2><p>Situação atual de todas as assinaturas</p></div>
+            <a class="mx-link" href="{% url 'master_assinaturas' %}">Abrir</a>
+        </div>
+        {% if graficos.assinaturas.labels %}
+        <div class="chart-box chart-box--sm"><canvas data-chart="chAssinaturas" data-kind="doughnut" aria-label="Assinaturas por status"></canvas></div>
+        {{ graficos.assinaturas|json_script:"chAssinaturas" }}
+        {% else %}
+        <div class="empty-state"><i data-lucide="receipt"></i><p class="empty-title">Nenhuma assinatura ainda</p><p>As assinaturas aparecem aqui quando a primeira compra for confirmada.</p></div>
+        {% endif %}
+    </section>
+
+    <section class="ds-card mx-panel dash-col-8">
+        <div class="mx-panel__head">
+            <div><h2>Notícias publicadas</h2><p>Publicações em todos os portais · {{ periodo_rotulo|lower }}</p></div>
+            {% delta comparativos.noticias %}
+        </div>
+        {% if tem_noticias_periodo %}
+        <div class="chart-box"><canvas data-chart="chNoticias" data-kind="bar" aria-label="Notícias publicadas por dia"></canvas></div>
+        {{ graficos.noticias|json_script:"chNoticias" }}
+        {% else %}
+        <div class="empty-state"><i data-lucide="newspaper"></i><p class="empty-title">Sem publicações neste período</p><p>Escolha um período maior acima ou publique pela Rede de Notícias.</p></div>
+        {% endif %}
+    </section>
+
+    <section class="ds-card mx-panel dash-col-4">
+        <div class="mx-panel__head">
+            <div><h2>Saúde das integrações</h2><p>Histórico completo de entregas</p></div>
+            <a class="mx-link" href="{% url 'master_saude' %}">Diagnóstico</a>
+        </div>
+        <ul class="mx-integracoes">
+            {% for i in integracoes %}
+            <li>
+                <a href="{% url i.url_nome %}">
+                    <span class="mx-integracoes__icon {% if i.erro %}is-danger{% elif i.total %}is-ok{% endif %}"><i data-lucide="{{ i.icone }}"></i></span>
+                    <span class="mx-integracoes__body">
+                        <strong>{{ i.nome }}</strong>
+                        {% if i.total %}
+                        <small>{{ i.ok }} ok · {{ i.erro }} com erro · {{ i.total }} no total</small>
+                        <span class="meter"><i style="width: {{ i.taxa_ok }}%"></i></span>
+                        {% else %}
+                        <small>Nenhum registro ainda.</small>
+                        {% endif %}
+                    </span>
+                    {% if i.taxa_ok is not None %}<b class="mx-integracoes__pct">{{ i.taxa_ok }}%</b>{% endif %}
+                </a>
+            </li>
+            {% endfor %}
+            <li>
+                <a href="{% url 'master_rede' %}">
+                    <span class="mx-integracoes__icon {% if rede.distribuicoes_falhas %}is-danger{% elif rede.distribuicoes_publicadas %}is-ok{% endif %}"><i data-lucide="share-2"></i></span>
+                    <span class="mx-integracoes__body">
+                        <strong>Distribuição da rede</strong>
+                        <small>{{ rede.distribuicoes_publicadas }} entregas · {{ rede.distribuicoes_falhas }} falhas</small>
+                    </span>
+                </a>
+            </li>
+        </ul>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head">
+            <div><h2>Portais por estado</h2><p>Distribuição geográfica atual</p></div>
+        </div>
+        {% if por_estado %}
+        <div class="chart-box{% if por_estado|length > 12 %} chart-box--tall{% endif %}"><canvas data-chart="chEstados" data-kind="bar" data-horizontal="1" aria-label="Portais por estado"></canvas></div>
+        {{ graficos.estados|json_script:"chEstados" }}
+        {% else %}
+        <div class="empty-state"><i data-lucide="map"></i><p class="empty-title">Ainda não há dados suficientes</p><p>Nenhum portal com estado informado.</p></div>
+        {% endif %}
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head">
+            <div><h2>Notícias por portal</h2><p>Os 10 portais com mais notícias publicadas</p></div>
+        </div>
+        {% if por_portal %}
+        <ol class="mx-rank">
+            {% for p in por_portal %}
+            <li>
+                <a href="{% url 'master_portal' p.id %}"><span class="mx-rank__pos">{{ forloop.counter }}</span><span class="mx-rank__name">{{ p.nome }}</span></a>
+                <span class="meter"><i style="width: {% widthratio p.n por_portal_max 100 %}%"></i></span>
+                <b>{{ p.n|milhar }}</b>
+            </li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <div class="empty-state"><i data-lucide="file-text"></i><p class="empty-title">Nenhuma notícia publicada ainda</p></div>
+        {% endif %}
+    </section>
+
+    <section class="ds-card mx-panel dash-col-7">
+        <div class="mx-panel__head">
+            <div><h2>Atividade recente</h2><p>Ações administrativas, novos portais e clientes</p></div>
+            <a class="mx-link" href="{% url 'master_auditoria' %}">Auditoria</a>
+        </div>
+        {% if atividade %}
+        <ul class="activity">
+            {% for a in atividade %}
+            <li>
+                <span class="activity__icon"><i data-lucide="{{ a.icone }}"></i></span>
+                <p>
+                    <strong>{{ a.titulo }}</strong>
+                    {% if a.portal %} · <a href="{% url 'master_portal' a.portal.pk %}">{{ a.portal.nome }}</a>{% elif a.cliente %} · <a href="{% url 'master_cliente' a.cliente.pk %}">{{ a.cliente.email }}</a>{% endif %}
+                    <br><small>{{ a.quem }}{% if a.objeto and not a.portal %} · {{ a.objeto }}{% endif %}</small>
+                </p>
+                <time datetime="{{ a.quando|date:'c' }}" title="{{ a.quando|date:'d/m/Y H:i' }}">{{ a.quando|timesince }}</time>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state"><i data-lucide="clock"></i><p class="empty-title">Nenhuma atividade registrada</p></div>
+        {% endif %}
+    </section>
+
+    <section class="ds-card mx-panel dash-col-5">
+        <div class="mx-panel__head">
+            <div><h2>Rede de Notícias</h2><p>Distribuição editorial central</p></div>
+            <a class="mx-link" href="{% url 'master_rede' %}">Abrir</a>
+        </div>
+        <dl class="mx-dl">
+            <div><dt>Portais elegíveis</dt><dd>{{ rede.portais_elegiveis }}</dd></div>
+            <div><dt>Notícias publicadas</dt><dd>{{ rede.noticias_publicadas }}</dd></div>
+            <div><dt>Entregas</dt><dd>{{ rede.distribuicoes_publicadas }}</dd></div>
+            <div><dt>Falhas</dt><dd class="{% if rede.distribuicoes_falhas %}text-danger{% endif %}">{{ rede.distribuicoes_falhas }}</dd></div>
+        </dl>
+        <p class="small text-muted mt-3 mb-0">{{ rede.portais_elegiveis }} portais elegíveis · {{ rede.noticias_publicadas }} notícias publicadas · {{ rede.distribuicoes_publicadas }} entregas · {{ rede.distribuicoes_falhas }} falhas. Visitas de leitores não entram aqui.</p>
+    </section>
+
+    <section class="dash-col-12">
+        <div class="mx-section-head">
+            <h2>Portais recentes</h2>
+            <a class="mx-link" href="{% url 'master_portais' %}">Ver todos os {{ kpis.total_portais }} portais <i data-lucide="arrow-right"></i></a>
+        </div>
+        <div class="app-table-wrap">
+        <table class="table align-middle mx-table">
+            <thead><tr><th>Portal</th><th>Cidade</th><th>Status</th><th>Plano</th><th>Cliente</th><th>Assinatura</th><th class="text-end">Notícias</th><th class="text-end">Armazenamento</th></tr></thead>
+            <tbody>
+            {% for p in portais %}
+            <tr>
+                <td>
+                    <a href="{% url 'master_portal' p.pk %}" class="mx-table__title">{{ p.nome }}</a>
+                    <div class="small text-muted">{{ p.slug }} · <a href="{% portal_site_url p %}" target="_blank" rel="noopener noreferrer">Abrir site <i data-lucide="arrow-up-right" class="mx-ic-xs"></i></a></div>
+                </td>
+                <td>{{ p.cidade }}/{{ p.estado }}</td>
+                <td>
+                    {% if p.status == 'ativo' %}<span class="ds-badge ds-badge--ok">Ativo</span>
+                    {% elif p.status == 'bloqueado' %}<span class="ds-badge ds-badge--danger">Bloqueado</span>
+                    {% else %}<span class="ds-badge ds-badge--muted">{{ p.get_status_display }}</span>{% endif %}
+                </td>
+                <td>{{ p.plano.nome|default:"—" }}</td>
+                <td class="mx-truncate">{{ p.cliente.email|default:p.cliente_email|default:"—" }}</td>
+                <td>{{ p.get_pagamento_status_display }}</td>
+                <td class="text-end tabular">{{ p.noticias_n }}</td>
+                <td class="text-end tabular">{% if p.storage_mb is not None %}{{ p.storage_mb }} MB{% else %}<span class="text-muted" title="Calculado ao abrir o portal">—</span>{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8"><div class="empty-state my-3"><i data-lucide="newspaper"></i><p class="empty-title">Nenhum portal cadastrado.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        <p class="small text-muted mt-3 mb-0">Membros de equipe no total: {{ total_membros }} · Portais bloqueados: {{ portais_bloqueados }}</p>
+    </section>
 </div>
-<div class="ds-card p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-        <h2 class="h6 mb-0">Rede de Notícias</h2>
-        <a href="{% url 'master_rede' %}">Abrir</a>
-    </div>
-    <p class="small text-muted mt-2 mb-2">{{ rede.portais_elegiveis }} portais elegíveis · {{ rede.noticias_publicadas }} notícias publicadas · {{ rede.distribuicoes_publicadas }} entregas · {{ rede.distribuicoes_falhas }} falhas. Visitas de leitores não entram aqui.</p>
-</div>
-<div class="app-table-wrap">
-<table class="table align-middle">
-    <thead><tr><th>Portal</th><th>Cidade</th><th>Status</th><th>Plano</th><th>Cliente</th><th>Assinatura</th><th>Notícias</th><th>Armazenamento</th></tr></thead>
-    <tbody>
-    {% for p in portais %}
-    <tr>
-        <td>
-            <a href="{% url 'master_portal' p.pk %}" class="fw-semibold text-reset text-decoration-none">{{ p.nome }}</a>
-            <div class="small text-muted">{{ p.slug }} · <a href="{% portal_site_url p %}" target="_blank" rel="noopener noreferrer">Abrir site</a></div>
-        </td>
-        <td>{{ p.cidade }}/{{ p.estado }}</td>
-        <td>
-            {% if p.status == 'ativo' %}<span class="ds-badge ds-badge--ok">Ativo</span>
-            {% elif p.status == 'bloqueado' %}<span class="ds-badge ds-badge--danger">Bloqueado</span>
-            {% else %}<span class="ds-badge ds-badge--muted">{{ p.get_status_display }}</span>{% endif %}
-        </td>
-        <td>{{ p.plano.nome|default:"—" }}</td>
-        <td>{{ p.cliente.email|default:p.cliente_email|default:"—" }}</td>
-        <td>{{ p.get_pagamento_status_display }}</td>
-        <td>{{ p.noticias_n }}</td>
-        <td>{{ p.storage_mb }} MB</td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="8"><div class="empty-state my-3"><p class="empty-title">Nenhum portal cadastrado.</p></div></td></tr>
-    {% endfor %}
-    </tbody>
-</table>
-</div>
-<p class="small text-muted mt-3 mb-0">Membros de equipe no total: {{ total_membros }} · Portais bloqueados: {{ portais_bloqueados }}</p>
 {% endblock %}
+{% block chart_js %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>{% endblock %}

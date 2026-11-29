@@ -3,47 +3,54 @@
 {% block heading %}Configuração de e-mail{% endblock %}
 {% block subheading %}Teste SMTP somente para operadores Master{% endblock %}
 {% block content %}
-<div class="ds-card p-4 mb-3" style="max-width:640px">
-    <p class="mb-2">
-        {% if smtp.nivel == 'ok' %}🟢 SMTP configurado
-        {% elif smtp.nivel == 'atencao' %}🟡 {{ smtp.titulo }}
-        {% else %}🔴 {{ smtp.titulo }}{% endif %}
-    </p>
-    <p class="small text-muted">{{ smtp.detalhe }}</p>
-    <form method="post" action="{% url 'master_email_teste' %}">
-        {% csrf_token %}
-        <label class="form-label" for="destino">E-mail de destino</label>
-        <input class="form-control mb-3" id="destino" name="destino" type="email" value="{{ destino }}" required>
-        <button class="btn btn-contribuir" type="submit">Enviar e-mail de teste</button>
-    </form>
-</div>
-<div class="ds-card p-4" style="max-width:720px">
-    <h2 class="h6 mb-3">Últimos envios</h2>
-    {% if emails_recentes %}
-    <div class="table-responsive">
-    <table class="table table-sm mb-0">
-        <thead>
-        <tr><th>Quando</th><th>Tipo</th><th>Status</th><th>Destino</th><th>Detalhe</th></tr>
-        </thead>
-        <tbody>
-        {% for item in emails_recentes %}
-        <tr>
-            <td class="small text-muted">{{ item.criado_em|date:"d/m/Y H:i" }}</td>
-            <td class="small">{{ item.get_tipo_display }}</td>
-            <td>
-                {% if item.status == 'enviado' %}<span class="ds-badge ds-badge--ok">{{ item.get_status_display }}</span>
-                {% elif item.status == 'falhou' or item.status == 'nao_configurado' %}<span class="ds-badge ds-badge--danger">{{ item.get_status_display }}</span>
-                {% else %}<span class="ds-badge ds-badge--muted">{{ item.get_status_display }}</span>{% endif %}
-            </td>
-            <td class="small">{{ item.destinatario }}</td>
-            <td class="small">{% if item.erro %}{{ item.erro }}{% else %}—{% endif %}</td>
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    </div>
-    {% else %}
-    <p class="mb-0 text-muted">Nenhum envio registrado ainda.</p>
-    {% endif %}
+{% include "plataforma/master/_page_head.html" with icone="mail" secao="Plataforma" titulo="Configuração de e-mail" texto="Diagnóstico do envio transacional (acesso, onboarding, reenvio) e histórico dos últimos envios. As credenciais ficam nas variáveis de ambiente e não aparecem aqui." %}
+<div class="dash-grid">
+    <section class="ds-card mx-panel dash-col-5">
+        <div class="mx-panel__head"><div><h2>Diagnóstico</h2><p>Sem conexão automática ao servidor de e-mail.</p></div></div>
+        <ul class="health-list mb-3">
+            <li class="{% if smtp.nivel == 'atencao' %}is-alerta{% elif smtp.nivel != 'ok' %}is-falha{% endif %}">
+                <i data-lucide="{% if smtp.nivel == 'ok' %}circle-check{% elif smtp.nivel == 'atencao' %}triangle-alert{% else %}circle-x{% endif %}"></i>
+                <span>
+                    <strong>{% if smtp.nivel == 'ok' %}SMTP configurado{% else %}{{ smtp.titulo }}{% endif %}</strong>
+                    <span class="d-block small">{{ smtp.detalhe }}</span>
+                </span>
+            </li>
+        </ul>
+        <form method="post" action="{% url 'master_email_teste' %}">
+            {% csrf_token %}
+            <label class="form-label" for="destino">E-mail de destino</label>
+            <input class="form-control mb-3" id="destino" name="destino" type="email" value="{{ destino }}" required>
+            <button class="btn btn-contribuir" type="submit"><i data-lucide="send"></i> Enviar e-mail de teste</button>
+        </form>
+    </section>
+    <section class="dash-col-7">
+        <div class="mx-section-head"><h2>Últimos envios</h2></div>
+        {% if emails_recentes %}
+        <div class="app-table-wrap">
+        <table class="table align-middle">
+            <thead>
+            <tr><th>Quando</th><th>Tipo</th><th>Status</th><th>Destino</th><th>Detalhe</th></tr>
+            </thead>
+            <tbody>
+            {% for item in emails_recentes %}
+            <tr>
+                <td data-label="Quando" class="small text-muted tabular">{{ item.criado_em|date:"d/m/Y H:i" }}</td>
+                <td data-label="Tipo" class="small">{{ item.get_tipo_display }}</td>
+                <td data-label="Status">
+                    {% if item.status == 'enviado' %}<span class="ds-badge ds-badge--ok">{{ item.get_status_display }}</span>
+                    {% elif item.status == 'falhou' or item.status == 'nao_configurado' %}<span class="ds-badge ds-badge--danger">{{ item.get_status_display }}</span>
+                    {% else %}<span class="ds-badge ds-badge--muted">{{ item.get_status_display }}</span>{% endif %}
+                </td>
+                <td data-label="Destino" class="small mx-truncate">{{ item.destinatario }}</td>
+                <td data-label="Detalhe" class="small">{% if item.erro %}{{ item.erro }}{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% else %}
+        <div class="ds-card empty-state"><i data-lucide="mail"></i><p class="empty-title">Nenhum envio registrado ainda.</p></div>
+        {% endif %}
+    </section>
 </div>
 {% endblock %}

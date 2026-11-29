@@ -3,23 +3,38 @@
 {% block heading %}Saúde do sistema{% endblock %}
 {% block subheading %}Diagnóstico operacional. O SMTP não envia e-mail automaticamente nesta página.{% endblock %}
 {% block content %}
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="activity"></i> Plataforma</p>
+        <h1>Saúde do sistema</h1>
+        <p>Verificações de banco, e-mail, pagamentos, armazenamento e integrações. Esta página só lê; nada é alterado.</p>
+    </div>
+    <div class="mx-head__actions">
+        <a class="btn btn-ds-ghost btn-sm" href="{% url 'master_saude' %}"><i data-lucide="refresh-cw"></i> Verificar de novo</a>
+    </div>
+</header>
+
+<div class="mx-kpis mx-kpis--compact mx-kpis--3">
+    <div class="mx-stat{% if n_ok %} is-ok{% endif %}"><span>Funcionando</span><strong>{{ n_ok }}</strong><small>de {{ checks|length }} verificações</small></div>
+    <div class="mx-stat{% if n_atencao %} is-warn{% endif %}"><span>Atenção</span><strong>{{ n_atencao }}</strong><small>pedem acompanhamento</small></div>
+    <div class="mx-stat{% if n_falha %} is-danger{% endif %}"><span>Falhas</span><strong>{{ n_falha }}</strong><small>precisam de ação</small></div>
+</div>
+
 <div class="ds-card p-0 overflow-hidden">
+    <ul class="mx-checks">
     {% for check in checks %}
-    <div class="d-flex justify-content-between flex-wrap gap-2 p-3 border-bottom">
+    <li class="is-{{ check.nivel }}">
+        <span class="mx-checks__icon"><i data-lucide="{% if check.nivel == 'ok' %}circle-check{% elif check.nivel == 'atencao' %}triangle-alert{% else %}circle-x{% endif %}"></i></span>
         <div>
-            <strong>
-                {% if check.nivel == 'ok' %}🟢
-                {% elif check.nivel == 'atencao' %}🟡
-                {% else %}🔴{% endif %}
-                {{ check.titulo }}
-            </strong>
-            <div class="small text-muted">{{ check.detalhe }}</div>
+            <strong>{{ check.titulo }}</strong>
+            <small>{{ check.detalhe }}</small>
         </div>
         <span class="ds-badge {% if check.nivel == 'ok' %}ds-badge--ok{% elif check.nivel == 'atencao' %}ds-badge--warn{% else %}ds-badge--danger{% endif %}">
             {% if check.nivel == 'ok' %}OK{% elif check.nivel == 'atencao' %}Atenção{% else %}Falha{% endif %}
         </span>
-    </div>
+    </li>
     {% endfor %}
+    </ul>
 </div>
 <p class="small text-muted mt-3 mb-0">Para validar o Gmail/SMTP de verdade, use Configuração de e-mail → Enviar e-mail de teste.</p>
 {% endblock %}

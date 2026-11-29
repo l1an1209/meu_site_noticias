@@ -172,12 +172,37 @@
         if (e.key === 'Escape' && shell?.classList.contains('nav-open')) setNavOpen(false);
     });
 
+    /* ---------------------------------------------------------- Tema claro/escuro (Master) */
+    const THEME_KEY = 'portalup-master-theme';
+    const themeBtn = document.querySelector('[data-theme-toggle]');
+    function applyTheme(t) {
+        const root = document.documentElement;
+        root.setAttribute('data-theme', t);
+        root.setAttribute('data-bs-theme', t);
+        if (themeBtn) {
+            themeBtn.setAttribute('aria-label', t === 'dark' ? 'Usar modo claro' : 'Usar modo escuro');
+            themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+        }
+        document.dispatchEvent(new CustomEvent('app:themechange', { detail: t }));
+    }
+    if (themeBtn) {
+        const atual = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeBtn.setAttribute('aria-pressed', atual ? 'true' : 'false');
+        themeBtn.setAttribute('aria-label', atual ? 'Usar modo claro' : 'Usar modo escuro');
+    }
+    themeBtn?.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* sem armazenamento */ }
+        applyTheme(next);
+    });
+
     /* ---------------------------------------------------------- Gráficos */
-    const css = getComputedStyle(document.documentElement);
+    let css = getComputedStyle(document.documentElement);
     const token = (name, fallback) => (css.getPropertyValue(name) || '').trim() || fallback;
     const PALETTE = ['#0f766e', '#0ea5e9', '#f59e0b', '#8b5cf6', '#ef4444', '#64748b', '#10b981', '#0f172a'];
+    const charts = [];
 
-    function baseOptions(kind, money) {
+    function baseOptions(kind, money, horizontal) {
         const grid = token('--ui-border', '#e6e7eb');
         const muted = token('--ui-muted', '#6b7180');
         const fmt = new Intl.NumberFormat('pt-BR', money ? { style: 'currency', currency: 'BRL' } : {});
@@ -198,12 +223,20 @@
             },
         };
         if (kind !== 'doughnut') {
-            opts.scales = {
-                x: { grid: { display: false }, border: { display: false }, ticks: { color: muted, font: { size: 11 }, maxRotation: 0, autoSkipPadding: 12 } },
-                y: { beginAtZero: true, grid: { color: grid }, border: { display: false }, ticks: { color: muted, font: { size: 11 }, precision: 0, callback: (v) => fmt.format(v) } },
-            };
+            const cat = { grid: { display: false }, border: { display: false }, ticks: { color: muted, font: { size: 11 }, maxRotation: 0, autoSkipPadding: 12 } };
+            const val = { beginAtZero: true, grid: { color: grid }, border: { display: false }, ticks: { color: muted, font: { size: 11 }, precision: 0, callback: (v) => fmt.format(v) } };
+            if (horizontal) {
+                opts.indexAxis = 'y';
+                cat.ticks.autoSkip = false;
+                opts.scales = { x: val, y: cat };
+                opts.interaction = { mode: 'nearest', axis: 'y', intersect: false };
+                opts.plugins.tooltip.callbacks.label = (ctx) => ' ' + fmt.format(ctx.parsed.x);
+            } else {
+                opts.scales = { x: cat, y: val };
+            }
         } else {
             opts.cutout = '68%';
+            opts.plugins.tooltip.callbacks.label = (ctx) => ' ' + ctx.label + ': ' + fmt.format(ctx.parsed);
         }
         return opts;
     }
@@ -211,7 +244,10 @@
     function initCharts() {
         const nodes = document.querySelectorAll('canvas[data-chart]');
         if (!nodes.length || !window.Chart) return;
+        css = getComputedStyle(document.documentElement);
+        while (charts.length) charts.pop().destroy();
         Chart.defaults.font.family = token('--ui-font', 'Inter, system-ui, sans-serif');
+        const surface = token('--ui-surface', '#fff');
         nodes.forEach((canvas) => {
             const src = document.getElementById(canvas.dataset.chart);
             if (!src) return;
@@ -219,14 +255,15 @@
             try { data = JSON.parse(src.textContent); } catch (e) { return; }
             const kind = canvas.dataset.kind || 'line';
             const money = canvas.dataset.money === '1';
+            const horizontal = canvas.dataset.horizontal === '1';
             const accent = token('--ui-accent', PALETTE[0]);
             const datasets = (data.series || []).map((s, i) => {
                 const color = s.color || (i === 0 ? accent : PALETTE[i % PALETTE.length]);
                 if (kind === 'doughnut') {
-                    return { label: s.label, data: s.data, backgroundColor: s.colors || PALETTE, borderWidth: 2, borderColor: '#fff', hoverOffset: 4 };
+                    return { label: s.label, data: s.data, backgroundColor: s.colors || PALETTE, borderWidth: 2, borderColor: surface, hoverOffset: 4 };
                 }
                 if (kind === 'bar') {
-                    return { label: s.label, data: s.data, backgroundColor: color, borderRadius: 5, maxBarThickness: 28 };
+                    return { label: s.label, data: s.data, backgroundColor: color, borderRadius: 4, maxBarThickness: horizontal ? 16 : 28 };
                 }
                 const ctx = canvas.getContext('2d');
                 const grad = ctx.createLinearGradient(0, 0, 0, canvas.parentElement.clientHeight || 260);
@@ -237,10 +274,15 @@
                     fill: i === 0, tension: 0.35, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, pointHoverBackgroundColor: color,
                 };
             });
-            new Chart(canvas, { type: kind, data: { labels: data.labels || [], datasets }, options: baseOptions(kind, money) });
+            const options = baseOptions(kind, money, horizontal);
+            if (datasets.length > 1 && kind !== 'doughnut') options.plugins.legend.display = true;
+            if (options.plugins.legend.display) options.plugins.legend.position = kind === 'doughnut' ? 'bottom' : 'top';
+            if (kind !== 'doughnut' && options.plugins.legend.display) options.plugins.legend.align = 'end';
+            charts.push(new Chart(canvas, { type: kind, data: { labels: data.labels || [], datasets }, options }));
         });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCharts);
     else initCharts();
+    document.addEventListener('app:themechange', initCharts);
 })();

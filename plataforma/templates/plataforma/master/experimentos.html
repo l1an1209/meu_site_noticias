@@ -3,6 +3,7 @@
 {% block heading %}Experimentos{% endblock %}
 {% block subheading %}Sugestões persistidas · exclusivo do Master{% endblock %}
 {% block content %}
+{% include "plataforma/master/_page_head.html" with icone="flask-conical" secao="Inteligência" titulo="Experimentos" texto="Sugestões de melhoria baseadas nos dados do funil. Nada é aplicado sem sua aprovação." %}
 <h2 class="h5">Sugestões pendentes</h2>
 {% if sugestoes %}
 <div class="app-table-wrap mb-4">

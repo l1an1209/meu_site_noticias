@@ -1,34 +1,36 @@
 {% extends "plataforma/app/base.html" %}
 {% block title %}Auditoria{% endblock %}
 {% block heading %}Auditoria{% endblock %}
+{% block subheading %}Plataforma · registro de ações administrativas{% endblock %}
 {% block content %}
-<form class="app-toolbar" method="get">
-    <input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Ação, objeto ou usuário" style="max-width:18rem">
-    <button class="btn btn-ds-ghost">Filtrar</button>
+{% include "plataforma/master/_page_head.html" with icone="clipboard-list" secao="Plataforma" titulo="Auditoria" texto="Registro imutável das ações administrativas e de segurança, com usuário, objeto e portal afetado." %}
+
+<form class="mx-filters" method="get" role="search">
+    <label class="mx-filters__search"><i data-lucide="search"></i><span class="ui-sr">Filtrar registros</span>
+        <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Ação, objeto ou usuário">
+    </label>
+    <button class="btn btn-ds-ghost"><i data-lucide="filter"></i> Filtrar</button>
+    {% if request.GET.q %}<a class="mx-filters__clear" href="{% url 'master_auditoria' %}">Limpar</a>{% endif %}
+    {% if paginator %}<span class="mx-filters__count">{{ paginator.count }} registro{{ paginator.count|pluralize }}</span>{% endif %}
 </form>
+
 <div class="app-table-wrap">
 <table class="table align-middle">
     <thead><tr><th>Data</th><th>Usuário</th><th>Ação</th><th>Objeto</th><th>Portal</th></tr></thead>
     <tbody>
     {% for r in registros %}
     <tr>
-        <td>{{ r.criado_em|date:"d/m/Y H:i" }}</td>
-        <td>{{ r.usuario.username|default:"sistema" }}</td>
-        <td>{{ r.acao }}</td>
-        <td>{{ r.objeto }} {% if r.objeto_id %}#{{ r.objeto_id }}{% endif %}</td>
-        <td>{% if r.portal %}<a href="{% url 'master_portal' r.portal_id %}">{{ r.portal.slug }}</a>{% else %}—{% endif %}</td>
+        <td data-label="Data" class="tabular text-muted">{{ r.criado_em|date:"d/m/Y H:i" }}</td>
+        <td data-label="Usuário"><span class="d-inline-flex align-items-center gap-2"><span class="ui-avatar" style="width:22px;height:22px;font-size:.65rem">{{ r.usuario.username|default:"s"|slice:":1" }}</span>{{ r.usuario.username|default:"sistema" }}</span></td>
+        <td data-label="Ação"><code>{{ r.acao }}</code></td>
+        <td data-label="Objeto">{{ r.objeto }} {% if r.objeto_id %}#{{ r.objeto_id }}{% endif %}</td>
+        <td data-label="Portal">{% if r.portal %}<a href="{% url 'master_portal' r.portal_id %}">{{ r.portal.slug }}</a>{% else %}—{% endif %}</td>
     </tr>
     {% empty %}
-    <tr><td colspan="5"><div class="empty-state my-3"><p class="empty-title">Nenhum registro.</p></div></td></tr>
+    <tr><td colspan="5"><div class="empty-state my-3"><i data-lucide="clipboard-list"></i><p class="empty-title">Nenhum registro.</p></div></td></tr>
     {% endfor %}
     </tbody>
 </table>
 </div>
-{% if is_paginated %}
-<div class="d-flex gap-2 mt-3">
-    {% if page_obj.has_previous %}<a class="btn btn-ds-ghost btn-sm" href="?q={{ request.GET.q }}&page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
-    <span class="align-self-center small text-muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}<a class="btn btn-ds-ghost btn-sm" href="?q={{ request.GET.q }}&page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
-</div>
-{% endif %}
+{% include "plataforma/master/_paginacao.html" %}
 {% endblock %}

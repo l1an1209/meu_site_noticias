@@ -3,6 +3,7 @@
 {% block heading %}Audiência dos portais{% endblock %}
 {% block subheading %}Leituras registradas neste servidor. Não inclui o funil comercial.{% endblock %}
 {% block content %}
+{% include "plataforma/master/_page_head.html" with icone="book-open" secao="Inteligência" titulo="Audiência dos portais" texto="Leituras registradas neste servidor, por dia, portal e cidade. Não inclui o funil comercial." %}
 <form method="get" class="app-toolbar rede-filtros">
     <select class="form-select" name="dias" aria-label="Período">
         <option value="7" {% if dias == 7 %}selected{% endif %}>7 dias</option>

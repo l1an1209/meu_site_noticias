@@ -1,0 +1,8 @@
+{# Uso: {% include "plataforma/master/_page_head.html" with icone="users" secao="Negócio" titulo="Clientes" texto="..." %} #}
+<header class="mx-head">
+    <div>
+        {% if secao %}<p class="mx-eyebrow">{% if icone %}<i data-lucide="{{ icone }}"></i> {% endif %}{{ secao }}</p>{% endif %}
+        <h1>{{ titulo }}</h1>
+        {% if texto %}<p>{{ texto }}</p>{% endif %}
+    </div>
+</header>

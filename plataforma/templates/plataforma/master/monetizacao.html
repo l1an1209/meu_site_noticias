@@ -3,50 +3,63 @@
 {% block heading %}Monetização{% endblock %}
 {% block subheading %}Publicidade da rede · exclusivo do Master{% endblock %}
 {% block content %}
-<div class="stat-grid mb-4">
-    <div class="stat-card"><span>Portais ativos</span><strong>{{ portais_ativos }}</strong></div>
-    <div class="stat-card"><span>Gratuitos</span><strong>{{ portais_gratuitos }}</strong></div>
-    <div class="stat-card"><span>Pagos</span><strong>{{ portais_pagos }}</strong></div>
-    <div class="stat-card"><span>Com publicidade</span><strong>{{ portais_com_publicidade }}</strong></div>
-    <div class="stat-card"><span>Pageviews de notícias</span><strong>{{ pageviews_rede }}</strong></div>
+{% include "plataforma/master/_page_head.html" with icone="badge-dollar-sign" secao="Financeiro" titulo="Monetização da rede" texto="Política global de publicidade (AdSense ou outro provedor). Cada portal pode seguir a política do plano ou ter exceção na página do portal." %}
+
+<div class="mx-kpis mx-kpis--compact mx-kpis--5">
+    <div class="mx-stat"><span>Portais ativos</span><strong>{{ portais_ativos }}</strong><small>na rede</small></div>
+    <div class="mx-stat"><span>Gratuitos</span><strong>{{ portais_gratuitos }}</strong><small>sem plano pago</small></div>
+    <div class="mx-stat"><span>Pagos</span><strong>{{ portais_pagos }}</strong><small>com assinatura</small></div>
+    <div class="mx-stat{% if portais_com_publicidade %} is-ok{% endif %}"><span>Com publicidade</span><strong>{{ portais_com_publicidade }}</strong><small>exibindo anúncios</small></div>
+    <div class="mx-stat"><span>Pageviews de notícias</span><strong>{{ pageviews_rede }}</strong><small>contagem interna</small></div>
 </div>
-<form method="post" class="ds-card p-4" style="max-width:760px">
+
+<form method="post" class="dash-grid">
     {% csrf_token %}
-    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
-    <div class="form-check mb-3">
-        {{ form.ativa }}
-        <label class="form-check-label" for="{{ form.ativa.id_for_label }}">Publicidade ativa na rede</label>
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="{{ form.provedor.id_for_label }}">Provedor</label>
-        {{ form.provedor }}
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="{{ form.publisher_id.id_for_label }}">ID do publisher</label>
-        {{ form.publisher_id }}
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="{{ form.codigo_script.id_for_label }}">Código / script</label>
-        {{ form.codigo_script }}
-        <div class="form-text">Carregado uma vez nas páginas públicas. Não entra no painel.</div>
-    </div>
-    <fieldset class="mb-3">
-        <legend class="form-label">Posições permitidas</legend>
-        {% for pos in posicoes_conhecidas %}
-        <label class="form-check">
-            <input class="form-check-input" type="checkbox" name="posicoes" value="{{ pos }}" {% if pos in object.posicoes_permitidas %}checked{% endif %}>
-            <span class="form-check-label">{{ pos }}</span>
-        </label>
-        {% endfor %}
-    </fieldset>
-    <div class="form-check mb-2">
-        {{ form.publicidade_gratuito }}
-        <label class="form-check-label" for="{{ form.publicidade_gratuito.id_for_label }}">Publicidade em portal gratuito</label>
-    </div>
-    <div class="form-check mb-4">
-        {{ form.publicidade_pago }}
-        <label class="form-check-label" for="{{ form.publicidade_pago.id_for_label }}">Publicidade em plano pago</label>
-    </div>
-    <button class="btn btn-contribuir" type="submit">Salvar</button>
+    <section class="ds-card mx-panel dash-col-7">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="mx-panel__head"><div><h2>Provedor de anúncios</h2><p>Identificação do publisher e script carregado nas páginas públicas.</p></div>
+            {% if object.ativa %}<span class="ds-badge ds-badge--ok">Ativa</span>{% else %}<span class="ds-badge ds-badge--muted">Desligada</span>{% endif %}
+        </div>
+        <div class="form-check form-switch mb-3 mx-switch">
+            {{ form.ativa }}
+            <label class="form-check-label" for="{{ form.ativa.id_for_label }}">Publicidade ativa na rede</label>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label" for="{{ form.provedor.id_for_label }}">Provedor</label>
+                {{ form.provedor }}
+            </div>
+            <div class="col-md-7">
+                <label class="form-label" for="{{ form.publisher_id.id_for_label }}">ID do publisher</label>
+                {{ form.publisher_id }}
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="{{ form.codigo_script.id_for_label }}">Código / script</label>
+                {{ form.codigo_script }}
+                <div class="form-text">Carregado uma vez nas páginas públicas. Não entra no painel.</div>
+            </div>
+        </div>
+    </section>
+    <section class="ds-card mx-panel dash-col-5">
+        <div class="mx-panel__head"><div><h2>Onde exibir</h2><p>Posições e tipos de portal que recebem anúncios.</p></div></div>
+        <fieldset class="mb-3">
+            <legend class="form-label">Posições permitidas</legend>
+            {% for pos in posicoes_conhecidas %}
+            <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="posicoes" value="{{ pos }}" {% if pos in object.posicoes_permitidas %}checked{% endif %}>
+                <span class="form-check-label">{{ pos }}</span>
+            </label>
+            {% endfor %}
+        </fieldset>
+        <div class="form-check mb-2">
+            {{ form.publicidade_gratuito }}
+            <label class="form-check-label" for="{{ form.publicidade_gratuito.id_for_label }}">Publicidade em portal gratuito</label>
+        </div>
+        <div class="form-check mb-4">
+            {{ form.publicidade_pago }}
+            <label class="form-check-label" for="{{ form.publicidade_pago.id_for_label }}">Publicidade em plano pago</label>
+        </div>
+        <button class="btn btn-contribuir w-100" type="submit"><i data-lucide="save"></i> Salvar</button>
+    </section>
 </form>
 {% endblock %}

@@ -3,6 +3,7 @@
 {% block heading %}Analytics comercial{% endblock %}
 {% block subheading %}Funil do PortalUP · exclusivo do Master{% endblock %}
 {% block content %}
+{% include "plataforma/master/_page_head.html" with icone="chart-line" secao="Inteligência" titulo="Analytics comercial" texto="Funil do PortalUP: visitas do site comercial, planos, checkout e compras. Exclusivo do Master." %}
 <form class="app-toolbar flex-wrap gap-2 mb-3" method="get">
     <select class="form-select" name="periodo" style="max-width:10rem">
         <option value="hoje" {% if periodo == 'hoje' %}selected{% endif %}>Hoje</option>
@@ -49,7 +50,7 @@
 </div>
 
 <section class="ds-card p-4 mb-4">
-    <h2 class="h5 mb-3">🟢 Visitantes agora</h2>
+    <h2 class="h5 mb-3"><span class="mx-status mx-status--ok">Visitantes agora</span></h2>
     <div id="anLive" class="an-live">
         {% for s in ativos_lista %}
         <a class="an-live__item" href="{% url 'master_analytics_sessao' s.id %}">

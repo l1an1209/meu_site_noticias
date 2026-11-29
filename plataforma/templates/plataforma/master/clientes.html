@@ -1,48 +1,57 @@
 {% extends "plataforma/app/base.html" %}
+{% load portal_extras %}
 {% block title %}Clientes{% endblock %}
 {% block heading %}Clientes{% endblock %}
+{% block subheading %}Negócio · contas que contrataram ou criaram portais{% endblock %}
 {% block content %}
-<form class="app-toolbar" method="get">
-    <input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Nome, e-mail ou telefone" style="max-width:16rem">
-    <select class="form-select" name="status" style="max-width:10rem">
+{% include "plataforma/master/_page_head.html" with icone="users" secao="Negócio" titulo="Clientes" texto="Quem contratou ou criou portais. Abra um cliente para ver portais, assinaturas, histórico e reenviar o acesso." %}
+
+<nav class="mx-chips" aria-label="Filtrar por status">
+    <a class="mx-chip{% if not request.GET.status %} is-active{% endif %}" href="{% query_string 1 status='' %}">Todos</a>
+    <a class="mx-chip{% if request.GET.status == 'ativo' %} is-active{% endif %}" href="{% query_string 1 status='ativo' %}">Ativos</a>
+    <a class="mx-chip{% if request.GET.status == 'inativo' %} is-active{% endif %}" href="{% query_string 1 status='inativo' %}">Inativos / bloqueados</a>
+</nav>
+
+<form class="mx-filters" method="get" role="search">
+    <label class="mx-filters__search"><i data-lucide="search"></i><span class="ui-sr">Buscar cliente</span>
+        <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Nome, e-mail ou telefone">
+    </label>
+    <select class="form-select" name="status" aria-label="Status">
         <option value="">Todos</option>
         <option value="ativo" {% if request.GET.status == 'ativo' %}selected{% endif %}>Ativo</option>
         <option value="inativo" {% if request.GET.status == 'inativo' %}selected{% endif %}>Inativo</option>
     </select>
-    <button class="btn btn-ds-ghost">Buscar</button>
+    <button class="btn btn-ds-ghost"><i data-lucide="filter"></i> Buscar</button>
+    {% if request.GET.q or request.GET.status %}<a class="mx-filters__clear" href="{% url 'master_clientes' %}">Limpar</a>{% endif %}
+    {% if paginator %}<span class="mx-filters__count">{{ paginator.count }} cliente{{ paginator.count|pluralize }}</span>{% endif %}
 </form>
+
 <div class="app-table-wrap">
 <table class="table align-middle">
-    <thead><tr><th>Cliente</th><th>E-mail</th><th>Envio</th><th>Status</th><th>Portais</th></tr></thead>
+    <thead><tr><th>Cliente</th><th>E-mail</th><th>Envio</th><th>Status</th><th class="text-end">Portais</th></tr></thead>
     <tbody>
     {% for c in clientes %}
     <tr>
-        <td><a class="fw-semibold text-reset text-decoration-none" href="{% url 'master_cliente' c.pk %}">{{ c.nome }}</a></td>
-        <td>{{ c.email }}</td>
-        <td>
-            {% if c.ultimo_email_status == 'enviado' %}🟢 Enviado
-            {% elif c.ultimo_email_status == 'falhou' %}🔴 Falhou
-            {% elif c.ultimo_email_status == 'nao_configurado' %}🔴 Falhou
-            {% else %}⚪ Não enviado{% endif %}
+        <td data-label="Cliente"><a class="mx-table__title" href="{% url 'master_cliente' c.pk %}">{{ c.nome }}</a>{% if c.telefone %}<div class="small text-muted">{{ c.telefone }}</div>{% endif %}</td>
+        <td data-label="E-mail" class="mx-truncate">{{ c.email }}</td>
+        <td data-label="Envio">
+            {% if c.ultimo_email_status == 'enviado' %}<span class="mx-status mx-status--ok">Enviado</span>
+            {% elif c.ultimo_email_status == 'falhou' %}<span class="mx-status mx-status--danger">Falhou</span>
+            {% elif c.ultimo_email_status == 'nao_configurado' %}<span class="mx-status mx-status--danger">Falhou</span>
+            {% else %}<span class="mx-status mx-status--muted">Não enviado</span>{% endif %}
             {% if c.ultimo_email_em %}<div class="small text-muted">{{ c.ultimo_email_em|date:"d/m/Y H:i" }} · {{ c.ultimo_email_tipo }} · {{ c.ultimo_email_tentativas }} tentativa{{ c.ultimo_email_tentativas|pluralize }}</div>{% endif %}
         </td>
-        <td>
+        <td data-label="Status">
             {% if c.status == 'ativo' %}<span class="ds-badge ds-badge--ok">{{ c.get_status_display }}</span>
             {% else %}<span class="ds-badge ds-badge--muted">{{ c.get_status_display }}</span>{% endif %}
         </td>
-        <td>{{ c.n_portais }}</td>
+        <td data-label="Portais" class="text-end tabular">{{ c.n_portais }}</td>
     </tr>
     {% empty %}
-    <tr><td colspan="5"><div class="empty-state my-3"><p class="empty-title">Nenhum cliente cadastrado ainda.</p></div></td></tr>
+    <tr><td colspan="5"><div class="empty-state my-3"><i data-lucide="users"></i><p class="empty-title">Nenhum cliente cadastrado ainda.</p>{% if request.GET.q or request.GET.status %}<p>Nenhum resultado para este filtro. <a href="{% url 'master_clientes' %}">Limpar filtros</a></p>{% endif %}</div></td></tr>
     {% endfor %}
     </tbody>
 </table>
 </div>
-{% if is_paginated %}
-<div class="d-flex gap-2 mt-3">
-    {% if page_obj.has_previous %}<a class="btn btn-ds-ghost btn-sm" href="?q={{ request.GET.q }}&status={{ request.GET.status }}&page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
-    <span class="align-self-center small text-muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}<a class="btn btn-ds-ghost btn-sm" href="?q={{ request.GET.q }}&status={{ request.GET.status }}&page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
-</div>
-{% endif %}
+{% include "plataforma/master/_paginacao.html" %}
 {% endblock %}

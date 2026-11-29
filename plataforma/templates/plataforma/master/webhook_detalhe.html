@@ -3,29 +3,44 @@
 {% block heading %}{{ item.tipo }}{% endblock %}
 {% block subheading %}{{ item.criado_em|date:"d/m/Y H:i" }} · {{ item.id_externo }}{% endblock %}
 {% block content %}
-<div class="ds-card p-4 mb-3">
-    <p class="mb-1">
-        Status:
-        {% if item.status == 'processado' %}🟢 Processado
-        {% elif item.status == 'erro' %}🔴 Falhou
-        {% elif item.status == 'recebido' %}🟡 Pendente
-        {% else %}{{ item.get_status_display }}{% endif %}
-        · {{ item.tentativas }} tentativa{{ item.tentativas|pluralize }}
-    </p>
-    <p class="mb-1">Pedido: {{ item.order_id_publico }} · Assinatura: {{ item.subscription_id_publico|default:"—" }}</p>
-    {% if assinatura %}
-    <p class="mb-1">Cliente: <a href="{% url 'master_cliente' assinatura.cliente_id %}">{{ assinatura.cliente.email }}</a>
-        · <a href="{% url 'master_assinaturas' %}?q={{ assinatura.kiwify_order_id }}">Ver assinatura</a></p>
-    {% endif %}
-    {% if item.erro %}<p class="text-danger mb-1">{{ item.erro }}</p>{% endif %}
-    {% if item.processado and item.status == 'processado' %}
-    <p class="mb-0">Este evento já foi processado.</p>
-    {% else %}
-    <a class="btn btn-contribuir mt-2" href="{% url 'master_webhook_reprocessar' item.pk %}">Processar novamente</a>
-    {% endif %}
-</div>
-<div class="ds-card p-4">
-    <h2 class="h6">Payload (dados mascarados)</h2>
-    <pre class="small mb-0 ops-payload">{{ payload_seguro }}</pre>
+<p class="app-back"><a href="{% url 'master_webhooks' %}"><i data-lucide="arrow-left"></i> Webhooks</a></p>
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="webhook"></i> Evento de webhook</p>
+        <h1><code style="font-size:inherit;color:inherit">{{ item.tipo }}</code></h1>
+        <p>Recebido em {{ item.criado_em|date:"d/m/Y H:i" }} · {{ item.id_externo }}</p>
+    </div>
+    <div class="mx-head__actions">
+        {% if item.processado and item.status == 'processado' %}
+        <span class="ds-badge ds-badge--ok">Este evento já foi processado.</span>
+        {% else %}
+        <a class="btn btn-contribuir" href="{% url 'master_webhook_reprocessar' item.pk %}"><i data-lucide="rotate-cw"></i> Processar novamente</a>
+        {% endif %}
+    </div>
+</header>
+<div class="dash-grid">
+    <section class="ds-card mx-panel dash-col-5">
+        <div class="mx-panel__head"><div><h2>Resumo</h2></div></div>
+        <dl class="dl-list">
+            <div><dt>Status</dt><dd>
+                {% if item.status == 'processado' %}<span class="mx-status mx-status--ok">Processado</span>
+                {% elif item.status == 'erro' %}<span class="mx-status mx-status--danger">Falhou</span>
+                {% elif item.status == 'recebido' %}<span class="mx-status mx-status--warn">Pendente</span>
+                {% else %}{{ item.get_status_display }}{% endif %}
+            </dd></div>
+            <div><dt>Tentativas</dt><dd>{{ item.tentativas }} tentativa{{ item.tentativas|pluralize }}</dd></div>
+            <div><dt>Pedido</dt><dd>{{ item.order_id_publico }}</dd></div>
+            <div><dt>Assinatura</dt><dd>{{ item.subscription_id_publico|default:"—" }}</dd></div>
+            {% if assinatura %}
+            <div><dt>Cliente</dt><dd><a href="{% url 'master_cliente' assinatura.cliente_id %}">{{ assinatura.cliente.email }}</a></dd></div>
+            <div><dt></dt><dd><a href="{% url 'master_assinaturas' %}?q={{ assinatura.kiwify_order_id }}">Ver assinatura</a></dd></div>
+            {% endif %}
+        </dl>
+        {% if item.erro %}<div class="alert alert-danger mt-3 mb-0 small">{{ item.erro }}</div>{% endif %}
+    </section>
+    <section class="ds-card mx-panel dash-col-7">
+        <div class="mx-panel__head"><div><h2>Payload (dados mascarados)</h2><p>Dados pessoais e segredos aparecem mascarados.</p></div></div>
+        <pre class="small mb-0 ops-payload">{{ payload_seguro }}</pre>
+    </section>
 </div>
 {% endblock %}

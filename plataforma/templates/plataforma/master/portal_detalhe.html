@@ -1,106 +1,130 @@
 {% extends "plataforma/app/base.html" %}
-{% load urls_portal %}
+{% load urls_portal master_ui %}
 {% block title %}{{ item.nome }}{% endblock %}
 {% block heading %}{{ item.nome }}{% endblock %}
 {% block subheading %}{{ item.slug }} · {{ item.host_previsto }}{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap gap-2 mb-4">
-    <a class="btn btn-contribuir" href="{% portal_site_url item %}" target="_blank" rel="noopener noreferrer">Abrir site</a>
-    <a class="btn btn-ds-ghost" href="{% portal_painel_url item %}" target="_blank" rel="noopener noreferrer">Abrir painel</a>
-</div>
-<div class="stat-grid mb-4">
-    <div class="stat-card"><span>Notícias</span><strong>{{ n_noticias }}</strong></div>
-    <div class="stat-card"><span>Armazenamento</span><strong>{{ storage_mb }} MB</strong></div>
-    <div class="stat-card"><span>Plano</span><strong>{{ item.plano.nome|default:"—" }}</strong></div>
-    <div class="stat-card"><span>Status</span><strong>{{ item.get_status_display }}</strong></div>
-</div>
-<div class="ds-card p-4 mb-3">
-    <h2 class="h6">Cliente e assinatura</h2>
-    <p class="mb-1">Cliente: {{ item.cliente.nome|default:item.cliente_nome|default:"—" }}
-        · {{ item.cliente.email|default:item.cliente_email|default:"—" }}</p>
-    {% if assinatura %}
-    <p class="mb-1">Assinatura: {{ assinatura.get_status_display }} · pedido {{ assinatura.kiwify_order_id|default:"—" }}</p>
-    <p class="mb-0">Próxima cobrança: {{ assinatura.proximo_vencimento|date:"d/m/Y H:i"|default:"—" }}</p>
-    {% else %}
-    <p class="mb-0 text-muted">Sem assinatura Kiwify (cortesia/legado).</p>
-    {% endif %}
-</div>
-<div class="ds-card p-4 mb-3">
-    <h2 class="h6">Ações (não apagam conteúdo)</h2>
-    <form method="post" action="{% url 'master_portal_acao' item.pk %}" class="d-flex flex-wrap gap-2 mb-3">
-        {% csrf_token %}
-        {% if item.status == 'ativo' %}
-        <button class="btn btn-outline-danger" name="acao" value="bloquear" onclick="return confirm('Bloquear este portal? O conteúdo será preservado.');">Bloquear</button>
-        {% else %}
-        <button class="btn btn-contribuir" name="acao" value="reativar">Reativar</button>
-        {% endif %}
-    </form>
-    <form method="post" action="{% url 'master_portal_acao' item.pk %}" class="d-flex flex-wrap gap-2 align-items-end">
-        {% csrf_token %}
-        <input type="hidden" name="acao" value="plano">
-        <div>
-            <label class="form-label small mb-1">Alterar plano</label>
-            <select name="plano_id" class="form-select">
-                {% for pl in planos %}
-                <option value="{{ pl.pk }}" {% if item.plano_id == pl.pk %}selected{% endif %}>{{ pl.nome }} — R$ {{ pl.preco_mensal }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <button class="btn btn-ds-ghost">Salvar plano</button>
-    </form>
-    <form method="post" action="{% url 'master_portal_acao' item.pk %}" class="d-flex flex-wrap gap-2 align-items-end mt-3">
-        {% csrf_token %}
-        <input type="hidden" name="acao" value="publicidade">
-        <div>
-            <label class="form-label small mb-1">Publicidade deste portal</label>
-            <select name="publicidade_modo" class="form-select">
-                {% for valor, rotulo in item.PUBLICIDADE_MODO_CHOICES %}
-                <option value="{{ valor }}" {% if item.publicidade_modo == valor %}selected{% endif %}>{{ rotulo }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <button class="btn btn-ds-ghost">Salvar publicidade</button>
-    </form>
-</div>
-<div class="ds-card p-4 mb-3">
-    <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
-        <h2 class="h6 mb-0">Recursos do portal</h2>
-        {% if legado %}<span class="ds-badge ds-badge--warn">Legado: acesso completo</span>{% endif %}
+<p class="app-back"><a href="{% url 'master_portais' %}"><i data-lucide="arrow-left"></i> Portais</a></p>
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="newspaper"></i> Portal · {{ item.cidade }}{% if item.estado %}/{{ item.estado }}{% endif %}</p>
+        <h1>{{ item.nome }}</h1>
+        <p>{{ item.slug }} · {{ item.host_previsto }}</p>
     </div>
-    <p class="small text-muted">Marque recursos extras para conceder a este portal além do plano {{ item.plano.nome|default:"atual" }}. O que já vem no plano aparece como incluído.</p>
-    <form method="post" action="{% url 'master_portal_acao' item.pk %}">
-        {% csrf_token %}
-        <input type="hidden" name="acao" value="recursos">
-        <div class="rec-grid">
-            {% for linha in matriz_recursos %}
-            <label class="rec-item{% if linha.no_plano %} is-plano{% endif %}">
-                <input type="checkbox" class="form-check-input" name="recursos_extras" value="{{ linha.recurso.codigo }}" {% if linha.extra %}checked{% endif %}{% if linha.no_plano %} disabled{% endif %}>
-                <span><strong>{{ linha.recurso.nome }}</strong><small>{% if linha.no_plano %}Incluído no plano{% else %}{{ linha.recurso.descricao }}{% endif %}</small></span>
-            </label>
+    <div class="mx-head__actions">
+        {% if item.status == 'ativo' %}<span class="ds-badge ds-badge--ok">{{ item.get_status_display }}</span>
+        {% elif item.status == 'bloqueado' %}<span class="ds-badge ds-badge--danger">{{ item.get_status_display }}</span>
+        {% else %}<span class="ds-badge ds-badge--muted">{{ item.get_status_display }}</span>{% endif %}
+        <a class="btn btn-contribuir btn-sm" href="{% portal_site_url item %}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i> Abrir site</a>
+        <a class="btn btn-ds-ghost btn-sm" href="{% portal_painel_url item %}" target="_blank" rel="noopener noreferrer"><i data-lucide="layout-dashboard"></i> Abrir painel</a>
+    </div>
+</header>
+
+<div class="mx-kpis mx-kpis--compact" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="mx-stat"><span>Notícias</span><strong>{{ n_noticias }}</strong><small>publicadas e rascunhos</small></div>
+    <div class="mx-stat"><span>Armazenamento</span><strong>{{ storage_mb }} MB</strong><small>mídia do portal</small></div>
+    <div class="mx-stat"><span>Plano</span><strong>{{ item.plano.nome|default:"—" }}</strong><small>{% if legado %}legado · acesso completo{% else %}{{ item.get_pagamento_status_display }}{% endif %}</small></div>
+    <div class="mx-stat"><span>Status</span><strong>{{ item.get_status_display }}</strong><small>equipe: {{ membros|length }}</small></div>
+</div>
+
+<div class="dash-grid">
+    <div class="dash-col-7 d-grid gap-3" style="align-content:start">
+        <section class="ds-card mx-panel">
+            <div class="mx-panel__head"><div><h2>Ações (não apagam conteúdo)</h2><p>Bloquear tira o portal do ar sem apagar nada; reativar devolve tudo como estava.</p></div></div>
+            <form method="post" action="{% url 'master_portal_acao' item.pk %}" class="d-flex flex-wrap gap-2 mb-3">
+                {% csrf_token %}
+                {% if item.status == 'ativo' %}
+                <button class="btn btn-outline-danger" name="acao" value="bloquear" data-confirm="Bloquear este portal? O conteúdo será preservado." onclick="return confirm('Bloquear este portal? O conteúdo será preservado.');"><i data-lucide="ban"></i> Bloquear</button>
+                {% else %}
+                <button class="btn btn-contribuir" name="acao" value="reativar"><i data-lucide="circle-play"></i> Reativar</button>
+                {% endif %}
+            </form>
+            <div class="row g-3">
+                <form method="post" action="{% url 'master_portal_acao' item.pk %}" class="col-md-6">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="plano">
+                    <label class="form-label small mb-1" for="plano_id">Alterar plano</label>
+                    <div class="d-flex gap-2">
+                        <select id="plano_id" name="plano_id" class="form-select">
+                            {% for pl in planos %}
+                            <option value="{{ pl.pk }}" {% if item.plano_id == pl.pk %}selected{% endif %}>{{ pl.nome }} — R$ {{ pl.preco_mensal }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-ds-ghost text-nowrap">Salvar plano</button>
+                    </div>
+                </form>
+                <form method="post" action="{% url 'master_portal_acao' item.pk %}" class="col-md-6">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="publicidade">
+                    <label class="form-label small mb-1" for="publicidade_modo">Publicidade deste portal</label>
+                    <div class="d-flex gap-2">
+                        <select id="publicidade_modo" name="publicidade_modo" class="form-select">
+                            {% for valor, rotulo in item.PUBLICIDADE_MODO_CHOICES %}
+                            <option value="{{ valor }}" {% if item.publicidade_modo == valor %}selected{% endif %}>{{ rotulo }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-ds-ghost text-nowrap">Salvar publicidade</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="ds-card mx-panel">
+            <div class="mx-panel__head">
+                <div><h2>Recursos do portal</h2><p>Marque recursos extras para conceder a este portal além do plano {{ item.plano.nome|default:"atual" }}. O que já vem no plano aparece como incluído.</p></div>
+                {% if legado %}<span class="ds-badge ds-badge--warn">Legado: acesso completo</span>{% endif %}
+            </div>
+            <form method="post" action="{% url 'master_portal_acao' item.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="recursos">
+                <div class="rec-grid">
+                    {% for linha in matriz_recursos %}
+                    <label class="rec-item{% if linha.no_plano %} is-plano{% endif %}">
+                        <input type="checkbox" class="form-check-input" name="recursos_extras" value="{{ linha.recurso.codigo }}" {% if linha.extra %}checked{% endif %}{% if linha.no_plano %} disabled{% endif %}>
+                        <span><strong>{{ linha.recurso.nome }}</strong><small>{% if linha.no_plano %}Incluído no plano{% else %}{{ linha.recurso.descricao }}{% endif %}</small></span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <button class="btn btn-ds-ghost mt-3">Salvar recursos extras</button>
+            </form>
+        </section>
+    </div>
+
+    <div class="dash-col-5 d-grid gap-3" style="align-content:start">
+        <section class="ds-card mx-panel">
+            <div class="mx-panel__head"><div><h2>Cliente e assinatura</h2></div></div>
+            <dl class="dl-list">
+                <div><dt>Cliente</dt><dd>{% if item.cliente %}<a href="{% url 'master_cliente' item.cliente.pk %}">{{ item.cliente.nome }}</a>{% else %}{{ item.cliente_nome|default:"—" }}{% endif %}</dd></div>
+                <div><dt>E-mail</dt><dd class="mx-truncate">{{ item.cliente.email|default:item.cliente_email|default:"—" }}</dd></div>
+                {% if assinatura %}
+                <div><dt>Assinatura</dt><dd>{{ assinatura.get_status_display }}</dd></div>
+                <div><dt>Pedido</dt><dd><code>{{ assinatura.kiwify_order_id|default:"—" }}</code></dd></div>
+                <div><dt>Próxima cobrança</dt><dd>{{ assinatura.proximo_vencimento|date:"d/m/Y H:i"|default:"—" }}</dd></div>
+                {% endif %}
+            </dl>
+            {% if not assinatura %}<p class="mb-0 mt-3 small text-muted">Sem assinatura Kiwify (cortesia/legado).</p>{% endif %}        </section>
+
+        <section class="ds-card mx-panel">
+            <div class="mx-panel__head"><div><h2>Domínio próprio</h2><p>Aponte o DNS do domínio do cliente para a plataforma antes de salvar. Sem o recurso “Domínio próprio”, o domínio redireciona para {{ item.host_previsto }}.</p></div></div>
+            <form method="post" action="{% url 'master_portal_acao' item.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="dominio">
+                <label class="form-label small mb-1" for="custom_domain">Domínio</label>
+                <div class="d-flex gap-2">
+                    <input id="custom_domain" name="custom_domain" class="form-control" value="{{ item.custom_domain }}" placeholder="www.seujornal.com.br">
+                    <button class="btn btn-ds-ghost text-nowrap">Salvar domínio</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="ds-card mx-panel">
+            <div class="mx-panel__head"><div><h2>Equipe</h2></div><span class="ds-badge ds-badge--muted">{{ membros|length }}</span></div>
+            {% for m in membros %}
+            <div class="mx-result"><span class="ui-avatar" style="width:26px;height:26px;font-size:.7rem">{{ m.usuario.username|slice:":1" }}</span><strong>{{ m.usuario.username }}</strong> <span>— {{ m.get_papel_display }}</span></div>
+            {% empty %}
+            <p class="text-muted mb-0">Sem membros</p>
             {% endfor %}
-        </div>
-        <button class="btn btn-ds-ghost mt-3">Salvar recursos extras</button>
-    </form>
-</div>
-<div class="ds-card p-4 mb-3">
-    <h2 class="h6">Domínio próprio</h2>
-    <p class="small text-muted mb-2">Aponte o DNS do domínio do cliente para a plataforma antes de salvar. Sem o recurso “Domínio próprio”, o domínio redireciona para {{ item.host_previsto }}.</p>
-    <form method="post" action="{% url 'master_portal_acao' item.pk %}" class="d-flex flex-wrap gap-2 align-items-end">
-        {% csrf_token %}
-        <input type="hidden" name="acao" value="dominio">
-        <div class="flex-grow-1" style="max-width: 26rem">
-            <label class="form-label small mb-1" for="custom_domain">Domínio</label>
-            <input id="custom_domain" name="custom_domain" class="form-control" value="{{ item.custom_domain }}" placeholder="www.seujornal.com.br">
-        </div>
-        <button class="btn btn-ds-ghost">Salvar domínio</button>
-    </form>
-</div>
-<div class="ds-card p-4">
-    <h2 class="h6">Equipe</h2>
-    {% for m in membros %}
-    <div class="py-2 border-bottom">{{ m.usuario.username }} — {{ m.get_papel_display }}</div>
-    {% empty %}
-    <p class="text-muted mb-0">Sem membros</p>
-    {% endfor %}
+        </section>
+    </div>
 </div>
 {% endblock %}

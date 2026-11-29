@@ -1,35 +1,53 @@
 {% extends "plataforma/app/base.html" %}
 {% block title %}Busca{% endblock %}
 {% block heading %}Busca{% endblock %}
+{% block subheading %}Comando · clientes, portais, pedidos e usuários{% endblock %}
 {% block content %}
-<form class="app-toolbar" method="get">
-    <input class="form-control" name="q" value="{{ q }}" placeholder="Nome, e-mail, usuário, domínio, pedido" style="max-width:22rem">
-    <button class="btn btn-ds-ghost">Buscar</button>
+{% include "plataforma/master/_page_head.html" with icone="search" secao="Comando" titulo="Busca global" texto="Encontre clientes, portais, pedidos da Kiwify e usuários de uma vez. Atalho: tecla / em qualquer página do Master." %}
+
+<form class="mx-filters" method="get" role="search">
+    <label class="mx-filters__search" style="max-width:none"><i data-lucide="search"></i><span class="ui-sr">Termo de busca</span>
+        <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Nome, e-mail, usuário, domínio, pedido" autofocus>
+    </label>
+    <button class="btn btn-contribuir">Buscar</button>
 </form>
 {% if q and q|length < 2 %}
 <p class="text-muted">Digite pelo menos 2 caracteres.</p>
 {% endif %}
 {% if q|length >= 2 %}
-<h2 class="h6 mt-4">Clientes</h2>
-{% for c in clientes %}
-<div class="ds-card p-3 mb-2"><a href="{% url 'master_cliente' c.pk %}">{{ c.nome }}</a> · {{ c.email }}</div>
-{% empty %}<p class="text-muted">Nenhum cliente.</p>{% endfor %}
-<h2 class="h6 mt-4">Portais</h2>
-{% for p in portais %}
-<div class="ds-card p-3 mb-2"><a href="{% url 'master_portal' p.pk %}">{{ p.nome }}</a> · {{ p.slug }} {% if p.custom_domain %}· {{ p.custom_domain }}{% endif %}</div>
-{% empty %}<p class="text-muted">Nenhum portal.</p>{% endfor %}
-<h2 class="h6 mt-4">Assinaturas / pedidos</h2>
-{% for a in assinaturas %}
-<div class="ds-card p-3 mb-2">
-    <a href="{% url 'master_cliente' a.cliente_id %}">{{ a.cliente.email }}</a>
-    · pedido {{ a.kiwify_order_id|default:"—" }}
-    · assinatura {{ a.kiwify_subscription_id|default:"—" }}
-    · <a href="{% url 'master_portal' a.portal_id %}">{{ a.portal.slug }}</a>
+<div class="dash-grid">
+    <section class="ds-card mx-panel dash-col-6 mx-result-group">
+        <h2><i data-lucide="users"></i> Clientes <span class="ds-badge ds-badge--muted">{{ clientes|length }}</span></h2>
+        {% for c in clientes %}
+        <a class="mx-result" href="{% url 'master_cliente' c.pk %}"><i data-lucide="user"></i><strong>{{ c.nome }}</strong> <span>· {{ c.email }}</span><span class="ms-auto"><i data-lucide="chevron-right"></i></span></a>
+        {% empty %}<p class="text-muted small mb-0">Nenhum cliente.</p>{% endfor %}
+    </section>
+    <section class="ds-card mx-panel dash-col-6 mx-result-group">
+        <h2><i data-lucide="newspaper"></i> Portais <span class="ds-badge ds-badge--muted">{{ portais|length }}</span></h2>
+        {% for p in portais %}
+        <a class="mx-result" href="{% url 'master_portal' p.pk %}"><i data-lucide="globe"></i><strong>{{ p.nome }}</strong> <span>· {{ p.slug }} {% if p.custom_domain %}· {{ p.custom_domain }}{% endif %}</span><span class="ms-auto"><i data-lucide="chevron-right"></i></span></a>
+        {% empty %}<p class="text-muted small mb-0">Nenhum portal.</p>{% endfor %}
+    </section>
+    <section class="ds-card mx-panel dash-col-6 mx-result-group">
+        <h2><i data-lucide="receipt"></i> Assinaturas / pedidos <span class="ds-badge ds-badge--muted">{{ assinaturas|length }}</span></h2>
+        {% for a in assinaturas %}
+        <div class="mx-result">
+            <i data-lucide="receipt"></i>
+            <span><a href="{% url 'master_cliente' a.cliente_id %}">{{ a.cliente.email }}</a>
+            · pedido {{ a.kiwify_order_id|default:"—" }}
+            · assinatura {{ a.kiwify_subscription_id|default:"—" }}
+            · <a href="{% url 'master_portal' a.portal_id %}">{{ a.portal.slug }}</a></span>
+        </div>
+        {% empty %}<p class="text-muted small mb-0">Nenhuma assinatura.</p>{% endfor %}
+    </section>
+    <section class="ds-card mx-panel dash-col-6 mx-result-group">
+        <h2><i data-lucide="user-cog"></i> Usuários <span class="ds-badge ds-badge--muted">{{ usuarios|length }}</span></h2>
+        {% for u in usuarios %}
+        <div class="mx-result"><i data-lucide="user"></i><strong>{{ u.username }}</strong> <span>· {{ u.email }}</span></div>
+        {% empty %}<p class="text-muted small mb-0">Nenhum usuário.</p>{% endfor %}
+    </section>
 </div>
-{% empty %}<p class="text-muted">Nenhuma assinatura.</p>{% endfor %}
-<h2 class="h6 mt-4">Usuários</h2>
-{% for u in usuarios %}
-<div class="ds-card p-3 mb-2">{{ u.username }} · {{ u.email }}</div>
-{% empty %}<p class="text-muted">Nenhum usuário.</p>{% endfor %}
+{% elif not q %}
+<div class="ds-card empty-state"><i data-lucide="search"></i><p class="empty-title">O que você procura?</p><p>Digite um nome, e-mail, slug de portal, domínio ou número de pedido.</p></div>
 {% endif %}
 {% endblock %}
