@@ -108,7 +108,7 @@
             trilha.replaceChildren(...itens.map(criarItem));
             const urgente = Boolean(itens[0] && itens[0].urgente);
             faixa.classList.toggle('faixa--urgente', urgente);
-            if (rotulo) rotulo.textContent = urgente ? 'Urgente' : 'Agora';
+            if (rotulo) rotulo.textContent = 'Agora';
             montarLoop();
         } catch (e) { /* rede instável: tenta no próximo ciclo */ }
     }

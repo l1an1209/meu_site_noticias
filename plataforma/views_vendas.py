@@ -33,6 +33,20 @@ class PaginaHomeSaaSView(CommercialAnalyticsMixin, TemplateView):
         ctx['product_name'] = 'PortalUP'
         ctx['planos_venda'] = Plano.objects.filter(ativo=True).exclude(preco_mensal=0)
         ctx['plano_gratuito'] = Plano.objects.filter(ativo=True, codigo='gratuito').first()
+        from plataforma.recursos import CATALOGO, plano_minimo_com
+        from plataforma.temas import TEMAS
+        ctx['catalogo_recursos'] = CATALOGO
+        ctx['temas'] = TEMAS
+        plano_temas = plano_minimo_com('temas_premium')
+        ctx['plano_temas_premium'] = plano_temas.nome if plano_temas else ''
+        ctx['planos_vitrine'] = ([ctx['plano_gratuito']] if ctx['plano_gratuito'] else []) + list(ctx['planos_venda'])
+        recursos = []
+        for recurso in CATALOGO:
+            if recurso.codigo == 'suporte_prioritario':
+                continue
+            minimo = plano_minimo_com(recurso.codigo)
+            recursos.append({'recurso': recurso, 'plano': minimo.nome if minimo else ''})
+        ctx['recursos_vitrine'] = recursos
         return ctx
 
 
