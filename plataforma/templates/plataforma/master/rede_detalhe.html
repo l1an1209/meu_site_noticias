@@ -21,7 +21,8 @@
         <div class="small mb-2" data-geo-classificacao>
             <strong>Classificação geográfica automática:</strong>
             {{ g.abrangencia|capfirst }}{% if g.estado %} · {{ g.estado }}{% endif %}{% if g.cidade %} · {{ g.cidade }}{% endif %}{% if g.regiao %} · {{ g.regiao }}{% endif %}
-            · confiança {% widthratio g.confianca 1 100 %}%{% if not g.confiavel %} <span class="ds-badge ds-badge--warn">decisão manual</span>{% endif %}
+            · confiança {% widthratio g.confianca 1 100 %}%{% if not g.confiavel %} <span class="ds-badge ds-badge--warn">revisão editorial</span>{% endif %}
+            {% if g.revisao %}<br><strong>{{ g.revisao }}</strong>{% endif %}
             {% if g.evidencias %}<br><span class="text-muted">Evidências: {{ g.evidencias|join:"; "|truncatechars:300 }}</span>{% endif %}
         </div>
         {% endif %}{% endwith %}

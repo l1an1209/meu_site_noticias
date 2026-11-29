@@ -112,9 +112,11 @@ def destinos_automaticos(central):
         NoticiaCentral.objects.filter(pk=central.pk).update(geo_classificacao=dados)
     base = portais_rede_estadual()
     if not classe.confiavel:
+        motivo = f' Motivo: {classe.revisao}' if classe.revisao else ''
         return base.none(), (
-            'Não foi possível identificar com segurança o estado ou a abrangência desta notícia '
-            f'(confiança {int(classe.confianca * 100)}%). Informe a UF ou escolha os portais manualmente.'
+            'Revisão editorial necessária: não foi possível identificar com segurança o estado ou a '
+            f'abrangência desta notícia (confiança {int(classe.confianca * 100)}%).{motivo} '
+            'Informe a UF ou escolha os portais manualmente.'
         )
     escolhidos = [p.pk for p in base if any(mesmo_uf(p.estado, uf) for uf in classe.ufs_destino)]
     destinos = base.filter(pk__in=escolhidos).order_by('nome')
