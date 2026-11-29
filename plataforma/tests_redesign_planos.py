@@ -113,7 +113,8 @@ class MeuPlanoTests(TestCase):
         acoes = {item['plano'].codigo: item['acao'] for item in ctx['vitrine']}
         self.assertEqual(acoes['profissional'], ACAO_ATUAL)
         self.assertEqual(acoes['premium'], ACAO_SUPORTE)
-        self.assertEqual(acoes['gratuito'], ACAO_SUPORTE)
+        # Gratuito fora da vitrine não é oferecido a quem não está nele.
+        self.assertNotIn('gratuito', acoes)
         resp = self._get()
         self.assertNotContains(resp, reverse('pagina_checkout_plano', args=['premium']))
         self.assertContains(resp, 'Falar com o suporte')

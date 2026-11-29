@@ -33,18 +33,20 @@ class LandingTests(TestCase):
         self.assertIn('Telas reais', self.html)
 
     def test_cta_e_analytics_preservados(self):
-        self.assertIn(f'data-pup-event="click_subscribe" href="{reverse("app_comecar")}"', self.html)
+        self.assertIn('data-pup-event="click_subscribe"', self.html)
+        self.assertIn('data-pup-event="click_plan"', self.html)
         for codigo in ('basico', 'profissional', 'premium'):
             self.assertIn(reverse('pagina_checkout_plano', args=[codigo]), self.html)
         self.assertIn('saas-analytics.js', self.html)
         self.assertIn('fbevents.js', self.html)
 
     def test_planos_e_recursos_vem_do_banco_e_do_catalogo(self):
-        for plano in Plano.objects.filter(ativo=True).exclude(codigo='inicial'):
-            self.assertIn(f'<h3>{plano.nome}</h3>', self.html)
+        for plano in Plano.objects.filter(ativo=True, exibir_na_vitrine=True).exclude(codigo='inicial'):
+            self.assertIn(f'>{plano.nome}</h3>', self.html)
+        self.assertNotIn('id="plano-gratuito"', self.html)
         for recurso in CATALOGO:
             self.assertIn(recurso.nome, self.html)
-        self.assertIn(f'A partir do {plano_minimo_com("dominio_proprio").nome}', self.html)
+        self.assertRegex(self.html, rf'(A partir|Exclusivo) do {plano_minimo_com("dominio_proprio").nome}')
 
     def test_seo_basico(self):
         self.assertIn('<link rel="canonical"', self.html)

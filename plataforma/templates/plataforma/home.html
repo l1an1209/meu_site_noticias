@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     {% if seo_adsense_conta %}<meta name="google-adsense-account" content="{{ seo_adsense_conta }}">{% endif %}
     <title>PortalUP — Crie seu portal de notícias profissional</title>
-    <meta name="description" content="Crie seu próprio portal de notícias com layout de jornal, sua marca, painel de publicação, faixa de manchetes, SEO e planos que crescem com a sua redação. Comece grátis, sem cartão.">
+    <meta name="description" content="Tenha seu próprio portal de notícias com a sua marca, layouts de jornal, painel de publicação, SEO e equipe. Planos Start, Pro e Premium a partir de R$ {% with p=vitrine.itens.0 %}{{ p.reais }},{{ p.centavos }}{% endwith %} por mês.">
     <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}/">
-    <meta name="theme-color" content="#0b1220">
+    <meta name="theme-color" content="#06121a">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="PortalUP">
     <meta property="og:title" content="PortalUP — Crie seu portal de notícias profissional">
-    <meta property="og:description" content="Portal com a sua marca, layouts de jornal, painel de publicação e planos que crescem com a sua redação. Comece grátis.">
+    <meta property="og:description" content="Portal com a sua marca, layouts de jornal, painel de publicação e planos que crescem com a sua redação.">
     <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}/">
     <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/landing/portal-regional.webp' %}">
     <meta property="og:locale" content="pt_BR">
@@ -19,9 +19,11 @@
     {% include "noticias/partials/portalup_favicon.html" %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Source+Serif+4:opsz,wght@8..60,600..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,600..700;1,8..60,600..700&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="{% static 'img/landing/portal-regional.webp' %}" type="image/webp">
     <link rel="stylesheet" href="{% static_v 'css/landing.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/planos.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/site.css' %}">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -30,431 +32,421 @@
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
         "description": "Plataforma para criar e administrar portais de notícias com marca própria.",
-        "offers": [{% for plano in planos_vitrine %}
-            {"@type": "Offer", "name": "{{ plano.nome|escapejs }}", "price": "{{ plano.preco_mensal|stringformat:'.2f' }}", "priceCurrency": "BRL"}{% if not forloop.last %},{% endif %}{% endfor %}
+        "offers": [{% for item in vitrine.itens %}
+            {"@type": "Offer", "name": "{{ item.plano.nome|escapejs }}", "price": "{{ item.reais }}.{{ item.centavos }}", "priceCurrency": "BRL"}{% if not forloop.last %},{% endif %}{% endfor %}
         ]
     }
     </script>
     {% include "noticias/partials/meta_pixel.html" %}
 </head>
-<body class="home-saas lp">
+<body class="home-saas lp up">
 <a class="lp-skip" href="#conteudo">Pular para o conteúdo</a>
 
-<header class="lp-nav" data-lp-nav>
-    <div class="lp-wrap lp-nav__inner">
-        <a class="lp-logo" href="{% url 'index' %}" aria-label="PortalUP, página inicial">
-            <span class="lp-logo__mark" aria-hidden="true">UP</span><span>PortalUP</span>
-        </a>
-        <nav class="lp-nav__links" aria-label="Principal">
-            <a href="#temas">Temas</a>
-            <a href="#painel">Painel</a>
-            <a href="#recursos">Recursos</a>
-            <a href="#planos">Planos</a>
-            <a href="#faq">Dúvidas</a>
-        </nav>
-        <div class="lp-nav__actions">
-            <a class="lp-btn lp-btn--ghost lp-nav__entrar" href="{% url 'entrar' %}">Entrar</a>
-            <a class="lp-btn lp-btn--primary" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}">Criar meu portal</a>
-            <button class="lp-nav__toggle" type="button" aria-expanded="false" aria-controls="lpMenu" aria-label="Abrir menu" data-lp-toggle>
-                <span></span><span></span><span></span>
-            </button>
-        </div>
-    </div>
-    <nav class="lp-menu" id="lpMenu" aria-label="Menu" hidden>
-        <a href="#temas">Temas</a>
-        <a href="#painel">Painel</a>
-        <a href="#recursos">Recursos</a>
-        <a href="#planos">Planos</a>
-        <a href="#faq">Dúvidas</a>
-        <a href="{% url 'entrar' %}">Entrar</a>
-    </nav>
-</header>
+{% include "plataforma/partials/site_nav.html" with na_home=True %}
 
 <main id="conteudo">
 
-<!-- ===================================================== Hero -->
-<section class="lp-hero" aria-labelledby="lp-hero-titulo">
-    <div class="lp-hero__bg" aria-hidden="true"></div>
-    <div class="lp-wrap lp-hero__grid">
-        <div class="lp-hero__copy">
-            <p class="lp-eyebrow"><span class="lp-eyebrow__dot" aria-hidden="true"></span> Plataforma de portais de notícias</p>
-            <h1 id="lp-hero-titulo" class="lp-display">Seu portal de notícias, <em>profissional</em> desde a primeira manchete.</h1>
-            <p class="lp-lead">Crie seu próprio portal de notícias. Escolha um layout de jornal, aplique a sua marca e publique pelo painel, no computador ou no celular. Quando a redação crescer, o plano cresce junto.</p>
-            <div class="lp-hero__cta">
-                <a class="lp-btn lp-btn--primary lp-btn--lg" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}">Criar meu portal grátis</a>
-                <a class="lp-btn lp-btn--light lp-btn--lg" href="#planos">Ver planos</a>
+{# ===================================================== Hero #}
+<section class="up-hero" aria-labelledby="up-hero-titulo">
+    <div class="up-hero__glow" aria-hidden="true"></div>
+    <div class="up-hero__grid-bg" aria-hidden="true"></div>
+    <div class="up-wrap up-hero__inner">
+        <div class="up-hero__copy">
+            <p class="up-pill"><span class="up-pill__dot" aria-hidden="true"></span> Plataforma de portais de notícias</p>
+            <h1 id="up-hero-titulo" class="up-hero__title">Seu portal de notícias, <em>com a sua marca</em>, no ar sem programar.</h1>
+            <p class="up-hero__lead">Layouts de jornal, painel de publicação, SEO e equipe editorial em uma plataforma só. Você escreve; o PortalUP cuida do site, da segurança e da tecnologia.</p>
+            <div class="up-hero__cta">
+                <a class="up-btn up-btn--primary up-btn--lg" href="#planos" data-pup-event="click_subscribe">Escolher meu plano <i data-lucide="arrow-right"></i></a>
+                <a class="up-btn up-btn--glass up-btn--lg" href="#produto"><i data-lucide="play-circle"></i> Ver o produto</a>
             </div>
-            <ul class="lp-hero__facts">
-                <li><i data-lucide="check"></i> Plano gratuito, sem cartão</li>
-                <li><i data-lucide="check"></i> Sem instalar nada</li>
-                <li><i data-lucide="check"></i> Sua marca e suas cores</li>
+            <ul class="up-hero__facts">
+                {% with p=vitrine.itens.0 %}{% if p %}<li><i data-lucide="tag"></i> A partir de R$ {{ p.reais }},{{ p.centavos }}/mês</li>{% endif %}{% endwith %}
+                <li><i data-lucide="shield-check"></i> Pagamento seguro pela Kiwify</li>
+                <li><i data-lucide="refresh-ccw"></i> Mude de plano sem perder conteúdo</li>
             </ul>
         </div>
-        <div class="lp-hero__stage">
-            <figure class="lp-browser lp-browser--site">
-                <div class="lp-browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>noticias-da-cidade.portalnoticias.com.br</em></div>
+
+        <div class="up-hero__stage" aria-label="Telas reais da plataforma">
+            <figure class="up-frame up-frame--site">
+                <div class="up-frame__bar" aria-hidden="true"><span></span><span></span><span></span><em><i data-lucide="lock"></i> sua-cidade.portalnoticias.com.br</em></div>
                 <img src="{% static 'img/landing/portal-regional.webp' %}" width="956" height="744" alt="Página inicial de um portal no tema Regional: marca centralizada, faixa de manchetes e destaque com foto." fetchpriority="high">
             </figure>
-            <figure class="lp-browser lp-browser--app">
-                <div class="lp-browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>Painel do portal</em></div>
+            <figure class="up-frame up-frame--app">
+                <div class="up-frame__bar" aria-hidden="true"><span></span><span></span><span></span><em>Painel do portal</em></div>
                 <img src="{% static 'img/landing/painel.webp' %}" width="1310" height="620" alt="Painel do portal com atalhos de publicação, indicadores e atividade recente." loading="lazy">
             </figure>
-            <div class="lp-chip lp-chip--live" aria-hidden="true"><span class="lp-chip__pulse"></span> Faixa de manchetes ao vivo</div>
-            <p class="lp-caption">Telas reais da plataforma, com conteúdo de exemplo.</p>
+            <div class="up-float up-float--live" aria-hidden="true"><span class="up-float__pulse"></span> Faixa de manchetes ao vivo</div>
+            <div class="up-float up-float--seo" aria-hidden="true"><i data-lucide="search-check"></i><span><strong>SEO pronto</strong><small>Sitemap e dados estruturados</small></span></div>
         </div>
     </div>
-</section>
 
-<!-- ===================================================== Faixa de capacidades -->
-<section class="lp-strip" aria-label="O que vem em todo portal">
-    <div class="lp-wrap lp-strip__list">
-        <span><i data-lucide="layout-template"></i> {{ temas|length }} layouts de jornal</span>
-        <span><i data-lucide="pen-line"></i> Painel de publicação</span>
-        <span><i data-lucide="radio"></i> Faixa de manchetes</span>
-        <span><i data-lucide="search-check"></i> SEO de cada portal</span>
-        <span><i data-lucide="smartphone"></i> Pronto para celular</span>
+    {% if numeros.portais_no_ar %}
+    <div class="up-wrap">
+        <dl class="up-proof" aria-label="A plataforma hoje">
+            <div><dt>Portais no ar</dt><dd>{{ numeros.portais_no_ar }}</dd></div>
+            {% if numeros.estados %}<div><dt>Estados com portal</dt><dd>{{ numeros.estados }}</dd></div>{% endif %}
+            {% if numeros.noticias_publicadas %}<div><dt>Notícias publicadas</dt><dd>{{ numeros.noticias_publicadas }}</dd></div>{% endif %}
+            <div><dt>Layouts de jornal</dt><dd>{{ temas|length }}</dd></div>
+        </dl>
+        <p class="up-proof__note">Números atuais da própria plataforma.</p>
     </div>
+    {% endif %}
 </section>
 
-<!-- ===================================================== Para quem -->
-<section class="lp-section" id="para-quem" aria-labelledby="lp-quem-titulo">
-    <div class="lp-wrap">
-        <header class="lp-head">
-            <p class="lp-kicker">Para quem informa</p>
-            <h2 id="lp-quem-titulo" class="lp-display lp-h2">Um portal com cara de veículo, sem montar o sistema do zero.</h2>
+{# ===================================================== Produto (vitrine com abas) #}
+<section class="up-section" id="produto" aria-labelledby="up-produto-titulo">
+    <div class="up-wrap">
+        <header class="up-head up-head--center">
+            <p class="up-kicker">O produto</p>
+            <h2 id="up-produto-titulo" class="up-h2">Um site de jornal e uma redação digital, prontos para usar.</h2>
+            <p class="up-head__sub">O leitor vê um portal profissional. Você trabalha em um painel simples, no computador ou no celular.</p>
         </header>
-        <div class="lp-audience">
-            <article class="lp-card lp-reveal">
-                <span class="lp-card__icon"><i data-lucide="map-pin"></i></span>
-                <h3>Portais de cidade e região</h3>
-                <p>Layout de portal regional, editorias, mais lidas e manchetes urgentes destacadas para quem acompanha a cidade.</p>
+        <div class="up-showcase" data-lp-tabs>
+            <div class="up-showcase__tabs" role="tablist" aria-label="Telas do produto">
+                <button role="tab" id="tab-site" aria-controls="painel-site" aria-selected="true" class="is-active" type="button"><i data-lucide="globe"></i><span><strong>O portal</strong><small>O que o leitor vê</small></span></button>
+                <button role="tab" id="tab-painel" aria-controls="painel-painel" aria-selected="false" tabindex="-1" type="button"><i data-lucide="pen-line"></i><span><strong>Publicação</strong><small>Notícias em minutos</small></span></button>
+                <button role="tab" id="tab-marca" aria-controls="painel-marca" aria-selected="false" tabindex="-1" type="button"><i data-lucide="palette"></i><span><strong>Sua marca</strong><small>Logo, cores e layout</small></span></button>
+                <button role="tab" id="tab-audiencia" aria-controls="painel-audiencia" aria-selected="false" tabindex="-1" type="button"><i data-lucide="chart-column"></i><span><strong>Audiência</strong><small>Quem lê e de onde vem</small></span></button>
+            </div>
+            <div class="up-showcase__stage">
+                <figure class="up-frame" role="tabpanel" id="painel-site" aria-labelledby="tab-site">
+                    <div class="up-frame__bar" aria-hidden="true"><span></span><span></span><span></span><em>Portal no tema Regional</em></div>
+                    <img src="{% static 'img/landing/portal-regional.webp' %}" width="956" height="744" loading="lazy" alt="Portal no tema Regional com faixa de manchetes, destaque e mais lidas.">
+                    <figcaption>Faixa de manchetes, destaque com foto, editorias e mais lidas — com o nome, o logo e as cores do seu portal.</figcaption>
+                </figure>
+                <figure class="up-frame" role="tabpanel" id="painel-painel" aria-labelledby="tab-painel" hidden>
+                    <div class="up-frame__bar" aria-hidden="true"><span></span><span></span><span></span><em>Painel</em></div>
+                    <img src="{% static 'img/landing/painel.webp' %}" width="1310" height="620" loading="lazy" alt="Painel com botão de nova notícia, indicadores e atividade recente.">
+                    <figcaption>Escreva, escolha a editoria, adicione foto, vídeo e galeria e publique. Destaque na capa e selo de urgente por 12 horas.</figcaption>
+                </figure>
+                <figure class="up-frame" role="tabpanel" id="painel-marca" aria-labelledby="tab-marca" hidden>
+                    <div class="up-frame__bar" aria-hidden="true"><span></span><span></span><span></span><em>Personalização</em></div>
+                    <img src="{% static 'img/landing/painel-personalizacao.webp' %}" width="1310" height="620" loading="lazy" alt="Tela de Personalização com identidade, marca, cores, layout e prévia ao vivo do portal.">
+                    <figcaption>Nome, logo, ícone e cores com prévia ao vivo. Troque o layout quando quiser, sem perder nenhuma notícia.</figcaption>
+                </figure>
+                <figure class="up-frame" role="tabpanel" id="painel-audiencia" aria-labelledby="tab-audiencia" hidden>
+                    <div class="up-frame__bar" aria-hidden="true"><span></span><span></span><span></span><em>Audiência</em></div>
+                    <img src="{% static 'img/landing/painel-audiencia.webp' %}" width="1310" height="620" loading="lazy" alt="Tela de Audiência com visualizações por dia, origem e dispositivo dos leitores.">
+                    <figcaption>Visualizações, visitas, origem e dispositivo dos leitores, sem guardar o IP de ninguém.{% if vitrine.minimos.estatisticas %} A partir do {{ vitrine.minimos.estatisticas.nome }}.{% endif %}</figcaption>
+                </figure>
+            </div>
+        </div>
+        <p class="up-caption">Telas reais da plataforma, com conteúdo de exemplo.</p>
+    </div>
+</section>
+
+{# ===================================================== Para quem #}
+<section class="up-section up-section--tint" id="para-quem" aria-labelledby="up-quem-titulo">
+    <div class="up-wrap">
+        <header class="up-head">
+            <p class="up-kicker">Para quem informa</p>
+            <h2 id="up-quem-titulo" class="up-h2">Feito para quem vive de notícia.</h2>
+        </header>
+        <div class="up-audience">
+            <article class="up-card lp-reveal">
+                <span class="up-card__icon"><i data-lucide="feather"></i></span>
+                <h3>Jornalistas e criadores</h3>
+                <p>Seu nome em um portal próprio, com cara de veículo. Publique do celular, mostre seu trabalho e construa audiência fora das redes sociais.</p>
+                <ul class="up-ticks"><li>Portal no ar sem programar</li><li>Publicação pelo celular</li><li>SEO para aparecer no Google</li></ul>
             </article>
-            <article class="lp-card lp-reveal">
-                <span class="lp-card__icon"><i data-lucide="feather"></i></span>
-                <h3>Jornalistas independentes</h3>
-                <p>Comece no plano gratuito, publique do celular e tenha um site com a sua marca para mostrar o seu trabalho.</p>
+            <article class="up-card lp-reveal">
+                <span class="up-card__icon"><i data-lucide="radio-tower"></i></span>
+                <h3>Veículos de comunicação</h3>
+                <p>Rádios, TVs, jornais e portais regionais com equipe editorial, vídeos, galerias e espaços para os anunciantes da região.</p>
+                <ul class="up-ticks"><li>Editores, autores e moderadores</li><li>Envios de leitores com aprovação</li><li>Publicidade própria{% if vitrine.minimos.publicidade_propria %} ({{ vitrine.minimos.publicidade_propria.nome }}){% endif %}</li></ul>
             </article>
-            <article class="lp-card lp-reveal">
-                <span class="lp-card__icon"><i data-lucide="radio-tower"></i></span>
-                <h3>Rádios, TVs e veículos locais</h3>
-                <p>Um portal de notícias para o seu veículo, com vídeos, galerias e espaços para anunciantes da sua região.</p>
-            </article>
-            <article class="lp-card lp-reveal">
-                <span class="lp-card__icon"><i data-lucide="users"></i></span>
-                <h3>Redações com equipe</h3>
-                <p>Editores, autores e moderadores com permissões próprias, envios da comunidade e audiência no painel.</p>
+            <article class="up-card lp-reveal">
+                <span class="up-card__icon"><i data-lucide="building-2"></i></span>
+                <h3>Empresas e instituições</h3>
+                <p>Associações, prefeituras, cooperativas e empresas que precisam de um canal de notícias próprio, com a identidade da marca.</p>
+                <ul class="up-ticks"><li>Sua marca, sem o selo PortalUP</li><li>Domínio próprio{% if vitrine.minimos.dominio_proprio %} ({{ vitrine.minimos.dominio_proprio.nome }}){% endif %}</li><li>Conteúdo exclusivo para assinantes{% if vitrine.minimos.conteudo_exclusivo %} ({{ vitrine.minimos.conteudo_exclusivo.nome }}){% endif %}</li></ul>
             </article>
         </div>
     </div>
 </section>
 
-<!-- ===================================================== Temas -->
-<section class="lp-section lp-section--tint" id="temas" aria-labelledby="lp-temas-titulo">
-    <div class="lp-wrap">
-        <header class="lp-head lp-head--split">
+{# ===================================================== Layouts #}
+<section class="up-section" id="layouts" aria-labelledby="up-layouts-titulo">
+    <div class="up-wrap">
+        <header class="up-head up-head--split">
             <div>
-                <p class="lp-kicker">Temas</p>
-                <h2 id="lp-temas-titulo" class="lp-display lp-h2">Escolha o jeito do seu jornal.</h2>
+                <p class="up-kicker">Layouts</p>
+                <h2 id="up-layouts-titulo" class="up-h2">{{ temas|length }} jeitos de ser jornal.</h2>
             </div>
-            <p class="lp-head__aside">Todos os layouts usam o nome, o logo e as cores do seu portal. Troque quando quiser em Personalização, sem perder nenhuma notícia.</p>
+            <p class="up-head__aside">Todos usam o nome, o logo e as cores do seu portal. {{ temas_livres|join:" e " }} vêm em todos os planos; {{ temas_premium|join:", " }} são temas premium{% if plano_temas_premium %}, a partir do {{ plano_temas_premium }}{% endif %}.</p>
         </header>
-        <div class="lp-themes" data-lp-tabs>
-            <div class="lp-themes__tabs" role="tablist" aria-label="Layouts do site">
-                <button role="tab" id="tab-regional" aria-controls="painel-regional" aria-selected="true" class="is-active" type="button">
-                    <strong>Regional</strong><small>Todos os planos</small>
-                </button>
-                <button role="tab" id="tab-editorial" aria-controls="painel-editorial" aria-selected="false" tabindex="-1" type="button">
-                    <strong>Editorial</strong><small>{% if plano_temas_premium %}A partir do {{ plano_temas_premium }}{% else %}Premium{% endif %}</small>
-                </button>
-                <button role="tab" id="tab-revista" aria-controls="painel-revista" aria-selected="false" tabindex="-1" type="button">
-                    <strong>Revista</strong><small>{% if plano_temas_premium %}A partir do {{ plano_temas_premium }}{% else %}Premium{% endif %}</small>
-                </button>
-                <button role="tab" id="tab-agil" aria-controls="painel-agil" aria-selected="false" tabindex="-1" type="button">
-                    <strong>Ágil</strong><small>{% if plano_temas_premium %}A partir do {{ plano_temas_premium }}{% else %}Premium{% endif %}</small>
-                </button>
-            </div>
-            <div class="lp-themes__stage">
-                <figure class="lp-browser lp-themes__panel" role="tabpanel" id="painel-regional" aria-labelledby="tab-regional">
-                    <div class="lp-browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>Tema Regional</em></div>
-                    <img src="{% static 'img/landing/portal-regional.webp' %}" width="956" height="744" loading="lazy" alt="Tema Regional: marca centralizada, faixa de manchetes, destaque dividido em texto e foto e quatro manchetes em linha.">
-                    <figcaption>Destaque dividido em texto e foto, manchetes em linha, cards com editoria e mais lidas numeradas.</figcaption>
-                </figure>
-                <figure class="lp-browser lp-themes__panel" role="tabpanel" id="painel-editorial" aria-labelledby="tab-editorial" hidden>
-                    <div class="lp-browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>Tema Editorial</em></div>
-                    <img src="{% static 'img/landing/portal-editorial.webp' %}" width="956" height="744" loading="lazy" alt="Tema Editorial: cabeçalho de jornal tradicional com tipografia serifada e manchete em foto.">
-                    <figcaption>Tipografia de jornal, cabeçalho clássico e notícias em colunas com fios.</figcaption>
-                </figure>
-                <figure class="lp-browser lp-themes__panel" role="tabpanel" id="painel-revista" aria-labelledby="tab-revista" hidden>
-                    <div class="lp-browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>Tema Revista</em></div>
-                    <img src="{% static 'img/landing/portal-revista.webp' %}" width="956" height="744" loading="lazy" alt="Tema Revista: manchete com foto grande ocupando toda a largura.">
-                    <figcaption>Fotos grandes e cartões amplos, para cultura, turismo e estilo de vida.</figcaption>
-                </figure>
-                <figure class="lp-browser lp-themes__panel" role="tabpanel" id="painel-agil" aria-labelledby="tab-agil" hidden>
-                    <div class="lp-browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>Tema Ágil</em></div>
-                    <img src="{% static 'img/landing/portal-agil.webp' %}" width="956" height="744" loading="lazy" alt="Tema Ágil: lista compacta de últimas notícias com horário em destaque.">
-                    <figcaption>Lista compacta de últimas notícias com horário em destaque, para plantão.</figcaption>
-                </figure>
-            </div>
+        <div class="up-layouts">
+            <figure class="up-layout lp-reveal">
+                <div class="up-layout__img"><img src="{% static 'img/landing/portal-regional.webp' %}" width="956" height="744" loading="lazy" alt="Tema Regional: destaque dividido em texto e foto e manchetes em linha."></div>
+                <figcaption><strong>Regional</strong><span class="up-tag">Todos os planos</span><small>Destaque dividido em texto e foto, manchetes em linha e mais lidas numeradas.</small></figcaption>
+            </figure>
+            <figure class="up-layout lp-reveal">
+                <div class="up-layout__img"><img src="{% static 'img/landing/portal-editorial.webp' %}" width="956" height="744" loading="lazy" alt="Tema Editorial: cabeçalho de jornal tradicional e tipografia serifada."></div>
+                <figcaption><strong>Editorial</strong><span class="up-tag up-tag--premium">Premium{% if plano_temas_premium %} · {{ plano_temas_premium }}+{% endif %}</span><small>Tipografia de jornal, cabeçalho clássico e colunas por editoria.</small></figcaption>
+            </figure>
+            <figure class="up-layout lp-reveal">
+                <div class="up-layout__img"><img src="{% static 'img/landing/portal-revista.webp' %}" width="956" height="744" loading="lazy" alt="Tema Revista: manchete com foto grande em toda a largura."></div>
+                <figcaption><strong>Revista</strong><span class="up-tag up-tag--premium">Premium{% if plano_temas_premium %} · {{ plano_temas_premium }}+{% endif %}</span><small>Fotos grandes e cartões amplos, para cultura, turismo e estilo de vida.</small></figcaption>
+            </figure>
+            <figure class="up-layout lp-reveal">
+                <div class="up-layout__img"><img src="{% static 'img/landing/portal-agil.webp' %}" width="956" height="744" loading="lazy" alt="Tema Ágil: lista compacta de últimas notícias com horário."></div>
+                <figcaption><strong>Ágil</strong><span class="up-tag up-tag--premium">Premium{% if plano_temas_premium %} · {{ plano_temas_premium }}+{% endif %}</span><small>Lista compacta com horário em destaque, para plantão e hard news.</small></figcaption>
+            </figure>
         </div>
+        <p class="up-caption">Também disponível em todos os planos: o layout Clássico, com manchete em destaque, grade de notícias e barra lateral.</p>
     </div>
 </section>
 
-<!-- ===================================================== Painel -->
-<section class="lp-section" id="painel" aria-labelledby="lp-painel-titulo">
-    <div class="lp-wrap">
-        <header class="lp-head">
-            <p class="lp-kicker">O painel</p>
-            <h2 id="lp-painel-titulo" class="lp-display lp-h2">Tudo para publicar, cuidar da marca e entender quem lê.</h2>
+{# ===================================================== Recursos (bento) #}
+<section class="up-section up-section--dark" id="recursos" aria-labelledby="up-recursos-titulo">
+    <div class="up-wrap">
+        <header class="up-head up-head--center">
+            <p class="up-kicker up-kicker--light">Recursos</p>
+            <h2 id="up-recursos-titulo" class="up-h2">O que faz um portal parecer grande.</h2>
+            <p class="up-head__sub">A base vem em todos os planos. O restante você libera quando a redação crescer.</p>
         </header>
-
-        <div class="lp-feature lp-reveal">
-            <div class="lp-feature__copy">
-                <h3>Publique em minutos</h3>
-                <p>Escreva, escolha a editoria, adicione foto, vídeo e galeria e publique. A notícia entra no site e na faixa de manchetes na hora.</p>
-                <ul class="lp-list">
-                    <li><i data-lucide="check"></i> Editor com foto de capa, vídeo e galeria</li>
-                    <li><i data-lucide="check"></i> Destaque na capa e selo de <strong>urgente</strong> por 12 horas</li>
-                    <li><i data-lucide="check"></i> Categorias, mídias e atalhos de teclado (Ctrl K)</li>
-                </ul>
-            </div>
-            <figure class="lp-browser lp-feature__media">
-                <div class="lp-browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>Painel</em></div>
-                <img src="{% static 'img/landing/painel.webp' %}" width="1310" height="620" loading="lazy" alt="Painel com botão de nova notícia, indicadores e atividade recente.">
-            </figure>
-        </div>
-
-        <div class="lp-feature lp-feature--flip lp-reveal">
-            <div class="lp-feature__copy">
-                <h3>Sua marca, do seu jeito</h3>
-                <p>Nome, logo, ícone, cores e contatos em uma tela só, com prévia ao vivo do site enquanto você ajusta.</p>
-                <ul class="lp-list">
-                    <li><i data-lucide="check"></i> Prévia ao vivo de cores, nome e slogan</li>
-                    <li><i data-lucide="check"></i> Aviso quando as cores atrapalham a leitura</li>
-                    <li><i data-lucide="check"></i> Troca de layout sem perder conteúdo</li>
-                </ul>
-            </div>
-            <figure class="lp-browser lp-feature__media">
-                <div class="lp-browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>Personalização</em></div>
-                <img src="{% static 'img/landing/painel-personalizacao.webp' %}" width="1310" height="620" loading="lazy" alt="Tela de Personalização com abas de identidade, marca, cores e layout e a prévia ao vivo do portal.">
-            </figure>
-        </div>
-
-        <div class="lp-feature lp-reveal">
-            <div class="lp-feature__copy">
-                <h3>Saiba quem lê</h3>
-                <p>Visualizações, visitas, origem, dispositivo e as notícias mais lidas do seu portal, sem guardar o IP do leitor.</p>
-                <ul class="lp-list">
-                    <li><i data-lucide="check"></i> Períodos de 7, 30 e 90 dias</li>
-                    <li><i data-lucide="check"></i> Busca, redes sociais ou acesso direto</li>
-                    <li><i data-lucide="check"></i> Disponível a partir do plano pago de entrada</li>
-                </ul>
-            </div>
-            <figure class="lp-browser lp-feature__media">
-                <div class="lp-browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>Audiência</em></div>
-                <img src="{% static 'img/landing/painel-audiencia.webp' %}" width="1310" height="620" loading="lazy" alt="Tela de Audiência com gráfico de visualizações por dia, origem e dispositivo dos leitores.">
-            </figure>
-        </div>
-        <p class="lp-caption lp-caption--center">Telas reais do painel, com dados de exemplo.</p>
-    </div>
-</section>
-
-<!-- ===================================================== Recursos -->
-<section class="lp-section lp-section--dark" id="recursos" aria-labelledby="lp-recursos-titulo">
-    <div class="lp-wrap">
-        <header class="lp-head">
-            <p class="lp-kicker lp-kicker--light">Recursos</p>
-            <h2 id="lp-recursos-titulo" class="lp-display lp-h2">O que faz um portal parecer grande.</h2>
-            <p class="lp-head__sub">Uma parte vem em todos os planos. O restante você libera quando precisar.</p>
-        </header>
-        <div class="lp-features-grid">
-            <article class="lp-tile lp-reveal"><i data-lucide="radio"></i><h3>Faixa de manchetes</h3><p>Últimas notícias passando abaixo do menu, com selo de urgente, pausa e atualização automática.</p><span class="lp-tag">Todos os planos</span></article>
-            <article class="lp-tile lp-reveal"><i data-lucide="search-check"></i><h3>SEO de cada portal</h3><p>Sitemap, endereço canônico e dados estruturados próprios em cada portal.</p><span class="lp-tag">Todos os planos</span></article>
-            <article class="lp-tile lp-reveal"><i data-lucide="smartphone"></i><h3>Pronto para celular</h3><p>Site e painel responsivos. O leitor pode instalar o portal na tela inicial do celular.</p><span class="lp-tag">Todos os planos</span></article>
-            {% for item in recursos_vitrine %}
-            <article class="lp-tile lp-reveal"><i data-lucide="{{ item.recurso.icone }}"></i><h3>{{ item.recurso.nome }}</h3><p>{{ item.recurso.descricao }}</p>
-                {% if item.plano %}<span class="lp-tag lp-tag--plan">A partir do {{ item.plano }}</span>{% endif %}
+        <div class="up-bento">
+            <article class="up-tile up-tile--wide lp-reveal">
+                <i data-lucide="radio"></i>
+                <h3>Faixa de manchetes ao vivo</h3>
+                <p>Últimas notícias passando abaixo do menu, com selo de urgente, pausa e atualização automática. Dá ritmo de portal grande desde o primeiro dia.</p>
+                <span class="up-tag up-tag--light">Todos os planos</span>
             </article>
+            <article class="up-tile lp-reveal"><i data-lucide="search-check"></i><h3>SEO de cada portal</h3><p>Sitemap, sitemap de notícias, endereço canônico e dados estruturados próprios.</p><span class="up-tag up-tag--light">Todos os planos</span></article>
+            <article class="up-tile lp-reveal"><i data-lucide="smartphone"></i><h3>Pronto para celular</h3><p>Site e painel responsivos; o leitor pode instalar o portal na tela inicial.</p><span class="up-tag up-tag--light">Todos os planos</span></article>
+            <article class="up-tile lp-reveal"><i data-lucide="shield"></i><h3>Seguro e separado</h3><p>Cada portal com o seu conteúdo, equipe e audiência, isolados dos demais.</p><span class="up-tag up-tag--light">Todos os planos</span></article>
+            {% for linha in vitrine.linhas %}{% if True %}
+            <article class="up-tile lp-reveal">
+                <i data-lucide="{{ linha.recurso.icone }}"></i>
+                <h3>{{ linha.recurso.nome }}</h3>
+                <p>{{ linha.recurso.descricao }}</p>
+                {% if linha.minimo %}<span class="up-tag up-tag--brand">{% if linha.exclusivo %}Exclusivo do {{ linha.minimo.nome }}{% else %}A partir do {{ linha.minimo.nome }}{% endif %}</span>{% endif %}
+            </article>
+            {% endif %}{% endfor %}
+        </div>
+    </div>
+</section>
+
+{# ===================================================== Painel em detalhe #}
+<section class="up-section" id="painel" aria-labelledby="up-painel-titulo">
+    <div class="up-wrap">
+        <header class="up-head">
+            <p class="up-kicker">O painel</p>
+            <h2 id="up-painel-titulo" class="up-h2">Administrar o portal é tão simples quanto publicar.</h2>
+        </header>
+        <div class="up-split lp-reveal">
+            <div class="up-split__copy">
+                <h3>Publique em minutos</h3>
+                <p>Editor com foto de capa, vídeo e galeria. A notícia entra no site e na faixa de manchetes na hora.</p>
+                <ul class="up-list">
+                    <li><i data-lucide="check"></i> Destaque na capa e selo de <strong>urgente</strong> por 12 horas</li>
+                    <li><i data-lucide="check"></i> Categorias, biblioteca de mídia e atalhos (Ctrl K)</li>
+                    <li><i data-lucide="check"></i> Editores, autores e moderadores com permissões próprias{% if vitrine.minimos.equipe_editorial %} (a partir do {{ vitrine.minimos.equipe_editorial.nome }}){% endif %}</li>
+                </ul>
+            </div>
+            <figure class="up-frame"><div class="up-frame__bar" aria-hidden="true"><span></span><span></span><span></span><em>Painel</em></div><img src="{% static 'img/landing/painel.webp' %}" width="1310" height="620" loading="lazy" alt="Painel do portal com indicadores e atividade recente."></figure>
+        </div>
+        <div class="up-split up-split--flip lp-reveal">
+            <div class="up-split__copy">
+                <h3>Entenda quem lê</h3>
+                <p>Visualizações, visitas, origem (busca, redes sociais, direto) e dispositivo, em períodos de 7, 30 e 90 dias.</p>
+                <ul class="up-list">
+                    <li><i data-lucide="check"></i> Notícias mais lidas do período</li>
+                    <li><i data-lucide="check"></i> Sem guardar IP: respeito à privacidade do leitor</li>
+                    <li><i data-lucide="check"></i> Estatísticas{% if vitrine.minimos.estatisticas %} a partir do {{ vitrine.minimos.estatisticas.nome }}{% endif %}</li>
+                </ul>
+            </div>
+            <figure class="up-frame"><div class="up-frame__bar" aria-hidden="true"><span></span><span></span><span></span><em>Audiência</em></div><img src="{% static 'img/landing/painel-audiencia.webp' %}" width="1310" height="620" loading="lazy" alt="Gráfico de audiência por dia, origem e dispositivo."></figure>
+        </div>
+    </div>
+</section>
+
+{# ===================================================== Planos #}
+<section class="up-section up-section--pricing" id="planos" aria-labelledby="up-planos-titulo">
+    <div class="up-wrap">
+        <header class="up-head up-head--center">
+            <p class="up-kicker">Planos</p>
+            <h2 id="up-planos-titulo" class="up-h2">Escolha o plano da sua redação.</h2>
+            <p class="up-head__sub">Assinatura mensal, sem fidelidade. Preços, limites e recursos exatamente como o sistema aplica no seu portal.</p>
+        </header>
+
+        <div class="up-plans{% if vitrine.itens|length == 4 %} up-plans--4{% endif %}">
+            {% for item in vitrine.itens %}{% with plano=item.plano %}
+            <article class="up-plan{% if item.destaque %} up-plan--featured{% endif %}{% if item.gratuito %} up-plan--free{% endif %} lp-reveal" id="plano-{{ plano.codigo }}" aria-labelledby="up-nome-{{ plano.codigo }}">
+                {% if item.destaque %}<p class="up-plan__flag"><i data-lucide="sparkles"></i> Recomendado</p>{% endif %}
+                <h3 class="up-plan__name" id="up-nome-{{ plano.codigo }}">{{ plano.nome }}</h3>
+                {% if plano.descricao %}<p class="up-plan__desc">{{ plano.descricao }}</p>{% endif %}
+                <p class="up-plan__price">
+                    <span class="pl-sr">R$ {{ item.reais }},{{ item.centavos }} por mês</span>
+                    <span aria-hidden="true"><span class="up-plan__cur">R$</span><strong>{{ item.reais }}</strong>{% if not item.gratuito %}<span class="up-plan__cents">,{{ item.centavos }}</span>{% endif %}<span class="up-plan__per">/mês</span></span>
+                </p>
+                {% if item.gratuito %}
+                <a class="up-btn up-btn--outline up-btn--block" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano={{ plano.codigo }}">Criar grátis</a>
+                {% else %}
+                <a class="up-btn {% if item.destaque %}up-btn--primary{% else %}up-btn--dark{% endif %} up-btn--block" data-pup-event="click_plan" data-plano="{{ plano.codigo }}" href="{% url 'pagina_checkout_plano' plano.codigo %}">Assinar o {{ plano.nome }}</a>
+                {% endif %}
+                <ul class="up-plan__limits" aria-label="Limites do {{ plano.nome }}">
+                    <li><i data-lucide="users"></i> {{ item.equipe_texto }}</li>
+                    <li><i data-lucide="hard-drive"></i> {{ item.limites.storage_mb|armazenamento }} de mídia</li>
+                    <li><i data-lucide="newspaper"></i> {% if item.limites.noticias_mes %}Até {{ item.limites.noticias_mes }} notícias por mês{% else %}Notícias sem limite{% endif %}</li>
+                </ul>
+                <p class="up-plan__inherit">{% if item.herda_de %}Tudo do {{ item.herda_de.nome }}, mais:{% else %}Inclui:{% endif %}</p>
+                <ul class="up-plan__points">
+                    {% if not item.herda_de %}
+                    <li><i data-lucide="check"></i> Portal com a sua marca, em um endereço da plataforma</li>
+                    <li><i data-lucide="check"></i> Painel com foto, vídeo e galeria</li>
+                    <li><i data-lucide="check"></i> Layouts {{ temas_livres|join:" e " }}</li>
+                    <li><i data-lucide="check"></i> Faixa de manchetes e SEO de cada portal</li>
+                    {% endif %}
+                    {% for recurso in item.novos %}<li><i data-lucide="check"></i> {{ recurso.nome }}</li>{% endfor %}
+                </ul>
+                {% if 'remover_marca' not in item.recursos %}<p class="up-plan__note">Rodapé com o selo “Feito com PortalUP”.</p>{% endif %}
+            </article>
+            {% endwith %}{% empty %}
+            <p class="up-caption">Planos serão publicados em breve.</p>
             {% endfor %}
         </div>
+        <ul class="up-plans__trust">
+            <li><i data-lucide="shield-check"></i> Pagamento processado pela Kiwify</li>
+            <li><i data-lucide="calendar-x"></i> Sem fidelidade</li>
+            <li><i data-lucide="database"></i> Mudar ou cancelar não apaga o conteúdo</li>
+        </ul>
+
+        {# ------- Comparativo completo ------- #}
+        {% if vitrine.itens %}
+        <div class="up-compare-wrap" id="comparar">
+            <h3 class="up-h3 up-compare__title">Compare todos os recursos</h3>
+            <div class="pl-pick" role="group" aria-label="Plano exibido na tabela" data-pl-pick hidden>
+                {% for item in vitrine.itens %}<button type="button" data-col="{{ forloop.counter }}" aria-pressed="{% if item.destaque %}true{% else %}false{% endif %}">{{ item.plano.nome }}</button>{% endfor %}
+            </div>
+            <div class="pl-compare up-compare" data-pl-compare>
+                <table>
+                    <caption class="pl-sr">Recursos e limites por plano</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="pl-compare__corner">Recurso</th>
+                            {% for item in vitrine.itens %}
+                            <th scope="col" data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>
+                                <span class="pl-compare__plan">{{ item.plano.nome }}</span>
+                                <span class="pl-compare__price">{% if item.gratuito %}Grátis{% else %}R$ {{ item.reais }},{{ item.centavos }}<small>/mês</small>{% endif %}</span>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="pl-compare__group"><th scope="rowgroup" colspan="{{ vitrine.itens|length|add:1 }}">Limites</th></tr>
+                        <tr><th scope="row">Equipe</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>{{ item.limites.usuarios }} {% if item.papeis %}pessoas com papéis{% else %}administradores{% endif %}</td>{% endfor %}</tr>
+                        <tr><th scope="row">Armazenamento de mídia</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>{{ item.limites.storage_mb|armazenamento }}</td>{% endfor %}</tr>
+                        <tr><th scope="row">Notícias por mês</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>{{ item.limites.noticias_mes|default:"Sem limite" }}</td>{% endfor %}</tr>
+                    </tbody>
+                    <tbody>
+                        <tr class="pl-compare__group"><th scope="rowgroup" colspan="{{ vitrine.itens|length|add:1 }}">Em todos os planos</th></tr>
+                        <tr><th scope="row">Painel de publicação com foto, vídeo e galeria</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}><i data-lucide="check" class="lp-yes" aria-label="Incluído"></i></td>{% endfor %}</tr>
+                        <tr><th scope="row">Faixa de manchetes ao vivo</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}><i data-lucide="check" class="lp-yes" aria-label="Incluído"></i></td>{% endfor %}</tr>
+                        <tr><th scope="row">Layouts {{ temas_livres|join:" e " }}</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}><i data-lucide="check" class="lp-yes" aria-label="Incluído"></i></td>{% endfor %}</tr>
+                        <tr><th scope="row">SEO de cada portal (sitemap e dados estruturados)</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}><i data-lucide="check" class="lp-yes" aria-label="Incluído"></i></td>{% endfor %}</tr>
+                        <tr><th scope="row">Site e painel prontos para celular</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}><i data-lucide="check" class="lp-yes" aria-label="Incluído"></i></td>{% endfor %}</tr>
+                    </tbody>
+                    <tbody>
+                        <tr class="pl-compare__group"><th scope="rowgroup" colspan="{{ vitrine.itens|length|add:1 }}">Recursos por plano</th></tr>
+                        {% for linha in vitrine.linhas %}
+                        <tr>
+                            <th scope="row"><span class="pl-feat">{{ linha.recurso.nome }}</span><small>{{ linha.recurso.descricao }}</small></th>
+                            {% for celula in linha.celulas %}<td data-col="{{ forloop.counter }}"{% if celula.item.destaque %} class="is-featured"{% endif %}>{% if celula.ok %}<i data-lucide="check" class="lp-yes" aria-label="Incluído"></i>{% else %}<span class="lp-no" aria-label="Não incluído">—</span>{% endif %}</td>{% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row"><span class="pl-sr">Contratar</span></th>
+                            {% for item in vitrine.itens %}
+                            <td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>
+                                {% if item.gratuito %}<a class="up-btn up-btn--outline up-btn--block up-btn--sm" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano={{ item.plano.codigo }}">Criar grátis</a>
+                                {% else %}<a class="up-btn {% if item.destaque %}up-btn--primary{% else %}up-btn--outline{% endif %} up-btn--block up-btn--sm" data-pup-event="click_plan" data-plano="{{ item.plano.codigo }}" href="{% url 'pagina_checkout_plano' item.plano.codigo %}">Assinar o {{ item.plano.nome }}</a>{% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        {% endif %}
     </div>
 </section>
 
-<!-- ===================================================== Como funciona -->
-<section class="lp-section" id="como-funciona" aria-labelledby="lp-como-titulo">
-    <div class="lp-wrap">
-        <header class="lp-head">
-            <p class="lp-kicker">Como funciona</p>
-            <h2 id="lp-como-titulo" class="lp-display lp-h2">Do cadastro à primeira manchete.</h2>
+{# ===================================================== Como funciona #}
+<section class="up-section up-section--tint" id="como-funciona" aria-labelledby="up-como-titulo">
+    <div class="up-wrap">
+        <header class="up-head up-head--center">
+            <p class="up-kicker">Como funciona</p>
+            <h2 id="up-como-titulo" class="up-h2">Da assinatura à primeira manchete.</h2>
         </header>
-        <ol class="lp-steps">
-            <li class="lp-reveal"><span class="lp-steps__n">1</span><h3>Crie o portal</h3><p>Cadastro gratuito, sem cartão. O portal nasce no seu endereço dentro da plataforma.</p></li>
-            <li class="lp-reveal"><span class="lp-steps__n">2</span><h3>Aplique a sua marca</h3><p>Nome, logo, cores e layout em Personalização, com prévia ao vivo.</p></li>
-            <li class="lp-reveal"><span class="lp-steps__n">3</span><h3>Publique</h3><p>Notícias com foto, vídeo e galeria. A manchete entra no site e na faixa na hora.</p></li>
-            <li class="lp-reveal"><span class="lp-steps__n">4</span><h3>Cresça</h3><p>Equipe, domínio próprio e publicidade nos planos pagos, pelo checkout da Kiwify.</p></li>
+        <ol class="up-steps">
+            <li class="lp-reveal"><span>1</span><h3>Escolha o plano</h3><p>Start, Pro ou Premium. Confira tudo o que está incluído antes de pagar.</p></li>
+            <li class="lp-reveal"><span>2</span><h3>Pague com segurança</h3><p>O pagamento acontece no checkout da Kiwify. Seus dados de cartão não passam pelo PortalUP.</p></li>
+            <li class="lp-reveal"><span>3</span><h3>Receba o acesso</h3><p>Com o pagamento aprovado, o portal e o usuário administrador são criados e o acesso chega no seu e-mail.</p></li>
+            <li class="lp-reveal"><span>4</span><h3>Publique</h3><p>Aplique a sua marca, escolha o layout e publique a primeira notícia no mesmo dia.</p></li>
         </ol>
     </div>
 </section>
 
-<!-- ===================================================== Planos -->
-<section class="lp-section lp-section--tint" id="planos" aria-labelledby="lp-planos-titulo">
-    <div class="lp-wrap">
-        <header class="lp-head lp-head--center">
-            <p class="lp-kicker">Planos</p>
-            <h2 id="lp-planos-titulo" class="lp-display lp-h2">Escolha como começar</h2>
-            <p class="lp-head__sub">Comece grátis e mude de plano quando a redação crescer. Valores e recursos exatamente como estão cadastrados na plataforma.</p>
+{# ===================================================== FAQ #}
+<section class="up-section" id="duvidas" aria-labelledby="up-faq-titulo">
+    <div class="up-wrap up-faq">
+        <header class="up-head">
+            <p class="up-kicker">Dúvidas</p>
+            <h2 id="up-faq-titulo" class="up-h2">Perguntas frequentes</h2>
+            <p class="up-head__sub">Não encontrou a resposta? <a href="{% url 'pagina_contato' %}">Fale com a equipe</a>.</p>
         </header>
-        <div class="lp-plans">
-            {% if plano_gratuito %}
-            <article class="lp-plan lp-reveal">
-                <h3>{{ plano_gratuito.nome }}</h3>
-                <p class="lp-plan__price"><strong>R$ 0</strong><span>/mês</span></p>
-                <p class="lp-plan__desc">{{ plano_gratuito.descricao }}</p>
-                <a class="lp-btn lp-btn--outline lp-btn--block" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}">Criar grátis</a>
-                <ul class="lp-plan__limits">
-                    <li><i data-lucide="hard-drive"></i> {{ plano_gratuito.max_storage_mb|armazenamento }} de mídia</li>
-                    <li><i data-lucide="users"></i> Até {{ plano_gratuito.max_usuarios }} pessoas na equipe</li>
-                </ul>
-                <ul class="lp-plan__points">
-                    {% for item in plano_gratuito.lista_recursos %}<li><i data-lucide="check"></i>{{ item }}</li>{% endfor %}
-                </ul>
-            </article>
-            {% endif %}
-            {% for plano in planos_venda %}
-            <article class="lp-plan lp-reveal{% if plano.codigo == 'profissional' %} lp-plan--featured{% endif %}">
-                {% if plano.codigo == 'profissional' %}<p class="lp-plan__flag">Recomendado</p>{% endif %}
-                <h3>{{ plano.nome }}</h3>
-                <p class="lp-plan__price"><strong>R$ {{ plano.preco_mensal }}</strong><span>/mês</span></p>
-                <p class="lp-plan__desc">{{ plano.descricao }}</p>
-                <a class="lp-btn {% if plano.codigo == 'profissional' %}lp-btn--primary{% else %}lp-btn--outline{% endif %} lp-btn--block" data-pup-event="click_plan" data-plano="{{ plano.codigo }}" href="{% url 'pagina_checkout_plano' plano.codigo %}">Começar agora</a>
-                <ul class="lp-plan__limits">
-                    <li><i data-lucide="hard-drive"></i> {{ plano.max_storage_mb|armazenamento }} de mídia</li>
-                    <li><i data-lucide="users"></i> Até {{ plano.max_usuarios }} pessoas na equipe</li>
-                </ul>
-                <ul class="lp-plan__points">
-                    {% for item in plano.lista_recursos %}<li><i data-lucide="check"></i>{{ item }}</li>{% endfor %}
-                </ul>
-            </article>
-            {% empty %}
-            <p class="lp-caption lp-caption--center">Planos serão publicados em breve.</p>
-            {% endfor %}
-        </div>
-
-        {% if planos_vitrine %}
-        <div class="lp-compare lp-reveal">
-            <table>
-                <caption>Recursos por plano</caption>
-                <thead><tr><th scope="col">Recurso</th>{% for plano in planos_vitrine %}<th scope="col">{{ plano.nome }}</th>{% endfor %}</tr></thead>
-                <tbody>
-                    {% for recurso in catalogo_recursos %}
-                    <tr>
-                        <th scope="row">{{ recurso.nome }}</th>
-                        {% for plano in planos_vitrine %}{% tem_no_plano plano recurso.codigo as incluso %}<td>{% if incluso %}<i data-lucide="check" class="lp-yes" aria-label="Incluído"></i>{% else %}<span class="lp-no" aria-label="Não incluído">—</span>{% endif %}</td>{% endfor %}
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% endif %}
-        <p class="lp-caption lp-caption--center"><a href="{% url 'pagina_vendas' %}">Ver a comparação completa de planos</a></p>
-    </div>
-</section>
-
-<!-- ===================================================== FAQ -->
-<section class="lp-section" id="faq" aria-labelledby="lp-faq-titulo">
-    <div class="lp-wrap lp-faq">
-        <header class="lp-head">
-            <p class="lp-kicker">Dúvidas</p>
-            <h2 id="lp-faq-titulo" class="lp-display lp-h2">Perguntas frequentes</h2>
-        </header>
-        <div class="lp-faq__list">
-            <details open>
-                <summary>Preciso saber programar?</summary>
-                <p>Não. Você cria e administra o portal pelo painel, no navegador do computador ou do celular.</p>
-            </details>
-            <details>
-                <summary>O plano gratuito pede cartão?</summary>
-                <p>Não. O portal gratuito é criado na hora, com o endereço dentro da plataforma. Ele pode exibir publicidade da PortalUP e mostra o selo "Feito com PortalUP" no rodapé.</p>
-            </details>
-            <details>
-                <summary>Como funciona o pagamento dos planos?</summary>
-                <p>Os planos pagos são contratados pelo checkout da Kiwify. Depois da confirmação do pagamento, o acesso chega no e-mail usado na compra.</p>
-            </details>
-            <details>
-                <summary>Posso usar o meu próprio domínio?</summary>
-                <p>Sim, no plano que inclui domínio próprio (veja a tabela de planos). Nos demais, o portal fica no endereço da plataforma.</p>
-            </details>
-            <details>
-                <summary>Se eu mudar ou cancelar o plano, perco as notícias?</summary>
-                <p>Não. Mudar ou cancelar o plano não apaga o conteúdo. Recursos do plano superior deixam de ficar disponíveis, e um layout premium volta ao Clássico até o plano voltar.</p>
-            </details>
-            <details>
-                <summary>Posso ganhar dinheiro com publicidade no portal?</summary>
-                <p>Com o recurso de publicidade própria você vende espaços no seu portal e usa o seu AdSense. É uma possibilidade de negócio, não uma renda garantida.</p>
-            </details>
-            <details>
-                <summary>Os dados de um portal ficam separados dos outros?</summary>
-                <p>Sim. Cada portal tem o seu conteúdo, a sua equipe e a sua audiência, separados dos demais portais da plataforma.</p>
-            </details>
+        <div class="up-faq__list">
+            <details open><summary>Preciso saber programar ou contratar hospedagem?</summary><p>Não. O PortalUP já inclui o site, o painel, a hospedagem e a segurança. Você administra tudo pelo navegador, no computador ou no celular.</p></details>
+            <details><summary>Como funciona o pagamento?</summary><p>Os planos são assinaturas mensais pagas pelo checkout da Kiwify. Com o pagamento aprovado, o portal é criado e o acesso chega no e-mail usado na compra.</p></details>
+            <details><summary>Qual a diferença entre os planos?</summary><p>{% for item in vitrine.itens %}{% if not item.gratuito %}<strong>{{ item.plano.nome }}</strong>: {% if item.herda_de %}tudo do {{ item.herda_de.nome }}, mais {% endif %}{% for r in item.novos %}{{ r.nome|lower }}{% if not forloop.last %}, {% endif %}{% empty %}o portal completo com a sua marca{% endfor %}; {{ item.equipe_texto|lower }} e {{ item.limites.storage_mb|armazenamento }} de mídia.{% if not forloop.last %}<br>{% endif %}{% endif %}{% endfor %}<br>A tabela de comparação mostra cada recurso, plano a plano.</p></details>
+            <details><summary>Posso mudar de plano depois?</summary><p>Sim. Mudar de plano não apaga notícias, fotos nem a equipe. Ao subir de plano, os recursos novos são liberados assim que o pagamento é confirmado.</p></details>
+            <details><summary>E se eu atingir um limite do plano?</summary><p>Nada é apagado. O painel avisa e bloqueia só o que passa do limite: novas pessoas na equipe ou novos envios de mídia. Você pode liberar espaço ou mudar de plano.</p></details>
+            <details><summary>Se eu cancelar, perco o conteúdo?</summary><p>Não. O conteúdo continua guardado. Os recursos do plano deixam de ficar disponíveis e um layout premium volta a um layout incluído em todos os planos.</p></details>
+            {% if vitrine.minimos.dominio_proprio %}<details><summary>Posso usar o meu próprio domínio?</summary><p>Sim, a partir do {{ vitrine.minimos.dominio_proprio.nome }}. Nos demais planos, o portal fica em um endereço dentro da plataforma, como sua-cidade.portalnoticias.com.br.</p></details>{% endif %}
+            <details><summary>Posso ganhar dinheiro com publicidade no portal?</summary><p>{% if vitrine.minimos.publicidade_propria %}A partir do {{ vitrine.minimos.publicidade_propria.nome }}, você{% else %}Com o recurso de publicidade própria, você{% endif %} vende espaços para anunciantes e usa o seu AdSense. É uma possibilidade de negócio, não uma renda garantida.</p></details>
+            {% if oferta_gratuita %}<details><summary>Existe plano gratuito?</summary><p>Sim. O {{ oferta_gratuita.nome }} cria o portal sem cartão, no endereço da plataforma; ele pode exibir publicidade do PortalUP e mostra o selo “Feito com PortalUP”.</p></details>{% endif %}
+            <details><summary>Os dados de um portal ficam separados dos outros?</summary><p>Sim. Cada portal tem o seu conteúdo, a sua equipe e a sua audiência, isolados dos demais portais da plataforma.</p></details>
         </div>
     </div>
 </section>
 
-<!-- ===================================================== Quem somos -->
-<section class="lp-section lp-section--tint" id="quem-somos" aria-labelledby="lp-sobre-titulo">
-    <div class="lp-wrap lp-about">
-        <h2 id="lp-sobre-titulo" class="lp-display lp-h3">Quem somos</h2>
-        <p>O PortalUP é uma plataforma para criar e administrar portais de notícias. A proposta é simples: oferecer a quem informa uma estrutura moderna, segura e acessível, para que cada cliente tenha o próprio portal com a própria marca, sem precisar desenvolver o sistema do zero.</p>
+{# ===================================================== Quem somos #}
+<section class="up-section up-section--tint" id="quem-somos" aria-labelledby="up-sobre-titulo">
+    <div class="up-wrap up-about">
+        <div>
+            <p class="up-kicker">Quem somos</p>
+            <h2 id="up-sobre-titulo" class="up-h2">Tecnologia de grande redação, ao alcance de quem informa.</h2>
+        </div>
+        <div class="up-about__text">
+            <p>O PortalUP é uma plataforma para criar e administrar portais de notícias. Nasceu para que jornalistas, veículos e empresas tenham um portal moderno, seguro e com a própria marca, sem precisar desenvolver o sistema do zero.</p>
+            <p>Cuidamos da infraestrutura, da segurança e da evolução do produto. Você cuida do que importa: a informação.</p>
+        </div>
     </div>
 </section>
 
-<!-- ===================================================== CTA final -->
-<section class="lp-final" aria-labelledby="lp-final-titulo">
-    <div class="lp-wrap lp-final__inner">
-        <h2 id="lp-final-titulo" class="lp-display">Pronto para criar seu portal?</h2>
-        <p>Comece grátis agora e publique a primeira notícia hoje.</p>
-        <div class="lp-hero__cta lp-hero__cta--center">
-            <a class="lp-btn lp-btn--primary lp-btn--lg" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}">Criar meu portal</a>
-            <a class="lp-btn lp-btn--light lp-btn--lg" href="#planos">Comparar planos</a>
+{# ===================================================== CTA final #}
+<section class="up-final" aria-labelledby="up-final-titulo">
+    <div class="up-hero__glow" aria-hidden="true"></div>
+    <div class="up-wrap up-final__inner">
+        <h2 id="up-final-titulo" class="up-final__title">Seu portal pode estar no ar hoje.</h2>
+        <p>Escolha o plano, pague com segurança e publique a primeira notícia.</p>
+        <div class="up-hero__cta up-hero__cta--center">
+            <a class="up-btn up-btn--primary up-btn--lg" href="#planos" data-pup-event="click_subscribe">Ver planos e preços <i data-lucide="arrow-right"></i></a>
+            <a class="up-btn up-btn--glass up-btn--lg" href="{% url 'pagina_contato' %}">Falar com a equipe</a>
         </div>
     </div>
 </section>
 
 </main>
 
-<footer class="lp-footer">
-    <div class="lp-wrap lp-footer__grid">
-        <div>
-            <a class="lp-logo lp-logo--light" href="{% url 'index' %}"><span class="lp-logo__mark" aria-hidden="true">UP</span><span>PortalUP</span></a>
-            <p class="lp-footer__about">Plataforma para criar e administrar portais de notícias com a sua marca.</p>
-            <p class="lp-footer__label">Contato</p>
-            <a href="mailto:Lup4357@gmail.com">Lup4357@gmail.com</a>
-        </div>
-        <nav aria-label="Produto">
-            <p class="lp-footer__label">Produto</p>
-            <a href="#temas">Temas</a>
-            <a href="#painel">Painel</a>
-            <a href="#recursos">Recursos</a>
-            <a href="#planos">Planos</a>
-        </nav>
-        <nav aria-label="Acesso">
-            <p class="lp-footer__label">Acesso</p>
-            <a href="{% url 'entrar' %}">Entrar</a>
-            <a href="{% url 'app_comecar' %}" data-pup-event="click_subscribe">Criar meu portal</a>
-            <a href="{% url 'pagina_vendas' %}">Comparar planos</a>
-        </nav>
-        <nav aria-label="Institucional">
-            <p class="lp-footer__label">Institucional</p>
-            <a href="#quem-somos">Quem somos</a>
-            <a href="{% url 'pagina_privacidade' %}">Política de Privacidade</a>
-            <a href="{% url 'pagina_termos' %}">Termos de Uso</a>
-            <a href="{% url 'pagina_contato' %}">Contato</a>
-        </nav>
-    </div>
-    <div class="lp-wrap lp-footer__copy">© {% now "Y" %} PortalUP. Todos os direitos reservados.</div>
-</footer>
+{% include "plataforma/partials/site_footer.html" %}
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
 <script src="{% static_v 'js/landing.js' %}" defer></script>
+<script src="{% static_v 'js/planos.js' %}" defer></script>
 {% include "plataforma/partials/saas_analytics.html" %}
 </body>
 </html>

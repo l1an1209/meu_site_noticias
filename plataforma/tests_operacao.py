@@ -19,6 +19,19 @@ SECRET = 'kiwify-token-teste'
 RESEND_TEST_KEY = 're_test_key_nao_usar_em_producao'
 
 
+class OfertaGratuitaMixin:
+    """Testes do cadastro gratuito: liga a oferta pública do plano gratuito.
+
+    Em produção o gratuito está fora da vitrine (decisão comercial), mas o
+    fluxo continua implementado para ser reativado pelo Master.
+    """
+
+    def setUp(self):
+        super().setUp()
+        from plataforma.models import Plano
+        Plano.objects.filter(codigo='gratuito').update(exibir_na_vitrine=True)
+
+
 class MockResendMixin:
     def setUp(self):
         super().setUp()

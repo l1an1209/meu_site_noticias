@@ -6,7 +6,7 @@ from noticias.models import Noticia
 from plataforma.models import AuditLog, Membership, Portal
 from plataforma.services.onboarding import ACAO_CONFIRMAR_LOCAL, ACAO_LOCAL_CONFIRMADA
 from plataforma.services.primeiro_acesso import etapa_primeiro_acesso
-from plataforma.tests_operacao import MockResendMixin, RESEND_TEST_KEY
+from plataforma.tests_operacao import MockResendMixin, OfertaGratuitaMixin, RESEND_TEST_KEY
 
 User = get_user_model()
 SENHA = 'Senha-forte-portal-1'
@@ -21,7 +21,7 @@ SENHA = 'Senha-forte-portal-1'
     RESEND_API_KEY=RESEND_TEST_KEY,
     CACHES={'default': {'BACKEND': 'django.core.cache.backends.dummy.DummyCache'}},
 )
-class OnboardingLocalNovoCadastroTests(MockResendMixin, TestCase):
+class OnboardingLocalNovoCadastroTests(OfertaGratuitaMixin, MockResendMixin, TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.antigo = Portal.objects.create(

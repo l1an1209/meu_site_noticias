@@ -1,13 +1,13 @@
 {% extends "plataforma/comercial_base.html" %}
 {% load planos %}
 {% block title %}Planos e preços — PortalUP{% endblock %}
-{% block meta_description %}Compare os planos do PortalUP: Gratuito, sem cartão, e planos pagos com estatísticas, equipe, temas premium, publicidade e domínio próprio.{% endblock %}
+{% block meta_description %}Compare os planos Start, Pro e Premium do PortalUP: estatísticas, equipe editorial, temas premium, publicidade e domínio próprio.{% endblock %}
 {% block meta_extra %}
     <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{% url 'pagina_vendas' %}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="PortalUP">
     <meta property="og:title" content="Planos e preços — PortalUP">
-    <meta property="og:description" content="Comece grátis e mude de plano quando a redação crescer.">
+    <meta property="og:description" content="Planos Start, Pro e Premium. Mude de plano quando a redação crescer.">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -29,9 +29,9 @@
     <div class="lp-wrap pl-hero__inner">
         <p class="lp-eyebrow"><span class="lp-eyebrow__dot" aria-hidden="true"></span> Planos e preços</p>
         <h1 id="pl-titulo" class="lp-display">Tenha seu próprio portal profissional.</h1>
-        <p class="pl-hero__lead">Comece grátis e mude de plano quando a redação crescer. Os preços, limites e recursos abaixo são exatamente o que cada plano libera no seu portal.</p>
+        <p class="pl-hero__lead">{% if oferta_gratuita %}Comece grátis e mude de plano quando a redação crescer. {% endif %}Os preços, limites e recursos abaixo são exatamente o que cada plano libera no seu portal.</p>
         <ul class="lp-hero__facts pl-hero__facts">
-            <li><i data-lucide="check"></i> Plano gratuito sem cartão</li>
+            {% if oferta_gratuita %}<li><i data-lucide="check"></i> Plano gratuito sem cartão</li>{% else %}<li><i data-lucide="check"></i> Assinatura mensal, sem fidelidade</li>{% endif %}
             <li><i data-lucide="check"></i> Pagamento mensal pela Kiwify</li>
             <li><i data-lucide="check"></i> Mudar de plano não apaga notícias</li>
         </ul>
@@ -56,15 +56,15 @@
                 </p>
 
                 {% if item.gratuito %}
-                <a class="lp-btn lp-btn--outline lp-btn--block lp-btn--lg" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano=gratuito">Criar grátis</a>
+                <a class="lp-btn lp-btn--outline lp-btn--block lp-btn--lg" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano={{ plano.codigo }}">Criar grátis</a>
                 <p class="pl-plan__micro"><i data-lucide="credit-card"></i> Sem cartão de crédito</p>
                 {% else %}
-                <a class="lp-btn {% if item.destaque %}lp-btn--primary{% else %}pl-btn--dark{% endif %} lp-btn--block lp-btn--lg" data-plano="{{ plano.codigo }}" data-pup-event="click_plan" href="{% url 'pagina_checkout_plano' plano.codigo %}">Começar com o {{ plano.nome }}</a>
+                <a class="lp-btn {% if item.destaque %}lp-btn--primary{% else %}pl-btn--dark{% endif %} lp-btn--block lp-btn--lg" data-plano="{{ plano.codigo }}" data-pup-event="click_plan" href="{% url 'pagina_checkout_plano' plano.codigo %}">Assinar o {{ plano.nome }}</a>
                 <p class="pl-plan__micro">{% if item.tem_checkout %}<i data-lucide="shield-check"></i> Pagamento seguro pela Kiwify{% else %}<i data-lucide="message-circle"></i> Contratação com a nossa equipe{% endif %}</p>
                 {% endif %}
 
                 <ul class="pl-limits" aria-label="Limites do {{ plano.nome }}">
-                    <li><i data-lucide="users"></i><span>Até <strong>{{ item.limites.usuarios }}</strong> {{ item.limites.usuarios|pluralize:"pessoa,pessoas" }} na equipe</span></li>
+                    <li><i data-lucide="users"></i><span>{{ item.equipe_texto }}</span></li>
                     <li><i data-lucide="hard-drive"></i><span><strong>{{ item.limites.storage_mb|armazenamento }}</strong> de mídia</span></li>
                     <li><i data-lucide="newspaper"></i><span>{% if item.limites.noticias_mes %}Até <strong>{{ item.limites.noticias_mes }}</strong> notícias por mês{% else %}Notícias <strong>sem limite</strong> por mês{% endif %}</span></li>
                 </ul>
@@ -135,8 +135,8 @@
                 <tbody>
                     <tr class="pl-compare__group"><th scope="rowgroup" colspan="{{ vitrine.itens|length|add:1 }}">Limites</th></tr>
                     <tr>
-                        <th scope="row">Pessoas na equipe</th>
-                        {% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>{{ item.limites.usuarios }}</td>{% endfor %}
+                        <th scope="row">Equipe</th>
+                        {% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>{{ item.limites.usuarios }} {% if item.papeis %}pessoas com papéis{% else %}administradores{% endif %}</td>{% endfor %}
                     </tr>
                     <tr>
                         <th scope="row">Armazenamento de mídia</th>
@@ -173,9 +173,9 @@
                         {% for item in vitrine.itens %}
                         <td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>
                             {% if item.gratuito %}
-                            <a class="lp-btn lp-btn--outline lp-btn--block" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano=gratuito">Criar grátis</a>
+                            <a class="lp-btn lp-btn--outline lp-btn--block" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano={{ item.plano.codigo }}">Criar grátis</a>
                             {% else %}
-                            <a class="lp-btn {% if item.destaque %}lp-btn--primary{% else %}lp-btn--outline{% endif %} lp-btn--block" data-plano="{{ item.plano.codigo }}" data-pup-event="click_plan" href="{% url 'pagina_checkout_plano' item.plano.codigo %}">Escolher {{ item.plano.nome }}</a>
+                            <a class="lp-btn {% if item.destaque %}lp-btn--primary{% else %}lp-btn--outline{% endif %} lp-btn--block" data-plano="{{ item.plano.codigo }}" data-pup-event="click_plan" href="{% url 'pagina_checkout_plano' item.plano.codigo %}">Assinar o {{ item.plano.nome }}</a>
                             {% endif %}
                         </td>
                         {% endfor %}
@@ -196,7 +196,7 @@
             <h2 id="pl-como-titulo" class="lp-display lp-h2">Poucos passos, sem surpresa.</h2>
         </header>
         <div class="pl-paths">
-            <article class="pl-path">
+            {% if oferta_gratuita %}<article class="pl-path">
                 <p class="pl-path__tag">Plano gratuito</p>
                 <h3>Portal no ar na hora</h3>
                 <ol class="pl-path__steps">
@@ -204,8 +204,8 @@
                     <li><span>2</span><div><strong>Defina o portal</strong><p>Cidade, nome e endereço dentro da plataforma.</p></div></li>
                     <li><span>3</span><div><strong>Publique</strong><p>Você entra direto no painel do portal criado.</p></div></li>
                 </ol>
-                <a class="lp-btn lp-btn--outline lp-btn--block" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano=gratuito">Criar grátis</a>
-            </article>
+                <a class="lp-btn lp-btn--outline lp-btn--block" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano={{ oferta_gratuita.codigo }}">Criar grátis</a>
+            </article>{% endif %}
             <article class="pl-path pl-path--paid">
                 <p class="pl-path__tag">Planos pagos</p>
                 <h3>Pagamento pela Kiwify</h3>
@@ -228,16 +228,16 @@
             <h2 id="pl-faq-titulo" class="lp-display lp-h2">Antes de escolher</h2>
         </header>
         <div class="lp-faq__list">
-            <details open>
+            {% if oferta_gratuita %}<details>
                 <summary>O plano gratuito pede cartão?</summary>
                 <p>Não. O portal gratuito é criado na hora, no endereço dentro da plataforma. Ele pode exibir publicidade da PortalUP e mostra o selo “Feito com PortalUP” no rodapé.</p>
-            </details>
-            <details>
+            </details>{% endif %}
+            <details open>
                 <summary>O que acontece depois do pagamento?</summary>
                 <p>Com o pagamento aprovado na Kiwify, a plataforma cria o seu portal e o usuário administrador e envia o acesso para o e-mail usado na compra.</p>
             </details>
             <details>
-                <summary>Posso começar no gratuito e mudar depois?</summary>
+                <summary>Posso mudar de plano depois?</summary>
                 <p>Sim. No painel do portal, a página Meu plano mostra os planos e leva ao checkout. Mudar de plano não apaga notícias, fotos nem a equipe.</p>
             </details>
             <details>
@@ -267,9 +267,9 @@
 <section class="lp-final" aria-labelledby="pl-final-titulo">
     <div class="lp-wrap lp-final__inner">
         <h2 id="pl-final-titulo" class="lp-display">Comece hoje, cresça no seu ritmo.</h2>
-        <p>Crie o portal grátis agora e mude de plano quando precisar.</p>
+        <p>Escolha o plano e publique a primeira notícia hoje. Mude de plano quando precisar.</p>
         <div class="lp-hero__cta lp-hero__cta--center">
-            <a class="lp-btn lp-btn--primary lp-btn--lg" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano=gratuito">Criar meu portal grátis</a>
+            {% if oferta_gratuita %}<a class="lp-btn lp-btn--primary lp-btn--lg" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano={{ oferta_gratuita.codigo }}">Criar meu portal grátis</a>{% else %}<a class="lp-btn lp-btn--primary lp-btn--lg" href="#planos">Escolher meu plano</a>{% endif %}
             <a class="lp-btn lp-btn--light lp-btn--lg" href="#planos">Ver os planos</a>
         </div>
     </div>

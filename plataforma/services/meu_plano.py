@@ -4,6 +4,7 @@ Só leitura. Não altera Plano, Assinatura nem Portal, e não muda a regra de
 quem pode contratar pelo checkout (mesma do template anterior: só quem está
 sem plano ou no gratuito vai ao checkout; os demais falam com o suporte).
 """
+from django.db.models import Q
 from django.utils import timezone
 
 from noticias.models import Noticia
@@ -26,10 +27,17 @@ def formatar_armazenamento(mb):
     return f'{mb} MB'
 
 
-def planos_da_vitrine():
-    """Mesmo critério da landing: o gratuito + os pagos ativos, em ordem."""
+def planos_da_vitrine(atual=None):
+    """Mesmo critério da landing (só o que está à venda), mais o plano atual do
+    portal, que sempre aparece mesmo fora da vitrine (ex.: portais gratuitos)."""
     gratuito = Plano.objects.filter(ativo=True, codigo='gratuito').first()
-    pagos = list(Plano.objects.filter(ativo=True, preco_mensal__gt=0).order_by('ordem', 'preco_mensal'))
+    if gratuito and not gratuito.exibir_na_vitrine and (atual is None or atual.pk != gratuito.pk):
+        gratuito = None
+    pagos = list(
+        Plano.objects.filter(ativo=True, preco_mensal__gt=0)
+        .filter(Q(exibir_na_vitrine=True) | Q(pk=getattr(atual, 'pk', None)))
+        .order_by('ordem', 'preco_mensal')
+    )
     return ([gratuito] if gratuito else []) + pagos
 
 
@@ -47,7 +55,7 @@ def contexto_meu_plano(portal):
     preco_atual = atual.preco_mensal if atual else 0
 
     vitrine = []
-    for plano in planos_da_vitrine():
+    for plano in planos_da_vitrine(atual):
         if atual is not None and plano.pk == atual.pk:
             acao = ACAO_ATUAL
         elif pode_upgrade and plano.preco_mensal > 0:

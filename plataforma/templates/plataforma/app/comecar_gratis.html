@@ -1,4 +1,5 @@
 {% extends "plataforma/sales_base.html" %}
+{% load master_ui %}
 {% block title %}Criar portal — PortalUP{% endblock %}
 {% block extra_head %}{% endblock %}
 {% block sales_nav %}
@@ -12,30 +13,38 @@
 {% block content %}
 <div class="comecar">
     <header class="comecar__intro">
+        {% if oferta_gratuita %}
         <h1 class="display-font">Crie seu portal de notícias gratuitamente</h1>
         <p>Publique notícias, construa sua audiência e evolua seu portal quando quiser.</p>
         <p class="comecar__apoio">Comece em poucos minutos. Sem cartão de crédito.</p>
+        {% else %}
+        <h1 class="display-font">Escolha o plano do seu portal</h1>
+        <p>Assinatura mensal pela Kiwify. Com o pagamento aprovado, o portal é criado e o acesso chega no seu e-mail.</p>
+        <p class="comecar__apoio">Mude de plano quando quiser, sem perder conteúdo.</p>
+        {% endif %}
     </header>
+    {% if not oferta_gratuita and form.plano.errors %}<div class="alert alert-warning" role="alert">{{ form.plano.errors.0 }}</div>{% endif %}
 
     <div class="comecar__planos" role="list">
         {% for plano in planos %}
         <article class="comecar__plano {% if plano.e_gratuito %}is-free{% endif %}" role="listitem">
             <h2>{{ plano.nome }}</h2>
-            <p class="comecar__preco">{% if plano.e_gratuito %}R$ 0{% else %}R$ {{ plano.preco_mensal }}{% endif %}<span>/mês</span></p>
+            <p class="comecar__preco">{% if plano.e_gratuito %}R$ 0{% else %}{{ plano.preco_mensal|brl }}{% endif %}<span>/mês</span></p>
             {% if plano.e_gratuito %}
             <p class="comecar__nota">Comece seu portal sem mensalidade. Pode exibir publicidade do PortalUP.</p>
             <button class="btn btn-contribuir w-100" type="button" data-comecar-gratis>Criar gratuitamente</button>
             {% else %}
             <p class="comecar__nota">{{ plano.descricao }}</p>
-            <a class="btn btn-ds-ghost w-100" href="{% url 'pagina_checkout_plano' plano.codigo %}">Começar com {{ plano.nome }}</a>
+            <a class="btn {% if not oferta_gratuita and plano.codigo == 'profissional' %}btn-contribuir{% else %}btn-ds-ghost{% endif %} w-100" data-pup-event="click_plan" data-plano="{{ plano.codigo }}" href="{% url 'pagina_checkout_plano' plano.codigo %}">Assinar o {{ plano.nome }}</a>
             {% endif %}
         </article>
         {% endfor %}
     </div>
 
+    {% if oferta_gratuita %}
     <form method="post" class="comecar__form {% if mostrar_formulario %}is-open{% endif %}" id="comecar-form" novalidate>
         {% csrf_token %}
-        <input type="hidden" name="plano" value="gratuito">
+        <input type="hidden" name="plano" value="{{ oferta_gratuita.codigo }}">
         <h2>Crie os dados do seu portal</h2>
         <p class="comecar__lead">Preencha os dados abaixo para colocar seu portal no ar.</p>
         {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
@@ -102,6 +111,7 @@
         <button class="btn btn-contribuir w-100" type="submit">Criar meu portal gratuitamente</button>
         <p class="comecar__aviso">Sem cartão de crédito. Você poderá evoluir para um plano pago quando quiser.</p>
     </form>
+    {% endif %}
 </div>
 {% endblock %}
 {% block sales_footer %}

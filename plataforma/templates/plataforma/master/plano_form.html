@@ -23,8 +23,11 @@
                 {% include "plataforma/master/_campo.html" with field=form.descricao %}
                 {% include "plataforma/master/_campo.html" with field=form.recursos %}
                 <div class="row g-3">
-                    <div class="col-sm-6">{% include "plataforma/master/_campo.html" with field=form.ordem %}</div>
-                    <div class="col-sm-6 d-flex align-items-end">{% include "plataforma/master/_campo.html" with field=form.ativo %}</div>
+                    <div class="col-sm-4">{% include "plataforma/master/_campo.html" with field=form.ordem %}</div>
+                    <div class="col-sm-8">
+                        {% include "plataforma/master/_campo.html" with field=form.ativo %}
+                        {% include "plataforma/master/_campo.html" with field=form.exibir_na_vitrine %}
+                    </div>
                 </div>
             </section>
             <section class="ds-card mx-panel">

@@ -1,0 +1,38 @@
+{% url 'index' as url_home %}
+<footer class="up-footer">
+    <div class="up-wrap up-footer__grid">
+        <div class="up-footer__brand">
+            <a class="up-logo up-logo--light" href="{{ url_home }}" aria-label="PortalUP, página inicial">
+                <span class="up-logo__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9a4 4 0 0 1 4-4h6"/><path d="M12 9l4-4 4 4"/><path d="M16 5v9"/></svg></span>
+                <span>PortalUP</span>
+            </a>
+            <p>Plataforma para criar e administrar portais de notícias com a sua marca.</p>
+            <a class="up-footer__mail" href="mailto:Lup4357@gmail.com"><i data-lucide="mail"></i> Lup4357@gmail.com</a>
+        </div>
+        <nav aria-label="Produto">
+            <p class="up-footer__label">Produto</p>
+            <a href="{{ url_home }}#produto">Produto</a>
+            <a href="{{ url_home }}#layouts">Layouts</a>
+            <a href="{{ url_home }}#recursos">Recursos</a>
+            <a href="{{ url_home }}#planos">Planos</a>
+            <a href="{% url 'pagina_vendas' %}#comparar">Comparar planos</a>
+        </nav>
+        <nav aria-label="Acesso">
+            <p class="up-footer__label">Acesso</p>
+            <a href="{% url 'entrar' %}">Entrar no painel</a>
+            <a href="{{ url_home }}#planos" data-pup-event="click_subscribe">Assinar um plano</a>
+            <a href="{% url 'pagina_contato' %}">Falar com a equipe</a>
+        </nav>
+        <nav aria-label="Institucional">
+            <p class="up-footer__label">Institucional</p>
+            <a href="{{ url_home }}#quem-somos">Quem somos</a>
+            <a href="{% url 'pagina_privacidade' %}">Política de Privacidade</a>
+            <a href="{% url 'pagina_termos' %}">Termos de Uso</a>
+            <a href="{% url 'pagina_contato' %}">Contato</a>
+        </nav>
+    </div>
+    <div class="up-wrap up-footer__bottom">
+        <span>© {% now "Y" %} PortalUP. Todos os direitos reservados.</span>
+        <span>Pagamentos processados pela Kiwify.</span>
+    </div>
+</footer>

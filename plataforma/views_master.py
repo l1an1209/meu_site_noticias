@@ -306,6 +306,10 @@ class MasterPlanosView(MasterRequiredMixin, ListView):
             p.n_portais = ctx['portais_por_plano'].get(p.pk, 0)
         ctx['planos'] = planos
         ctx['portais_legado'] = Portal.objects.filter(Q(plano__isnull=True) | Q(plano__codigo__in=R.CODIGOS_LEGADO)).count()
+        from plataforma.services.vitrine import oferta_gratuita, prontidao_kiwify
+        ctx['kiwify'] = prontidao_kiwify()
+        ctx['oferta_gratuita'] = oferta_gratuita()
+        ctx['webhook_url'] = self.request.build_absolute_uri(str(reverse_lazy('webhook_kiwify')))
         return ctx
 
 

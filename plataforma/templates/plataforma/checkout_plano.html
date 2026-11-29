@@ -23,7 +23,7 @@
 
                 <h2 class="pl-checkout__h2">O que você recebe</h2>
                 <ul class="pl-limits pl-limits--inline">
-                    <li><i data-lucide="users"></i><span>Até <strong>{{ plano.max_usuarios }}</strong> {{ plano.max_usuarios|pluralize:"pessoa,pessoas" }} na equipe</span></li>
+                    <li><i data-lucide="users"></i><span>{{ equipe_texto }}</span></li>
                     <li><i data-lucide="hard-drive"></i><span><strong>{{ plano.max_storage_mb|armazenamento }}</strong> de mídia</span></li>
                     <li><i data-lucide="newspaper"></i><span>{% if plano.max_noticias_mes %}Até <strong>{{ plano.max_noticias_mes }}</strong> notícias por mês{% else %}Notícias <strong>sem limite</strong> por mês{% endif %}</span></li>
                 </ul>
@@ -85,13 +85,13 @@
                 </div>
 
                 <div class="pl-summary__alt">
-                    <p>Prefere começar sem pagar? <a data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano=gratuito">Criar grátis</a></p>
+                    {% if oferta_gratuita %}<p>Prefere começar sem pagar? <a data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano={{ oferta_gratuita.codigo }}">Criar grátis</a></p>{% endif %}
                     {% if outros_planos %}
                     <p class="pl-summary__others">Outros planos:
                         {% for o in outros_planos %}{% if not o.gratuito %}<a href="{% url 'pagina_checkout_plano' o.plano.codigo %}">{{ o.plano.nome }} (R$ {{ o.reais }},{{ o.centavos }})</a>{% endif %}{% endfor %}
                     </p>
                     {% endif %}
-                    <p><a href="{% url 'pagina_vendas' %}#comparar"><i data-lucide="arrow-left"></i> Voltar à comparação de planos</a></p>
+                    <p><a href="{% url 'index' %}#comparar"><i data-lucide="arrow-left"></i> Voltar à comparação de planos</a></p>
                 </div>
             </aside>
         </div>

@@ -31,12 +31,17 @@ class VitrineTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         return resp.content.decode()
 
-    def test_quatro_planos_com_preco_do_banco_e_destaque_no_pro(self):
+    def test_tres_planos_pagos_com_preco_do_banco_e_destaque_no_pro(self):
         html = self.pagina()
-        for codigo in ('gratuito', 'basico', 'profissional', 'premium'):
+        for codigo in ('basico', 'profissional', 'premium'):
             self.assertIn(f'id="plano-{codigo}"', html)
+        # Gratuito e legado ficam fora da vitrine, mas continuam no banco.
+        self.assertNotIn('id="plano-gratuito"', html)
         self.assertNotIn('id="plano-inicial"', html)
+        self.assertTrue(Plano.objects.filter(codigo='gratuito').exists())
         self.assertIn('R$ 29,90 por mês', html)
+        self.assertIn('R$ 49,90 por mês', html)
+        self.assertIn('R$ 99,90 por mês', html)
         self.assertIn('pl-plan--featured" id="plano-profissional"', html)
         Plano.objects.filter(codigo='profissional').update(preco_mensal='59.90')
         html = self.pagina()
@@ -51,8 +56,9 @@ class VitrineTests(TestCase):
         self.assertIn('Equipe editorial com papéis', pro)
         self.assertNotIn('Domínio próprio', pro)
         self.assertIn('Domínio próprio', premium)
-        self.assertIn('Feito com PortalUP', _card(html, 'gratuito'))
         self.assertNotIn('Feito com PortalUP', pro)
+        Plano.objects.filter(codigo='gratuito').update(exibir_na_vitrine=True)
+        self.assertIn('Feito com PortalUP', _card(self.pagina(), 'gratuito'))
         self.assertIn('Exclusivo do Premium', html)
 
     def test_tabela_bate_com_o_acesso_real_de_cada_plano(self):
@@ -70,7 +76,11 @@ class VitrineTests(TestCase):
         start.save()
         card = _card(self.pagina(), 'basico')
         self.assertNotIn('Estatísticas de audiência', card)
-        self.assertIn('<strong>4</strong> pessoas na equipe', card)
+        # Sem equipe editorial, o sistema só aceita administradores: a vitrine diz isso.
+        self.assertIn('Até 4 administradores', card)
+        start.recursos_habilitados = ['remover_marca', 'equipe_editorial']
+        start.save()
+        self.assertIn('Até 4 pessoas, com papéis', _card(self.pagina(), 'basico'))
 
     def test_nao_promete_heranca_quando_plano_nao_inclui_o_anterior(self):
         pro = Plano.objects.get(codigo='profissional')
@@ -80,7 +90,31 @@ class VitrineTests(TestCase):
         self.assertNotIn('Tudo do Start', card)
         self.assertIn('Inclui:', card)
 
+    def test_gratuito_oculto_nao_e_oferecido_nem_aceito_no_cadastro(self):
+        self.assertNotIn('?plano=gratuito', self.pagina())
+        self.assertNotIn('?plano=gratuito', self.client.get('/', **HOST).content.decode())
+        pagina = self.client.get(reverse('app_comecar') + '?plano=gratuito', **HOST)
+        self.assertContains(pagina, 'Escolha o plano do seu portal')
+        self.assertNotContains(pagina, 'comecar__form')
+        self.assertContains(pagina, 'Assinar o Pro')
+        antes = Portal.objects.count()
+        resp = self.client.post(reverse('app_comecar'), {
+            'plano': 'gratuito', 'nome_pessoa': 'Teste', 'email': 'oculto@test.com', 'senha': 'Senha-forte-123',
+            'nome': 'Notícias de Campinas', 'slug': 'oculto', 'cidade': 'Campinas', 'estado': 'SP', 'confirmar_local': 'on',
+        }, **HOST)
+        self.assertEqual(Portal.objects.count(), antes)
+        self.assertContains(resp, 'não está disponível no cadastro')
+
+    def test_portal_gratuito_existente_continua_no_plano(self):
+        gratuito = Plano.objects.get(codigo='gratuito')
+        portal = Portal.objects.create(nome='Antigo Grátis', slug='antigo-gratis', cidade='X', estado='RO', plano=gratuito)
+        self.assertFalse(gratuito.exibir_na_vitrine)
+        portal.refresh_from_db()
+        self.assertEqual(portal.plano.codigo, 'gratuito')
+        self.assertEqual(R.recursos_do_portal(portal), set())
+
     def test_criar_gratis_abre_o_formulario_direto(self):
+        Plano.objects.filter(codigo='gratuito').update(exibir_na_vitrine=True)
         html = self.pagina()
         self.assertIn(f'href="{reverse("app_comecar")}?plano=gratuito"', html)
         aberto = self.client.get(reverse('app_comecar') + '?plano=gratuito', **HOST)

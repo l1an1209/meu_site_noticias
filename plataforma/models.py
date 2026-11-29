@@ -65,6 +65,14 @@ class Plano(models.Model):
     )
     ordem = models.PositiveSmallIntegerField(default=0)
     ativo = models.BooleanField(default=True)
+    exibir_na_vitrine = models.BooleanField(
+        'Mostrar na página comercial',
+        default=True,
+        help_text=(
+            'Desmarcado: o plano some da página inicial, de /comece/ e do cadastro público, '
+            'mas continua valendo para os portais que já estão nele.'
+        ),
+    )
     recursos_habilitados = models.JSONField(
         default=list,
         blank=True,

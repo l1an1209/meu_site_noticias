@@ -21,7 +21,7 @@
                 <h2>{{ p.nome }}</h2>
                 <span class="small text-muted"><code>{{ p.codigo }}</code></span>
             </div>
-            {% if not p.ativo %}<span class="ds-badge ds-badge--muted">inativo</span>{% endif %}
+            {% if not p.ativo %}<span class="ds-badge ds-badge--muted">inativo</span>{% elif not p.exibir_na_vitrine %}<span class="ds-badge ds-badge--muted" title="Não aparece na página comercial nem no cadastro público; portais existentes seguem no plano.">fora da vitrine</span>{% else %}<span class="ds-badge ds-badge--ok">à venda</span>{% endif %}
         </header>
         <p class="mx-plan-card__price">{% if p.preco_mensal %}{{ p.preco_mensal|brl }}<small>/mês</small>{% else %}Grátis{% endif %}</p>
         <dl class="mx-plan-card__limits">
@@ -39,6 +39,28 @@
     <div class="ds-card empty-state"><i data-lucide="tags"></i><p class="empty-title">Nenhum plano cadastrado.</p></div>
     {% endfor %}
 </div>
+
+<section class="ds-card mx-panel mb-4">
+    <div class="mx-panel__head">
+        <div><h2>Prontidão para vender pela Kiwify</h2><p>O que falta para cada plano à venda receber pagamento e atualizar o portal automaticamente.</p></div>
+        {% if kiwify.tudo_pronto %}<span class="ds-badge ds-badge--ok">Pronto</span>{% else %}<span class="ds-badge ds-badge--warn">Configuração pendente</span>{% endif %}
+    </div>
+    <ul class="mx-checklist mb-3">
+        <li class="{% if kiwify.segredo_webhook %}is-ok{% else %}is-falha{% endif %}"><i data-lucide="{% if kiwify.segredo_webhook %}circle-check{% else %}circle-x{% endif %}"></i><span><strong>Token do webhook</strong> (variável <code>KIWIFY_WEBHOOK_SECRET</code> no Render) — {% if kiwify.segredo_webhook %}configurado{% else %}falta configurar{% endif %}. Endereço do webhook na Kiwify: <code>{{ webhook_url }}</code></span></li>
+    </ul>
+    <div class="mx-kiwify-grid">
+        {% for item in kiwify.planos %}
+        <div class="mx-kiwify">
+            <p class="mb-2"><strong>{{ item.plano.nome }}</strong> <code>{{ item.plano.codigo }}</code> {% if item.pronto %}<span class="ds-badge ds-badge--ok">pronto</span>{% endif %}</p>
+            <ul class="mx-checklist">
+                {% for nome, ok in item.checagens %}<li class="{% if ok %}is-ok{% else %}is-falha{% endif %}"><i data-lucide="{% if ok %}circle-check{% else %}circle-dashed{% endif %}"></i><span>{{ nome }}</span></li>{% endfor %}
+            </ul>
+            <a class="btn btn-sm btn-ds-ghost mt-2" href="{% url 'master_plano' item.plano.pk %}">Preencher</a>
+        </div>
+        {% empty %}<p class="text-muted mb-0">Nenhum plano pago à venda.</p>{% endfor %}
+    </div>
+    <p class="small text-muted mt-3 mb-0">Sem link de checkout, o botão de contratação leva ao contato da equipe (nada é cobrado). Plano gratuito na vitrine: {% if oferta_gratuita %}<strong>{{ oferta_gratuita.nome }}</strong> (cadastro público aberto){% else %}<strong>desligado</strong> — o plano continua no banco e atende os portais que já estão nele; para reabrir, edite o plano e marque “Mostrar na página comercial”{% endif %}.</p>
+</section>
 
 <section>
     <div class="mx-section-head"><h2>Recursos por plano</h2></div>

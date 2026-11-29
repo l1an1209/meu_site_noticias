@@ -1,0 +1,36 @@
+{# Cabeçalho comercial único (home, /comece/, contratação). `na_home` troca âncoras por links locais. #}
+{% url 'index' as url_home %}
+<header class="up-nav" data-lp-nav>
+    <div class="up-wrap up-nav__inner">
+        <a class="up-logo" href="{{ url_home }}" aria-label="PortalUP, página inicial">
+            <span class="up-logo__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9a4 4 0 0 1 4-4h6"/><path d="M12 9l4-4 4 4"/><path d="M16 5v9"/></svg></span>
+            <span>PortalUP</span>
+        </a>
+        <nav class="up-nav__links" aria-label="Principal">
+            <a href="{% if not na_home %}{{ url_home }}{% endif %}#produto">Produto</a>
+            <a href="{% if not na_home %}{{ url_home }}{% endif %}#layouts">Layouts</a>
+            <a href="{% if not na_home %}{{ url_home }}{% endif %}#recursos">Recursos</a>
+            <a href="{% if not na_home %}{{ url_home }}{% endif %}#planos">Planos</a>
+            <a href="{% if not na_home %}{{ url_home }}{% endif %}#duvidas">Dúvidas</a>
+        </nav>
+        <div class="up-nav__actions">
+            <a class="up-btn up-btn--quiet up-nav__entrar" href="{% url 'entrar' %}">Entrar</a>
+            {% if oferta_gratuita %}
+            <a class="up-btn up-btn--primary up-btn--sm" href="{% url 'app_comecar' %}?plano={{ oferta_gratuita.codigo }}" data-pup-event="click_subscribe">Criar grátis</a>
+            {% else %}
+            <a class="up-btn up-btn--primary up-btn--sm" href="{% if not na_home %}{{ url_home }}{% endif %}#planos">Ver planos</a>
+            {% endif %}
+            <button class="up-nav__toggle" type="button" aria-expanded="false" aria-controls="lpMenu" aria-label="Abrir menu" data-lp-toggle>
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+    <nav class="up-menu" id="lpMenu" aria-label="Menu" hidden>
+        <a href="{% if not na_home %}{{ url_home }}{% endif %}#produto">Produto</a>
+        <a href="{% if not na_home %}{{ url_home }}{% endif %}#layouts">Layouts</a>
+        <a href="{% if not na_home %}{{ url_home }}{% endif %}#recursos">Recursos</a>
+        <a href="{% if not na_home %}{{ url_home }}{% endif %}#planos">Planos</a>
+        <a href="{% if not na_home %}{{ url_home }}{% endif %}#duvidas">Dúvidas</a>
+        <a href="{% url 'entrar' %}">Entrar</a>
+    </nav>
+</header>

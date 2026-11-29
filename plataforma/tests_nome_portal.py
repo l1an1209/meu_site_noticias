@@ -4,7 +4,7 @@ from django.urls import reverse
 
 from plataforma.forms import CadastroPortalForm, nome_sugerido_portal
 from plataforma.models import Portal
-from plataforma.tests_operacao import MockResendMixin, RESEND_TEST_KEY
+from plataforma.tests_operacao import MockResendMixin, OfertaGratuitaMixin, RESEND_TEST_KEY
 from plataforma.validacao_nome import MENSAGEM_NOME_INVALIDO, nome_portal_valido
 
 SENHA = 'Senha-forte-portal-1'
@@ -98,7 +98,7 @@ def _dados_cadastro(**extras):
     RESEND_API_KEY=RESEND_TEST_KEY,
     CACHES={'default': {'BACKEND': 'django.core.cache.backends.dummy.DummyCache'}},
 )
-class CadastroNomePortalTests(MockResendMixin, TestCase):
+class CadastroNomePortalTests(OfertaGratuitaMixin, MockResendMixin, TestCase):
     def test_post_direto_com_nome_aleatorio_nao_cria_portal(self):
         antes = Portal.objects.count()
         resp = self.client.post(reverse('app_comecar'), _dados_cadastro(

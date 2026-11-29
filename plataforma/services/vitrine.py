@@ -16,14 +16,32 @@ def _preco_partes(valor):
     return reais, centavos
 
 
-def planos_da_vitrine():
-    """Gratuito primeiro, depois os pagos ativos na ordem do Master. Sem legado."""
-    gratuito = Plano.objects.filter(ativo=True, codigo='gratuito').first()
-    pagos = [
-        p for p in Plano.objects.filter(ativo=True).exclude(preco_mensal=0)
+def oferta_gratuita():
+    """Plano gratuito oferecido ao público, ou None.
+
+    O gratuito pode existir (e atender portais antigos) sem estar à venda: só
+    entra na vitrine e no cadastro público se `exibir_na_vitrine` estiver ligado.
+    Qualquer plano de preço zero exibido serve (ex.: um futuro "Básico" grátis).
+    """
+    return (
+        Plano.objects.filter(ativo=True, exibir_na_vitrine=True, preco_mensal=0)
+        .exclude(codigo__in=CODIGOS_LEGADO)
+        .order_by('ordem', 'nome')
+        .first()
+    )
+
+
+def planos_pagos_da_vitrine():
+    return [
+        p for p in Plano.objects.filter(ativo=True, exibir_na_vitrine=True).exclude(preco_mensal=0)
         if p.codigo not in CODIGOS_LEGADO
     ]
-    return ([gratuito] if gratuito else []) + pagos
+
+
+def planos_da_vitrine():
+    """Gratuito (se oferecido) primeiro, depois os pagos ativos na ordem do Master. Sem legado."""
+    gratuito = oferta_gratuita()
+    return ([gratuito] if gratuito else []) + planos_pagos_da_vitrine()
 
 
 def _limites(plano):
@@ -32,6 +50,15 @@ def _limites(plano):
         'storage_mb': plano.max_storage_mb,
         'noticias_mes': plano.max_noticias_mes,  # None = sem limite
     }
+
+
+def texto_equipe(plano, recursos=None):
+    """Como a equipe funciona de verdade: sem 'equipe_editorial' todos entram como administradores."""
+    recursos = recursos if recursos is not None else recursos_do_plano(plano)
+    n = plano.max_usuarios
+    if 'equipe_editorial' in recursos:
+        return f'Até {n} pessoas, com papéis de editor, autor e moderador' if n != 1 else '1 pessoa na equipe'
+    return f'Até {n} administradores' if n != 1 else '1 administrador'
 
 
 def montar_vitrine(destaque='profissional'):
@@ -53,6 +80,8 @@ def montar_vitrine(destaque='profissional'):
             'reais': reais,
             'centavos': centavos,
             'limites': _limites(plano),
+            'equipe_texto': texto_equipe(plano, recursos),
+            'papeis': 'equipe_editorial' in recursos,
             'recursos': recursos,
             'incluidos': [r for r in CATALOGO if r.codigo in recursos],
             'novos': [r for r in CATALOGO if r.codigo in recursos and r.codigo not in base],
@@ -79,6 +108,43 @@ def montar_vitrine(destaque='profissional'):
     return {'itens': itens, 'linhas': linhas, 'minimos': minimos}
 
 
+def numeros_da_plataforma():
+    """Números reais para a página comercial (nada estimado). Zero = não exibir."""
+    from noticias.models import Noticia
+    from plataforma.models import Portal
+
+    ativos = Portal.objects.filter(status=Portal.STATUS_ATIVO)
+    return {
+        'portais_no_ar': ativos.count(),
+        'noticias_publicadas': Noticia.all_objects.filter(publicada=True, portal__status=Portal.STATUS_ATIVO).count(),
+        'estados': ativos.exclude(estado='').values('estado').distinct().count(),
+    }
+
+
+def prontidao_kiwify():
+    """O que falta configurar para vender cada plano pago pela Kiwify (para o Master)."""
+    from django.conf import settings
+
+    segredo = bool(getattr(settings, 'KIWIFY_WEBHOOK_SECRET', ''))
+    itens = []
+    for plano in planos_pagos_da_vitrine():
+        checagens = [
+            ('Link de checkout', bool(plano.checkout_url)),
+            ('ID do produto Kiwify', bool(plano.kiwify_product_id)),
+            ('ID do plano (assinatura) Kiwify', bool(plano.kiwify_plan_id)),
+        ]
+        itens.append({
+            'plano': plano,
+            'checagens': checagens,
+            'pronto': all(ok for _, ok in checagens) and segredo,
+        })
+    return {
+        'segredo_webhook': segredo,
+        'planos': itens,
+        'tudo_pronto': bool(segredo and itens and all(i['pronto'] for i in itens)),
+    }
+
+
 def contexto_contratacao(plano):
     """O que o plano escolhido inclui, o que fica de fora e onde está."""
     vitrine = montar_vitrine()
@@ -92,6 +158,8 @@ def contexto_contratacao(plano):
     reais, centavos = _preco_partes(plano.preco_mensal)
     return {
         'item': item,
+        'equipe_texto': texto_equipe(plano, recursos),
+        'oferta_gratuita': oferta_gratuita(),
         'reais': reais,
         'centavos': centavos,
         'incluidos': [r for r in CATALOGO if r.codigo in recursos],

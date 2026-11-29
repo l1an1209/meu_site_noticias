@@ -299,7 +299,7 @@ class PlanoMasterForm(forms.ModelForm):
         fields = [
             'nome', 'descricao', 'recursos', 'preco_mensal', 'ativo', 'ordem',
             'max_storage_mb', 'max_usuarios', 'max_noticias_mes', 'recursos_habilitados',
-            'kiwify_product_id', 'kiwify_plan_id', 'checkout_url',
+            'kiwify_product_id', 'kiwify_plan_id', 'checkout_url', 'exibir_na_vitrine',
         ]
         labels = {
             'recursos': 'Texto de vitrine (um item por linha)',
@@ -481,13 +481,18 @@ class CadastroPortalForm(forms.Form):
     plano = forms.ChoiceField(
         label='Plano',
         widget=forms.RadioSelect,
+        error_messages={
+            'invalid_choice': 'Este plano não está disponível no cadastro. Escolha um dos planos da página.',
+        },
     )
 
     def __init__(self, *args, usuario=None, **kwargs):
         self.usuario = usuario if getattr(usuario, 'is_authenticated', False) else None
         super().__init__(*args, **kwargs)
+        # Só o que está na vitrine. Plano oculto (ex.: gratuito fora da oferta
+        # pública) não pode ser escolhido aqui, mas segue valendo para quem já tem.
         planos = list(
-            Plano.objects.filter(ativo=True)
+            Plano.objects.filter(ativo=True, exibir_na_vitrine=True)
             .exclude(codigo='inicial')
             .order_by('ordem', 'preco_mensal', 'nome')
         )

@@ -13,17 +13,36 @@ class PaginaVendasView(CommercialAnalyticsMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx['planos_venda'] = Plano.objects.filter(ativo=True).exclude(preco_mensal=0)
-        ctx['plano_gratuito'] = Plano.objects.filter(ativo=True, codigo='gratuito').first()
-        ctx['is_sales_page'] = True
-        from plataforma.recursos import CATALOGO
-        from plataforma.services.vitrine import montar_vitrine
-        from plataforma.temas import TEMAS
-        ctx['catalogo_recursos'] = CATALOGO
-        ctx['vitrine'] = montar_vitrine()
-        ctx['temas_livres'] = [t.nome for t in TEMAS if not t.premium]
-        ctx['temas_premium'] = [t.nome for t in TEMAS if t.premium]
+        ctx.update(contexto_vitrine())
         return ctx
+
+
+def contexto_vitrine():
+    """Contexto comercial comum (home e /comece/). Tudo vem do banco."""
+    from plataforma.recursos import CATALOGO
+    from plataforma.services.vitrine import (
+        montar_vitrine, numeros_da_plataforma, oferta_gratuita, planos_pagos_da_vitrine,
+    )
+    from plataforma.temas import TEMAS
+
+    vitrine = montar_vitrine()
+    gratuito = oferta_gratuita()
+    return {
+        'is_sales_page': True,
+        'product_name': 'PortalUP',
+        'vitrine': vitrine,
+        'oferta_gratuita': gratuito,
+        # Nomes antigos mantidos para templates existentes.
+        'plano_gratuito': gratuito,
+        'planos_venda': planos_pagos_da_vitrine(),
+        'planos_vitrine': [item['plano'] for item in vitrine['itens']],
+        'catalogo_recursos': CATALOGO,
+        'temas': TEMAS,
+        'temas_livres': [t.nome for t in TEMAS if not t.premium],
+        'temas_premium': [t.nome for t in TEMAS if t.premium],
+        'plano_temas_premium': (vitrine['minimos'].get('temas_premium').nome if vitrine['minimos'].get('temas_premium') else ''),
+        'numeros': numeros_da_plataforma(),
+    }
 
 
 class PaginaHomeSaaSView(CommercialAnalyticsMixin, TemplateView):
@@ -34,24 +53,7 @@ class PaginaHomeSaaSView(CommercialAnalyticsMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx['is_sales_page'] = True
-        ctx['product_name'] = 'PortalUP'
-        ctx['planos_venda'] = Plano.objects.filter(ativo=True).exclude(preco_mensal=0)
-        ctx['plano_gratuito'] = Plano.objects.filter(ativo=True, codigo='gratuito').first()
-        from plataforma.recursos import CATALOGO, plano_minimo_com
-        from plataforma.temas import TEMAS
-        ctx['catalogo_recursos'] = CATALOGO
-        ctx['temas'] = TEMAS
-        plano_temas = plano_minimo_com('temas_premium')
-        ctx['plano_temas_premium'] = plano_temas.nome if plano_temas else ''
-        ctx['planos_vitrine'] = ([ctx['plano_gratuito']] if ctx['plano_gratuito'] else []) + list(ctx['planos_venda'])
-        recursos = []
-        for recurso in CATALOGO:
-            if recurso.codigo == 'suporte_prioritario':
-                continue
-            minimo = plano_minimo_com(recurso.codigo)
-            recursos.append({'recurso': recurso, 'plano': minimo.nome if minimo else ''})
-        ctx['recursos_vitrine'] = recursos
+        ctx.update(contexto_vitrine())
         return ctx
 
 
@@ -95,12 +97,13 @@ class PaginaCheckoutPlanoView(CommercialAnalyticsMixin, DetailView):
     slug_url_kwarg = 'codigo'
 
     def get_queryset(self):
-        return Plano.objects.filter(ativo=True).exclude(preco_mensal=0)
+        # Só planos pagos à venda. Um plano oculto da vitrine não abre contratação.
+        return Plano.objects.filter(ativo=True, exibir_na_vitrine=True).exclude(preco_mensal=0)
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx['is_sales_page'] = True
-        ctx['cta_plano'] = f'Começar com o {self.object.nome}'
+        ctx['cta_plano'] = f'Assinar o {self.object.nome}'
         from plataforma.services.vitrine import contexto_contratacao
         ctx.update(contexto_contratacao(self.object))
         return ctx

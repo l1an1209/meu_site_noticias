@@ -10,7 +10,7 @@ from noticias.models import Noticia
 from plataforma.models import Assinatura, Cliente, ConfiguracaoMonetizacao, EmailLog, Membership, Plano, Portal
 from plataforma.services.kiwify import assinatura_kiwify
 from plataforma.tests_comercial import SECRET, _payload_aprovado
-from plataforma.tests_operacao import MockResendMixin, RESEND_TEST_KEY
+from plataforma.tests_operacao import MockResendMixin, OfertaGratuitaMixin, RESEND_TEST_KEY
 
 User = get_user_model()
 
@@ -41,7 +41,7 @@ def _ligar_publicidade(script='<script src="https://ads.example/rede.js" data-re
     RESEND_API_KEY=RESEND_TEST_KEY,
     CACHES={'default': {'BACKEND': 'django.core.cache.backends.dummy.DummyCache'}},
 )
-class CadastroGratuitoTests(MockResendMixin, TestCase):
+class CadastroGratuitoTests(OfertaGratuitaMixin, MockResendMixin, TestCase):
     def test_usuario_cria_portal_gratuito_e_entra(self):
         resp = self.client.post(reverse('app_comecar'), {
             'plano': 'gratuito',
@@ -178,7 +178,7 @@ class CadastroGratuitoTests(MockResendMixin, TestCase):
     RESEND_API_KEY=RESEND_TEST_KEY,
     CACHES={'default': {'BACKEND': 'django.core.cache.backends.dummy.DummyCache'}},
 )
-class UpgradeKiwifyTests(MockResendMixin, TestCase):
+class UpgradeKiwifyTests(OfertaGratuitaMixin, MockResendMixin, TestCase):
     def test_webhook_pago_continua_criando_portal(self):
         resp = self.client.post(
             reverse('webhook_kiwify'),

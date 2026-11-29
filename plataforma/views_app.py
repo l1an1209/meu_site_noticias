@@ -904,7 +904,9 @@ class AppAssinaturaView(AppAccessMixin, TemplateView):
         ctx['host_previsto'] = portal.host_previsto
         atual = portal.plano
         ctx['plano_atual'] = atual
-        ctx['planos_upgrade'] = Plano.objects.filter(ativo=True, preco_mensal__gt=0).order_by('ordem', 'preco_mensal')
+        ctx['planos_upgrade'] = Plano.objects.filter(
+            ativo=True, exibir_na_vitrine=True, preco_mensal__gt=0,
+        ).order_by('ordem', 'preco_mensal')
         ctx['pode_upgrade'] = atual is None or atual.e_gratuito
         from plataforma.services.meu_plano import contexto_meu_plano
         ctx.update(contexto_meu_plano(portal))
@@ -952,9 +954,11 @@ class AppComecarView(AppAccessMixin, FormView):
                 return self._concluir_cadastro(request, form)
         else:
             form = CadastroPortalForm(usuario=usuario)
+        planos = list(form.planos.values())
         return render(request, 'plataforma/app/comecar_gratis.html', {
             'form': form,
-            'planos': list(form.planos.values()),
+            'planos': planos,
+            'oferta_gratuita': next((p for p in planos if p.e_gratuito), None),
             'tenant_base_domain': getattr(settings, 'TENANT_BASE_DOMAIN', 'portalnoticias.com.br'),
             # Quem já escolheu o Gratuito em /comece/ chega com o formulário aberto (uma etapa a menos).
             'mostrar_formulario': (
