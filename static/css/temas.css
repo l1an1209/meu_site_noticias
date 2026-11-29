@@ -307,7 +307,23 @@ body.tema-regional { background: color-mix(in srgb, var(--primary) 5%, #f5f6fa);
 .tema-regional .cat-nav { border-bottom: 1px solid #e8ebf2; }
 @media (min-width: 992px) {
     .tema-regional .cat-nav__collapse { flex: 1; }
-    .tema-regional .cat-nav__list { justify-content: center; }
+    .tema-regional .cat-nav__list { justify-content: safe center; }
+}
+/* Clima no menu: o menu é claro em todos os temas, o texto não pode ser branco. */
+body[class*="tema-"] .cat-nav .nav-weather { color: var(--navy, #1e293b); }
+body[class*="tema-"] .cat-nav .nav-weather i { color: var(--primary, #0f766e); }
+@media (max-width: 991px) {
+    body[class*="tema-"] .cat-nav .nav-weather { display: none; } /* a barra inferior já tem "Clima" */
+}
+/* Menu em uma linha no computador, em todos os temas: muitas editorias rolam
+   na horizontal em vez de quebrar (antes "Publicar" caía para uma segunda linha). */
+@media (min-width: 992px) {
+    .cat-nav__list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .cat-nav__list::-webkit-scrollbar { display: none; }
+    .cat-nav__list > li { flex-shrink: 0; }
+    .cat-nav__link { white-space: nowrap; padding-left: 0.7rem; padding-right: 0.7rem; }
+    /* "Publicar" repete o botão "Enviar notícia" do topo; no computador fica só o do topo. */
+    .cat-nav__list > li:has(> .cat-nav__link--cta) { display: none; }
 }
 .tema-regional .site-main > .container { margin-top: 1.5rem !important; }
 @media (max-width: 991px) {

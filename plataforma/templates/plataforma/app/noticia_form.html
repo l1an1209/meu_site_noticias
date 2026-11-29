@@ -92,6 +92,15 @@
                     {{ form.autor }}
                     {% if form.autor.errors %}<div class="text-danger small">{{ form.autor.errors }}</div>{% endif %}
                 </div>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.fonte_nome.id_for_label }}">Fonte original <span class="text-muted small">(opcional)</span></label>
+                    {{ form.fonte_nome }}
+                    <div class="mt-2">{{ form.fonte_url }}</div>
+                    {% if form.fonte_url.errors %}<div class="text-danger small">{{ form.fonte_url.errors }}</div>{% endif %}
+                </div>
+                <div class="form-check mb-2"><input type="hidden" name="publicada_campo" value="1">{{ form.publicada }} <label class="form-check-label" for="{{ form.publicada.id_for_label }}">Publicada no site</label>
+                    <div class="form-text mt-0">Desmarque para tirar do ar sem excluir. A notícia continua aqui no painel.</div>
+                </div>
                 <div class="form-check mb-2">{{ form.destaque }} <label class="form-check-label">{{ form.destaque.label }}</label></div>
                 <div class="form-check mb-2">{{ form.urgente }} <label class="form-check-label" for="{{ form.urgente.id_for_label }}">Urgente</label>
                     <div class="form-text mt-0">Abre a faixa de manchetes com selo vermelho por 12 horas.</div>
@@ -104,7 +113,7 @@
                 {% if form.instance.pk %}
                 <p class="small text-muted mb-0">Publicada em {{ form.instance.data_publicacao|date:"d/m/Y H:i" }}</p>
                 {% else %}
-                <p class="small text-muted mb-0">Ao salvar, a matéria entra no ar neste portal. Não há rascunho separado neste momento.</p>
+                <p class="small text-muted mb-0">Ao salvar, a matéria entra no ar neste portal. Para guardar sem publicar, desmarque "Publicada no site".</p>
                 {% endif %}
             </div>
             <div class="d-grid gap-2">

@@ -1,5 +1,5 @@
 from django.core.cache import cache
-from django.db.models import Count
+from django.db.models import Count, Q
 
 from plataforma.identity import identidade_do_portal, identidade_vazia
 from plataforma.resolvers import resolve_portal_from_host
@@ -28,7 +28,7 @@ def site_context(request):
     categorias = cache.get(nav_key)
     if categorias is None:
         categorias = list(
-            Categoria.objects.annotate(num_noticias=Count('noticias')).order_by('nome')[:12]
+            Categoria.objects.annotate(num_noticias=Count('noticias', filter=Q(noticias__publicada=True))).order_by('nome')[:12]
         )
         cache.set(nav_key, categorias, 300)
 

@@ -32,7 +32,7 @@ def _montar(portal):
     agora = timezone.now()
     limite_urgente = agora - timedelta(hours=HORAS_URGENTE)
     base = (
-        Noticia.all_objects.filter(portal=portal, exclusivo_assinantes=False)
+        Noticia.all_objects.filter(portal=portal, exclusivo_assinantes=False, publicada=True)
         .select_related('categoria')
         .only('id', 'titulo', 'data_publicacao', 'urgente', 'categoria__nome')
     )

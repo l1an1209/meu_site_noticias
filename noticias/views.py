@@ -23,24 +23,31 @@ def _cache_do_portal(portal, nome, builder):
     return valor
 
 
+def _publicas():
+    """Notícias visíveis no site. Despublicadas ficam só no painel."""
+    return Noticia.objects.filter(publicada=True)
+
+
 def _lista_categorias():
     return list(
-        Categoria.objects.annotate(num_noticias=Count('noticias')).order_by('nome')
+        Categoria.objects.annotate(
+            num_noticias=Count('noticias', filter=Q(noticias__publicada=True))
+        ).order_by('nome')
     )
 
 
 def _lista_populares():
-    return list(Noticia.objects.order_by('-visualizacoes')[:5])
+    return list(_publicas().order_by('-visualizacoes')[:5])
 
 
 def _lista_destaques():
     destaques = list(
-        Noticia.objects.filter(destaque=True).order_by('-data_publicacao')[:5]
+        _publicas().filter(destaque=True).order_by('-data_publicacao')[:5]
     )
     if len(destaques) < 5:
         ids = [n.id for n in destaques]
         extras = list(
-            Noticia.objects.exclude(id__in=ids).order_by('-data_publicacao')[: 5 - len(destaques)]
+            _publicas().exclude(id__in=ids).order_by('-data_publicacao')[: 5 - len(destaques)]
         )
         destaques = destaques + extras
     return destaques
@@ -48,7 +55,7 @@ def _lista_destaques():
 
 def _qs_noticias():
     return (
-        Noticia.objects.select_related('categoria')
+        _publicas().select_related('categoria')
         .prefetch_related(
             Prefetch('fotos', queryset=NoticiaImagem.objects.order_by('ordem', 'id')),
         )
@@ -75,7 +82,7 @@ class NoticiasBaseMixin:
         context['manchete_urgente'] = destaques[0] if destaques else None
         context['ordenacao_atual'] = self.request.GET.get('ordenacao', '-data_publicacao')
         context['busca'] = self.request.GET.get('q', '').strip()
-        context['total_noticias'] = Noticia.objects.count()
+        context['total_noticias'] = _publicas().count()
         return context
 
     def _usuario_ve_exclusivo(self):

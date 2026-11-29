@@ -241,6 +241,13 @@ body.has-mobile-nav {
     color: #1e2937;
 }
 .article-body p { margin-bottom: 1.1rem; }
+.article-fonte {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.75rem;
+    padding: 0.85rem 1rem; border-left: 4px solid var(--primary, #0f766e);
+    border-radius: 0 10px 10px 0; background: #f6f8fb; font-size: 0.95rem;
+}
+.article-fonte__label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; }
+.article-fonte a { font-weight: 600; color: var(--primary, #0f766e); overflow-wrap: anywhere; }
 
 .gallery-grid {
     display: grid;

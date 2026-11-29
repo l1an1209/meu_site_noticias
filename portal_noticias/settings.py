@@ -197,7 +197,8 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+# MEDIA_ROOT por env permite ambientes locais separados (ex.: rede de demonstração).
+MEDIA_ROOT = Path(os.environ['MEDIA_ROOT']) if os.environ.get('MEDIA_ROOT', '').strip() else BASE_DIR / 'media'
 SERVE_MEDIA = DEBUG or _env_bool('SERVE_MEDIA', 'false')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

@@ -421,6 +421,26 @@ class AppNoticiaUpdateView(NoticiaPlanoMixin, AppAccessMixin, UpdateView):
         return ctx
 
 
+class AppNoticiaPublicacaoView(AppAccessMixin, View):
+    """Publica ou tira do ar sem excluir. Só notícias que o papel pode editar, só do portal atual."""
+
+    papeis_permitidos = tuple(PAPEIS_NOTICIA)
+    app_active = 'noticias'
+
+    def post(self, request, pk):
+        noticia = get_object_or_404(_noticias_do_papel(request), pk=pk)
+        publicar = request.POST.get('publicada') == '1'
+        if noticia.publicada != publicar:
+            Noticia.all_objects.filter(pk=noticia.pk, portal=request.portal).update(publicada=publicar)
+            limpar_cache_portal(request.portal)
+            log_audit(
+                request, 'noticia_publicar' if publicar else 'noticia_despublicar',
+                objeto='Noticia', objeto_id=noticia.pk,
+            )
+        messages.success(request, 'Notícia publicada no site.' if publicar else 'Notícia retirada do site. Ela continua no painel.')
+        return redirect('app_noticias')
+
+
 class AppNoticiaDeleteView(AppAccessMixin, DeleteView):
     model = Noticia
     template_name = 'plataforma/app/confirm_delete.html'

@@ -36,7 +36,8 @@ class NoticiaForm(forms.ModelForm):
         model = Noticia
         fields = [
             'titulo', 'resumo', 'conteudo', 'categoria', 'autor',
-            'imagem', 'video', 'destaque', 'urgente', 'exclusivo_assinantes',
+            'imagem', 'video', 'publicada', 'destaque', 'urgente', 'exclusivo_assinantes',
+            'fonte_nome', 'fonte_url',
         ]
         widgets = {
             'titulo': forms.TextInput(attrs={'class': 'form-control cms-title', 'placeholder': 'Título da matéria'}),
@@ -48,6 +49,9 @@ class NoticiaForm(forms.ModelForm):
             'video': forms.FileInput(attrs={'class': 'form-control', 'accept': 'video/*'}),
             'destaque': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'urgente': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'publicada': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'fonte_nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex.: Agência Brasil'}),
+            'fonte_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://'}),
             'exclusivo_assinantes': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
@@ -65,6 +69,13 @@ class NoticiaForm(forms.ModelForm):
         if categoria and self.portal and categoria.portal_id != self.portal.pk:
             raise forms.ValidationError('Categoria inválida para este portal.')
         return categoria
+
+    def clean_publicada(self):
+        # Checkbox desmarcado não é enviado. Só vale quando veio da tela que tem o campo
+        # (marcador "publicada_campo"); envios antigos ou integrações mantêm o padrão: publicada.
+        if self.is_bound and 'publicada_campo' not in self.data:
+            return self.instance.publicada if self.instance.pk else True
+        return self.cleaned_data.get('publicada')
 
     def clean_imagem(self):
         return validate_image_file(self.cleaned_data.get('imagem'))

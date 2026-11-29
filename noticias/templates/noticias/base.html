@@ -112,7 +112,7 @@
                         </li>
                         {% for cat in nav_categorias %}
                         <li>
-                            <a href="{% url 'noticias_por_categoria' cat.slug %}" class="cat-nav__link">{{ cat.nome }}</a>
+                            <a href="{% url 'noticias_por_categoria' cat.slug %}" class="cat-nav__link{% if categoria.slug == cat.slug %} is-active{% endif %}"{% if categoria.slug == cat.slug %} aria-current="page"{% endif %}>{{ cat.nome }}</a>
                         </li>
                         {% endfor %}
                         <li><a href="{% url 'videos' %}" class="cat-nav__link {% if request.resolver_match.url_name == 'videos' %}is-active{% endif %}">Vídeos</a></li>

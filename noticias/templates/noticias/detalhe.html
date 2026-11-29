@@ -93,6 +93,12 @@
                 </div>
                 {% endif %}
                 <div class="article-body mb-4">{{ noticia.conteudo|linebreaks }}</div>
+                {% if noticia.fonte_nome or noticia.fonte_url %}
+                <aside class="article-fonte mb-4" aria-label="Fonte original">
+                    <span class="article-fonte__label">Fonte original</span>
+                    {% if noticia.fonte_url %}<a href="{{ noticia.fonte_url }}" target="_blank" rel="noopener nofollow">{{ noticia.fonte_nome|default:noticia.fonte_url }} <span aria-hidden="true">↗</span></a>{% else %}<span>{{ noticia.fonte_nome }}</span>{% endif %}
+                </aside>
+                {% endif %}
                 {% if noticia.imagens_galeria|length > 1 %}
                 <div class="gallery-grid">
                     {% for foto in noticia.imagens_galeria %}

@@ -9,7 +9,7 @@ class NoticiaSitemap(Sitemap):
     priority = 0.8
 
     def items(self):
-        return Noticia.objects.filter(exclusivo_assinantes=False).order_by('-data_publicacao')[:2000]
+        return Noticia.objects.filter(exclusivo_assinantes=False, publicada=True).order_by('-data_publicacao')[:2000]
 
     def lastmod(self, obj):
         return obj.data_publicacao

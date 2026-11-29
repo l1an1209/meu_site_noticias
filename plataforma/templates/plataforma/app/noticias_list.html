@@ -36,13 +36,18 @@
         </td>
         <td>{{ n.categoria.nome|default:"—" }}</td>
         <td>
-            <span class="ds-badge ds-badge--ok">Publicada</span>
+            {% if n.publicada %}<span class="ds-badge ds-badge--ok">Publicada</span>{% else %}<span class="ds-badge ds-badge--warn">Fora do ar</span>{% endif %}
             {% if n.origem_central_id %}<span class="ds-badge ds-badge--info">Rede</span>{% endif %}
             {% if n.destaque %}<span class="ds-badge">Destaque</span>{% endif %}
             {% if n.exclusivo_assinantes %}<span class="ds-badge ds-badge--warn">Exclusivo</span>{% endif %}
         </td>
         <td class="text-end">
             <a class="btn btn-sm btn-ds-ghost" href="{% url 'app_noticia_editar' n.pk %}">Editar</a>
+            <form method="post" action="{% url 'app_noticia_publicacao' n.pk %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="publicada" value="{% if n.publicada %}0{% else %}1{% endif %}">
+                <button class="btn btn-sm btn-ds-ghost" type="submit">{% if n.publicada %}Despublicar{% else %}Publicar{% endif %}</button>
+            </form>
             <a class="btn btn-sm btn-outline-danger" href="{% url 'app_noticia_excluir' n.pk %}">Excluir</a>
         </td>
     </tr>

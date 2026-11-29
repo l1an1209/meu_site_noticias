@@ -10,7 +10,7 @@ from .forms import ComentarioForm
 @login_required
 @require_POST
 def toggle_curtida(request, noticia_id):
-    noticia = get_object_or_404(Noticia, pk=noticia_id)
+    noticia = get_object_or_404(Noticia, pk=noticia_id, publicada=True)
     curtida = Curtida.objects.filter(usuario=request.user, noticia=noticia).first()
     if curtida:
         curtida.delete()
@@ -27,7 +27,7 @@ def toggle_curtida(request, noticia_id):
 @login_required
 @require_POST
 def adicionar_comentario(request, noticia_id):
-    noticia = get_object_or_404(Noticia, pk=noticia_id)
+    noticia = get_object_or_404(Noticia, pk=noticia_id, publicada=True)
     form = ComentarioForm(request.POST)
     if form.is_valid():
         comentario = form.save(commit=False)

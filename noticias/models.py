@@ -86,6 +86,20 @@ class Noticia(models.Model):
         related_name='noticias',
     )
     visualizacoes = models.PositiveIntegerField(default=0)
+    publicada = models.BooleanField(
+        default=True,
+        db_index=True,
+        verbose_name='Publicada no site',
+        help_text='Desmarcada, a notícia sai do site (capa, busca, categorias, faixa e sitemap) e fica só no painel.',
+    )
+    fonte_nome = models.CharField(
+        max_length=160, blank=True, verbose_name='Fonte original',
+        help_text='Veículo ou órgão de onde a informação foi apurada (opcional).',
+    )
+    fonte_url = models.URLField(
+        max_length=500, blank=True, verbose_name='Link da fonte',
+        help_text='Endereço da reportagem ou nota original (opcional).',
+    )
     destaque = models.BooleanField(default=False)
     urgente = models.BooleanField(
         default=False,

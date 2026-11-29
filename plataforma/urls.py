@@ -6,7 +6,7 @@ from plataforma.views_app import (
     AppCategoriaCreateView, AppCategoriaDeleteView, AppCategoriaListView,
     AppCategoriaUpdateView, AppComecarView, AppConfigView, AppEnviosView,
     AppFotosView,     AppGaleriaView, AppHomeView, AppNoticiaCreateView,
-    AppNoticiaDeleteView, AppNoticiaListView, AppNoticiaUpdateView,
+    AppNoticiaDeleteView, AppNoticiaListView, AppNoticiaPublicacaoView, AppNoticiaUpdateView,
     AppPublicidadeView, AppRejeitarEnvioView, AppSeoView,
     AppUsuarioCreateView, AppUsuariosView, AppVideosView, AppAtivarView,
 )
@@ -22,6 +22,7 @@ urlpatterns = [
     path('noticias/nova/', AppNoticiaCreateView.as_view(), name='app_noticia_nova'),
     path('noticias/<int:pk>/editar/', AppNoticiaUpdateView.as_view(), name='app_noticia_editar'),
     path('noticias/<int:pk>/excluir/', AppNoticiaDeleteView.as_view(), name='app_noticia_excluir'),
+    path('noticias/<int:pk>/publicacao/', AppNoticiaPublicacaoView.as_view(), name='app_noticia_publicacao'),
     path('categorias/', AppCategoriaListView.as_view(), name='app_categorias'),
     path('categorias/nova/', AppCategoriaCreateView.as_view(), name='app_categoria_nova'),
     path('categorias/<int:pk>/editar/', AppCategoriaUpdateView.as_view(), name='app_categoria_editar'),
