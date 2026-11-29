@@ -3,28 +3,42 @@
 {% block heading %}Visitante {{ sessao.rotulo }}{% endblock %}
 {% block subheading %}Jornada anônima · sem dados pessoais{% endblock %}
 {% block content %}
-<p class="mb-3"><a href="{% url 'master_analytics' %}">← Voltar ao Analytics</a></p>
-<div class="ds-card p-4 mb-4">
-    <p class="mb-1"><strong>Origem:</strong> {{ sessao.origem_label }}</p>
-    <p class="mb-1"><strong>Dispositivo:</strong> {{ sessao.get_dispositivo_display }}</p>
-    <p class="mb-1"><strong>Campanha:</strong> {{ sessao.utm_campaign|default:"—" }} · {{ sessao.utm_source|default:"—" }}/{{ sessao.utm_medium|default:"—" }}</p>
-    <p class="mb-0 small text-muted">Primeira página {{ sessao.path_primeiro }} · última {{ sessao.path_atual }} · {{ sessao.visto_em|date:"d/m/Y H:i:s" }}</p>
-</div>
-<div class="ds-card p-4">
-    <h2 class="h5 mb-3">Jornada</h2>
-    <ol class="an-journey">
-        {% for ev in jornada %}
-        <li>
-            <time>{{ ev.criado_em|date:"H:i:s" }}</time>
-            <div>
-                <strong>{{ ev.tipo }}</strong>
-                <code>{{ ev.path|default:"—" }}</code>
-                {% if ev.extra.plano %}<span class="small text-muted">{{ ev.extra.nome_plano|default:ev.extra.plano }}</span>{% endif %}
-            </div>
-        </li>
-        {% empty %}
-        <li class="text-muted">Sem eventos.</li>
-        {% endfor %}
-    </ol>
+<p class="app-back"><a href="{% url 'master_analytics' %}"><i data-lucide="arrow-left"></i> Voltar ao Analytics</a></p>
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="user-round-search"></i> Sessão anônima</p>
+        <h1>Visitante {{ sessao.rotulo }}</h1>
+        <p>Jornada anônima · sem dados pessoais · última atividade {{ sessao.visto_em|date:"d/m/Y H:i:s" }}</p>
+    </div>
+</header>
+<div class="dash-grid">
+    <section class="ds-card mx-panel dash-col-4">
+        <div class="mx-panel__head"><div><h2>Origem da visita</h2></div></div>
+        <dl class="dl-list">
+            <div><dt>Origem</dt><dd>{{ sessao.origem_label }}</dd></div>
+            <div><dt>Dispositivo</dt><dd>{{ sessao.get_dispositivo_display }}</dd></div>
+            <div><dt>Campanha</dt><dd>{{ sessao.utm_campaign|default:"—" }} · {{ sessao.utm_source|default:"—" }}/{{ sessao.utm_medium|default:"—" }}</dd></div>
+            <div><dt>Primeira página</dt><dd><code>{{ sessao.path_primeiro }}</code></dd></div>
+            <div><dt>Última página</dt><dd><code>{{ sessao.path_atual }}</code></dd></div>
+            <div><dt>Eventos</dt><dd>{{ jornada|length }}</dd></div>
+        </dl>
+    </section>
+    <section class="ds-card mx-panel dash-col-8">
+        <div class="mx-panel__head"><div><h2>Jornada</h2><p>Cada passo registrado, em ordem.</p></div></div>
+        <ol class="mx-timeline">
+            {% for ev in jornada %}
+            <li class="{% if ev.tipo == 'purchase' %}is-ok{% elif ev.tipo == 'initiate_checkout' or ev.tipo == 'click_plan' or ev.tipo == 'click_subscribe' %}is-accent{% endif %}">
+                <time>{{ ev.criado_em|date:"H:i:s" }}</time>
+                <div>
+                    <strong>{{ ev.tipo }}</strong>
+                    <code>{{ ev.path|default:"—" }}</code>
+                    {% if ev.extra.plano %}<span class="small text-muted">{{ ev.extra.nome_plano|default:ev.extra.plano }}</span>{% endif %}
+                </div>
+            </li>
+            {% empty %}
+            <li class="text-muted">Sem eventos.</li>
+            {% endfor %}
+        </ol>
+    </section>
 </div>
 {% endblock %}

@@ -1,225 +1,248 @@
 {% extends "plataforma/app/base.html" %}
+{% load master_ui %}
 {% block title %}Analytics{% endblock %}
 {% block heading %}Analytics comercial{% endblock %}
 {% block subheading %}Funil do PortalUP · exclusivo do Master{% endblock %}
 {% block content %}
-{% include "plataforma/master/_page_head.html" with icone="chart-line" secao="Inteligência" titulo="Analytics comercial" texto="Funil do PortalUP: visitas do site comercial, planos, checkout e compras. Exclusivo do Master." %}
-<form class="app-toolbar flex-wrap gap-2 mb-3" method="get">
-    <select class="form-select" name="periodo" style="max-width:10rem">
-        <option value="hoje" {% if periodo == 'hoje' %}selected{% endif %}>Hoje</option>
-        <option value="ontem" {% if periodo == 'ontem' %}selected{% endif %}>Ontem</option>
-        <option value="7d" {% if periodo == '7d' %}selected{% endif %}>Últimos 7 dias</option>
-        <option value="30d" {% if periodo == '30d' %}selected{% endif %}>Últimos 30 dias</option>
-        <option value="custom" {% if periodo == 'custom' %}selected{% endif %}>Personalizado</option>
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="chart-line"></i> Inteligência</p>
+        <h1>Analytics comercial</h1>
+        <p>Funil do site comercial: visitas, planos, checkout e compras. Atualizado às {{ gerado_em|date:"H:i:s" }} · sessão ativa = atividade nos últimos minutos.</p>
+    </div>
+    <div class="mx-head__actions">
+        <nav class="ui-segment" aria-label="Período">
+            {% for chave, nome in periodos_analytics %}{% if chave != 'custom' %}
+            <a href="?periodo={{ chave }}{% if portal %}&portal={{ portal.id }}{% endif %}" class="{% if periodo == chave %}is-active{% endif %}">{{ nome }}</a>
+            {% endif %}{% endfor %}
+        </nav>
+        <a class="btn btn-ds-ghost btn-sm" href="{% url 'master_analytics' %}?periodo={{ periodo }}{% if portal %}&portal={{ portal.id }}{% endif %}{% if periodo == 'custom' %}&de={{ request.GET.de }}&ate={{ request.GET.ate }}{% endif %}"><i data-lucide="refresh-cw"></i> Atualizar agora</a>
+    </div>
+</header>
+
+<form class="mx-filters" method="get">
+    <select class="form-select" name="periodo" aria-label="Período">
+        {% for chave, nome in periodos_analytics %}<option value="{{ chave }}" {% if periodo == chave %}selected{% endif %}>{{ nome }}</option>{% endfor %}
     </select>
-    <input class="form-control" type="date" name="de" value="{{ request.GET.de }}" style="max-width:10rem">
-    <input class="form-control" type="date" name="ate" value="{{ request.GET.ate }}" style="max-width:10rem">
-    <select class="form-select" name="portal" style="max-width:14rem">
+    <label class="mx-filters__date"><span>De</span><input class="form-control" type="date" name="de" value="{{ request.GET.de }}"></label>
+    <label class="mx-filters__date"><span>Até</span><input class="form-control" type="date" name="ate" value="{{ request.GET.ate }}"></label>
+    <select class="form-select" name="portal" aria-label="Portal">
         <option value="">Todos os portais</option>
         {% for p in portais %}
         <option value="{{ p.id }}" {% if portal and portal.id == p.id %}selected{% endif %}>{{ p.nome }}</option>
         {% endfor %}
     </select>
-    <button class="btn btn-ds-ghost" type="submit">Filtrar</button>
-    <a class="btn btn-contribuir" href="{% url 'master_analytics' %}?periodo={{ periodo }}{% if portal %}&portal={{ portal.id }}{% endif %}">Atualizar agora</a>
+    <button class="btn btn-ds-ghost" type="submit"><i data-lucide="filter"></i> Filtrar</button>
+    {% if portal or periodo != 'hoje' %}<a class="mx-filters__clear" href="{% url 'master_analytics' %}">Limpar</a>{% endif %}
+    <span class="mx-filters__count">{{ inicio|date:"d/m" }} – {{ fim|date:"d/m/Y" }}</span>
 </form>
-<p class="small text-muted mb-3">Atualizado às {{ gerado_em|date:"H:i:s" }} · sessão ativa = atividade nos últimos minutos</p>
+
+{# ---------------------------------------------------- Indicadores principais #}
+<section class="mx-kpis mx-kpis--hero" aria-label="Indicadores do funil">
+    <div class="mx-kpi mx-kpi--hero">
+        <span class="mx-kpi__label"><i data-lucide="radio"></i> Visitantes agora</span>
+        <strong class="mx-kpi__value"><span class="mx-live-dot" aria-hidden="true"></span><span id="anNowCount">{{ ativos }}</span></strong>
+        <span class="mx-kpi__meta">atualiza sozinho a cada 12 s</span>
+    </div>
+    <div class="mx-kpi">
+        <span class="mx-kpi__label"><i data-lucide="users"></i> Visitantes hoje/período</span>
+        <strong class="mx-kpi__value">{{ visitantes|milhar }}</strong>
+        <span class="mx-kpi__meta">{{ pageviews|milhar }} pageviews</span>
+    </div>
+    <div class="mx-kpi">
+        <span class="mx-kpi__label"><i data-lucide="shopping-cart"></i> Compras</span>
+        <strong class="mx-kpi__value">{{ compras }}</strong>
+        <span class="mx-kpi__meta">Receita (eventos): {{ receita|brl }}</span>
+    </div>
+    <div class="mx-kpi">
+        <span class="mx-kpi__label"><i data-lucide="percent"></i> Conversão</span>
+        <strong class="mx-kpi__value">{{ taxa }}%</strong>
+        <span class="mx-kpi__meta">compras ÷ visitantes</span>
+    </div>
+</section>
+
+<section class="mx-kpis mx-kpis--compact" aria-label="Etapas do funil">
+    <div class="mx-stat"><span>PageViews</span><strong>{{ pageviews|milhar }}</strong><small>aberturas de página</small></div>
+    <div class="mx-stat"><span>Planos</span><strong>{{ view_plans }}</strong><small>visitas a /comece/</small></div>
+    <div class="mx-stat"><span>Cliques contratar</span><strong>{{ clicks }}</strong><small>{{ clicks_gratis }} grátis · {{ clicks_pagos }} pagos</small></div>
+    <div class="mx-stat"><span>Checkouts</span><strong>{{ checkouts }}</strong><small>checkout aberto</small></div>
+    <div class="mx-stat"><span>Cadastro de leitor</span><strong>{{ cadastros }}</strong><small>contas criadas</small></div>
+    <div class="mx-stat"><span>Portais grátis criados</span><strong>{{ portais_gratis }}</strong><small>pelo funil grátis</small></div>
+    <div class="mx-stat{% if compras_orfas %} is-warn{% endif %}"><span>Compras não vinculadas ao funil</span><strong>{{ compras_orfas }}</strong><small>sem sessão rastreada</small></div>
+</section>
 
 {% if rede %}
-<div class="an-grid mb-4">
-    <div class="ds-card p-3"><span class="text-muted small">Portais ativos</span><strong>{{ rede.portais_ativos }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Gratuitos</span><strong>{{ rede.portais_gratuitos }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Pagos</span><strong>{{ rede.portais_pagos }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Publicidade ativa</span><strong>{{ rede.portais_com_publicidade }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Pageviews de notícias</span><strong>{{ rede.pageviews_rede }}</strong></div>
-</div>
+<section class="mx-strip" aria-label="Rede">
+    <span class="mx-strip__title"><i data-lucide="share-2"></i> Rede</span>
+    <span><b>{{ rede.portais_ativos }}</b> Portais ativos</span>
+    <span><b>{{ rede.portais_gratuitos }}</b> Gratuitos</span>
+    <span><b>{{ rede.portais_pagos }}</b> Pagos</span>
+    <span><b>{{ rede.portais_com_publicidade }}</b> Publicidade ativa</span>
+    <span><b>{{ rede.pageviews_rede|milhar }}</b> Pageviews de notícias</span>
+</section>
 {% endif %}
-<div class="an-grid mb-4">
-    <div class="ds-card p-3"><span class="text-muted small">Visitantes hoje/período</span><strong>{{ visitantes }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Visitantes agora</span><strong id="anNowCount">{{ ativos }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">PageViews</span><strong>{{ pageviews }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Planos</span><strong>{{ view_plans }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Cliques contratar</span><strong>{{ clicks }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Checkouts</span><strong>{{ checkouts }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Cadastro de leitor</span><strong>{{ cadastros }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Portais grátis criados</span><strong>{{ portais_gratis }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Compras</span><strong>{{ compras }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Compras não vinculadas ao funil</span><strong>{{ compras_orfas }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Receita (eventos)</span><strong>R$ {{ receita }}</strong></div>
-    <div class="ds-card p-3"><span class="text-muted small">Conversão</span><strong>{{ taxa }}%</strong></div>
-</div>
 
-<section class="ds-card p-4 mb-4">
-    <h2 class="h5 mb-3"><span class="mx-status mx-status--ok">Visitantes agora</span></h2>
-    <div id="anLive" class="an-live">
-        {% for s in ativos_lista %}
-        <a class="an-live__item" href="{% url 'master_analytics_sessao' s.id %}">
-            <strong>Visitante {{ s.rotulo }}</strong>
-            <span>{{ s.origem_label }} · {{ s.get_dispositivo_display }}</span>
-            <code>{{ s.path_atual|default:"/" }}</code>
-        </a>
-        {% empty %}
-        <p class="text-muted mb-0">Nenhuma sessão ativa no momento.</p>
-        {% endfor %}
-    </div>
-</section>
+<div class="dash-grid">
+    <section class="ds-card mx-panel dash-col-8">
+        <div class="mx-panel__head"><div><h2>Visitantes por hora</h2><p>Visitantes únicos e eventos registrados no período</p></div></div>
+        {% if por_hora %}
+        <div class="chart-box"><canvas data-chart="chHora" data-kind="line" aria-label="Visitantes por hora"></canvas></div>
+        {{ grafico_hora|json_script:"chHora" }}
+        {% else %}
+        <div class="empty-state"><i data-lucide="chart-line"></i><p class="empty-title">Sem dados no período.</p><p>Escolha um período maior ou aguarde novas visitas ao site comercial.</p></div>
+        {% endif %}
+    </section>
 
-<section class="ds-card p-4 mb-4">
-    <h2 class="h5 mb-1">Funil grátis</h2>
-    <p class="small text-muted">Quem clicou em criar o portal e chegou a ter o portal criado. Login e primeira publicação ainda não entram nesta medição.</p>
-    <ol class="an-funnel">
-        {% for etapa in funil_gratis %}
-        <li>
-            <div>
-                <strong>{{ etapa.label }}</strong>
+    <section class="ds-card mx-panel dash-col-4">
+        <div class="mx-panel__head"><div><h2><span class="mx-status mx-status--ok">Visitantes agora</span></h2><p>Sessões com atividade recente</p></div></div>
+        <div id="anLive" class="an-live mx-live">
+            {% for s in ativos_lista %}
+            <a class="an-live__item" href="{% url 'master_analytics_sessao' s.id %}">
+                <strong>Visitante {{ s.rotulo }}</strong>
+                <span>{{ s.origem_label }} · {{ s.get_dispositivo_display }}</span>
+                <code>{{ s.path_atual|default:"/" }}</code>
+            </a>
+            {% empty %}
+            <p class="text-muted mb-0">Nenhuma sessão ativa no momento.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-4">
+        <div class="mx-panel__head"><div><h2>Funil grátis</h2><p>Quem clicou em criar o portal e chegou a ter o portal criado. Login e primeira publicação ainda não entram nesta medição.</p></div></div>
+        <ol class="mx-funnel">
+            {% for etapa in funil_gratis %}
+            <li>
+                <div class="mx-funnel__top"><strong>{{ etapa.label }}</strong><b>{{ etapa.quantidade }}</b></div>
+                <div class="mx-funnel__bar"><i style="width: {{ etapa.pct_total }}%"></i></div>
                 <span>{{ etapa.quantidade }} sessões · {{ etapa.pct_anterior }}% da etapa anterior · {{ etapa.pct_total }}% do início{% if etapa.abandono %} · abandono {{ etapa.abandono }}{% endif %}</span>
-            </div>
-            <div class="an-bar"><i style="width: {{ etapa.pct_total }}%"></i></div>
-        </li>
-        {% endfor %}
-    </ol>
-    <p class="small text-muted mb-0">Portais criados sem clique rastreado: {{ portais_sem_clique }}</p>
-</section>
+            </li>
+            {% endfor %}
+        </ol>
+        <p class="small text-muted mb-0">Portais criados sem clique rastreado: {{ portais_sem_clique }}</p>
+    </section>
 
-<section class="ds-card p-4 mb-4">
-    <h2 class="h5 mb-1">Funil pago</h2>
-    <p class="small text-muted">Do clique no plano até a abertura do checkout. A compra confirmada fica no card de compras, porque o webhook não traz a sessão do visitante.</p>
-    <ol class="an-funnel">
-        {% for etapa in funil_pago %}
-        <li>
-            <div>
-                <strong>{{ etapa.label }}</strong>
+    <section class="ds-card mx-panel dash-col-4">
+        <div class="mx-panel__head"><div><h2>Funil pago</h2><p>Do clique no plano até a abertura do checkout. A compra confirmada fica no card de compras, porque o webhook não traz a sessão do visitante.</p></div></div>
+        <ol class="mx-funnel">
+            {% for etapa in funil_pago %}
+            <li>
+                <div class="mx-funnel__top"><strong>{{ etapa.label }}</strong><b>{{ etapa.quantidade }}</b></div>
+                <div class="mx-funnel__bar"><i style="width: {{ etapa.pct_total }}%"></i></div>
                 <span>{{ etapa.quantidade }} sessões · {{ etapa.pct_anterior }}% da etapa anterior · {{ etapa.pct_total }}% do início{% if etapa.abandono %} · abandono {{ etapa.abandono }}{% endif %}</span>
-            </div>
-            <div class="an-bar"><i style="width: {{ etapa.pct_total }}%"></i></div>
-        </li>
-        {% endfor %}
-    </ol>
-    <p class="small text-muted mb-0">Entrada direta no checkout, fora desta sequência: {{ entrada_direta }} sessões</p>
-</section>
+            </li>
+            {% endfor %}
+        </ol>
+        <p class="small text-muted mb-0">Entrada direta no checkout, fora desta sequência: {{ entrada_direta }} sessões</p>
+    </section>
 
-<section class="ds-card p-4 mb-4">
-    <h2 class="h5 mb-1">Comparação</h2>
-    <p class="small text-muted">Visita à página /comece/. Não é o caminho do botão Começar agora na Home.</p>
-    <ol class="an-funnel">
-        {% for etapa in funil_comparacao %}
-        <li>
-            <div>
-                <strong>{{ etapa.label }}</strong>
+    <section class="ds-card mx-panel dash-col-4">
+        <div class="mx-panel__head"><div><h2>Comparação</h2><p>Visita à página /comece/. Não é o caminho do botão Começar agora na Home.</p></div></div>
+        <ol class="mx-funnel">
+            {% for etapa in funil_comparacao %}
+            <li>
+                <div class="mx-funnel__top"><strong>{{ etapa.label }}</strong><b>{{ etapa.quantidade }}</b></div>
+                <div class="mx-funnel__bar"><i style="width: {{ etapa.pct_total }}%"></i></div>
                 <span>{{ etapa.quantidade }} sessões</span>
-            </div>
-            <div class="an-bar"><i style="width: {{ etapa.pct_total }}%"></i></div>
-        </li>
-        {% endfor %}
-    </ol>
-</section>
+            </li>
+            {% endfor %}
+        </ol>
+    </section>
 
-<div class="row g-3 mb-4">
-    <div class="col-lg-6">
-        <div class="ds-card p-4 h-100">
-            <h2 class="h6">Visitantes por hora</h2>
-            {% for h in por_hora %}
-            <div class="an-row"><span>{{ h.hora|date:"H:i" }}</span><div class="an-bar"><i style="width:{{ h.pct }}%"></i></div><b>{{ h.unicos }}</b></div>
-            {% empty %}<p class="text-muted small mb-0">Sem dados no período.</p>{% endfor %}
+    <section class="ds-card mx-panel dash-col-4">
+        <div class="mx-panel__head"><div><h2>Origem</h2><p>De onde vieram as sessões</p></div></div>
+        {% for o in origens %}
+        <div class="mx-bar-row"><span title="{{ o.label }}">{{ o.label }}</span><span class="meter"><i style="width:{{ o.pct }}%"></i></span><b>{{ o.n }}</b></div>
+        {% empty %}<p class="text-muted small mb-0">Sem origem registrada.</p>{% endfor %}
+    </section>
+    <section class="ds-card mx-panel dash-col-4">
+        <div class="mx-panel__head"><div><h2>Dispositivos</h2><p>Celular, computador e tablet</p></div></div>
+        {% for o in dispositivos %}
+        <div class="mx-bar-row"><span>{{ o.label }}</span><span class="meter"><i style="width:{{ o.pct }}%"></i></span><b>{{ o.n }}</b></div>
+        {% empty %}<p class="text-muted small mb-0">Sem dados.</p>{% endfor %}
+    </section>
+    <section class="ds-card mx-panel dash-col-4">
+        <div class="mx-panel__head"><div><h2>Campanhas UTM</h2><p>utm_campaign das sessões</p></div></div>
+        {% for o in campanhas %}
+        <div class="mx-bar-row"><span title="{{ o.label }}">{{ o.label }}</span><span class="meter"><i style="width:{{ o.pct }}%"></i></span><b>{{ o.n }}</b></div>
+        {% empty %}<p class="text-muted small mb-0">Nenhuma campanha UTM no período.</p>{% endfor %}
+    </section>
+
+    <section class="dash-col-12">
+        <div class="mx-section-head"><h2>Páginas mais acessadas</h2></div>
+        <div class="app-table-wrap">
+        <table class="table align-middle">
+            <thead><tr><th>URL</th><th>Alcance</th><th class="text-end">Visitantes</th><th class="text-end">PageViews</th><th>Última atividade</th></tr></thead>
+            <tbody>
+            {% for p in paginas %}
+            <tr>
+                <td data-label="URL"><code>{{ p.path }}</code></td>
+                <td data-label="Alcance" style="min-width:8rem"><span class="meter"><i style="width:{{ p.pct }}%"></i></span></td>
+                <td data-label="Visitantes" class="text-end tabular">{{ p.unicos }}</td>
+                <td data-label="PageViews" class="text-end tabular">{{ p.pageviews }}</td>
+                <td data-label="Última atividade" class="small text-muted tabular">{{ p.ultima|date:"d/m H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5"><div class="empty-state my-2"><i data-lucide="file"></i><p class="empty-title">Nenhuma página no período.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
         </div>
-    </div>
-    <div class="col-lg-6">
-        <div class="ds-card p-4 h-100">
-            <h2 class="h6">Origem</h2>
-            {% for o in origens %}
-            <div class="an-row"><span>{{ o.label }}</span><div class="an-bar"><i style="width:{{ o.pct }}%"></i></div><b>{{ o.n }}</b></div>
-            {% empty %}<p class="text-muted small mb-0">Sem origem registrada.</p>{% endfor %}
+    </section>
+
+    <section class="dash-col-12">
+        <div class="mx-section-head"><h2>Compras</h2></div>
+        <div class="app-table-wrap">
+        <table class="table align-middle">
+            <thead><tr><th>Quando</th><th>Plano</th><th class="text-end">Valor</th><th>Origem</th><th>Sessão</th></tr></thead>
+            <tbody>
+            {% for c in compras_lista %}
+            <tr>
+                <td data-label="Quando" class="tabular">{{ c.criado_em|date:"d/m H:i" }}</td>
+                <td data-label="Plano">{{ c.extra.nome_plano|default:c.extra.plano|default:"—" }}</td>
+                <td data-label="Valor" class="text-end tabular">{% if c.extra.valor %}{{ c.extra.valor|brl }}{% else %}—{% endif %}</td>
+                <td data-label="Origem">{{ c.sessao.origem_label }}</td>
+                <td data-label="Sessão"><a href="{% url 'master_analytics_sessao' c.sessao_id %}">{{ c.sessao.rotulo }}</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5"><div class="empty-state my-2"><i data-lucide="shopping-cart"></i><p class="empty-title">Nenhuma compra no período.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
         </div>
-    </div>
-    <div class="col-lg-6">
-        <div class="ds-card p-4 h-100">
-            <h2 class="h6">Dispositivos</h2>
-            {% for o in dispositivos %}
-            <div class="an-row"><span>{{ o.label }}</span><div class="an-bar"><i style="width:{{ o.pct }}%"></i></div><b>{{ o.n }}</b></div>
-            {% empty %}<p class="text-muted small mb-0">Sem dados.</p>{% endfor %}
+    </section>
+
+    <section class="dash-col-12">
+        <div class="mx-section-head"><h2>Sessões</h2><span class="small text-muted">últimas 40 do período</span></div>
+        <div class="app-table-wrap">
+        <table class="table align-middle">
+            <thead><tr><th>Visitante</th><th>Origem</th><th>Dispositivo</th><th>Página</th><th>Última atividade</th></tr></thead>
+            <tbody>
+            {% for s in sessoes %}
+            <tr>
+                <td data-label="Visitante"><a class="mx-table__title" href="{% url 'master_analytics_sessao' s.id %}">{{ s.rotulo }}</a></td>
+                <td data-label="Origem">{{ s.origem_label }}</td>
+                <td data-label="Dispositivo">{{ s.get_dispositivo_display }}</td>
+                <td data-label="Página" class="mx-truncate"><code>{{ s.path_atual }}</code></td>
+                <td data-label="Última atividade" class="small tabular text-muted">{{ s.visto_em|date:"d/m H:i:s" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5"><div class="empty-state my-2"><i data-lucide="users"></i><p class="empty-title">Nenhuma sessão no período.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
         </div>
-    </div>
-    <div class="col-lg-6">
-        <div class="ds-card p-4 h-100">
-            <h2 class="h6">Campanhas UTM</h2>
-            {% for o in campanhas %}
-            <div class="an-row"><span>{{ o.label }}</span><div class="an-bar"><i style="width:{{ o.pct }}%"></i></div><b>{{ o.n }}</b></div>
-            {% empty %}<p class="text-muted small mb-0">Nenhuma campanha UTM no período.</p>{% endfor %}
-        </div>
-    </div>
+    </section>
 </div>
-
-<section class="ds-card p-4 mb-4">
-    <h2 class="h5 mb-3">Páginas mais acessadas</h2>
-    <div class="app-table-wrap">
-    <table class="table align-middle mb-0">
-        <thead><tr><th>URL</th><th>Visitantes</th><th>PageViews</th><th>Última atividade</th></tr></thead>
-        <tbody>
-        {% for p in paginas %}
-        <tr>
-            <td><code>{{ p.path }}</code></td>
-            <td>{{ p.unicos }}</td>
-            <td>{{ p.pageviews }}</td>
-            <td class="small text-muted">{{ p.ultima|date:"d/m H:i" }}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="4" class="text-muted">Nenhuma página no período.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    </div>
-</section>
-
-<section class="ds-card p-4 mb-4">
-    <h2 class="h5 mb-3">Compras</h2>
-    <div class="app-table-wrap">
-    <table class="table align-middle mb-0">
-        <thead><tr><th>Quando</th><th>Plano</th><th>Valor</th><th>Origem</th><th>Sessão</th></tr></thead>
-        <tbody>
-        {% for c in compras_lista %}
-        <tr>
-            <td>{{ c.criado_em|date:"d/m H:i" }}</td>
-            <td>{{ c.extra.nome_plano|default:c.extra.plano|default:"—" }}</td>
-            <td>R$ {{ c.extra.valor|default:"—" }}</td>
-            <td>{{ c.sessao.origem_label }}</td>
-            <td><a href="{% url 'master_analytics_sessao' c.sessao_id %}">{{ c.sessao.rotulo }}</a></td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="5" class="text-muted">Nenhuma compra no período.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    </div>
-</section>
-
-<section class="ds-card p-4">
-    <h2 class="h5 mb-3">Sessões</h2>
-    <div class="app-table-wrap">
-    <table class="table align-middle mb-0">
-        <thead><tr><th>Visitante</th><th>Origem</th><th>Dispositivo</th><th>Página</th><th>Última atividade</th></tr></thead>
-        <tbody>
-        {% for s in sessoes %}
-        <tr>
-            <td><a href="{% url 'master_analytics_sessao' s.id %}">{{ s.rotulo }}</a></td>
-            <td>{{ s.origem_label }}</td>
-            <td>{{ s.get_dispositivo_display }}</td>
-            <td><code>{{ s.path_atual }}</code></td>
-            <td class="small">{{ s.visto_em|date:"d/m H:i:s" }}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="5" class="text-muted">Nenhuma sessão no período.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    </div>
-</section>
 {% endblock %}
+{% block chart_js %}{% if por_hora %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>{% endif %}{% endblock %}
 {% block extra_js %}
 <script>
 (function () {
   var box = document.getElementById('anLive');
   var count = document.getElementById('anNowCount');
   if (!box) return;
+  function esc(v) { var d = document.createElement('div'); d.textContent = v == null ? '' : String(v); return d.innerHTML; }
   function tick() {
     fetch('{% url "master_analytics_agora" %}{% if portal %}?portal={{ portal.id }}{% endif %}', {credentials: 'same-origin'})
       .then(function (r) { return r.json(); })
@@ -231,7 +254,7 @@
           return;
         }
         box.innerHTML = data.itens.map(function (s) {
-          return '<a class="an-live__item" href="/master/analytics/sessoes/' + s.id + '/"><strong>Visitante ' + s.rotulo + '</strong><span>' + s.origem + ' · ' + s.dispositivo + '</span><code>' + s.path + '</code><em>Ativo há ' + s.segundos + 's</em></a>';
+          return '<a class="an-live__item" href="/master/analytics/sessoes/' + encodeURIComponent(s.id) + '/"><strong>Visitante ' + esc(s.rotulo) + '</strong><span>' + esc(s.origem) + ' · ' + esc(s.dispositivo) + '</span><code>' + esc(s.path) + '</code><em>Ativo há ' + esc(s.segundos) + 's</em></a>';
         }).join('');
       }).catch(function () {});
   }

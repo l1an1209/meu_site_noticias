@@ -3,68 +3,76 @@
 {% block heading %}{{ experimento.titulo }}{% endblock %}
 {% block subheading %}{{ experimento.get_status_display }}{% endblock %}
 {% block content %}
-<p class="mb-3"><a href="{% url 'master_experimentos' %}">Voltar à lista</a></p>
-
-<h2 class="h6">Identificação</h2>
-<dl class="row">
-    <dt class="col-sm-3">Título</dt><dd class="col-sm-9">{{ experimento.titulo }}</dd>
-    <dt class="col-sm-3">Tipo</dt><dd class="col-sm-9">{{ experimento.tipo }}</dd>
-    <dt class="col-sm-3">Área</dt><dd class="col-sm-9">{{ experimento.area }}</dd>
-    <dt class="col-sm-3">Insight de origem</dt><dd class="col-sm-9">{{ experimento.insight_id }}</dd>
-    <dt class="col-sm-3">Portal</dt><dd class="col-sm-9">{% if experimento.portal %}{{ experimento.portal.nome }}{% else %}Global{% endif %}</dd>
-</dl>
-
-<h2 class="h6">Hipótese</h2>
-<p>{{ experimento.hipotese }}</p>
-
-<h2 class="h6">Evidências</h2>
-<dl class="row">
-    <dt class="col-sm-3">Métrica principal</dt><dd class="col-sm-9">{{ experimento.metrica_principal }}</dd>
-    <dt class="col-sm-3">Métrica de referência</dt><dd class="col-sm-9">{{ experimento.metrica_referencia }}</dd>
-    <dt class="col-sm-3">Baseline</dt><dd class="col-sm-9">{% if experimento.valor_baseline is not None %}{{ experimento.valor_baseline }}{% else %}—{% endif %}</dd>
-    <dt class="col-sm-3">Amostra da baseline</dt><dd class="col-sm-9">{{ experimento.amostra_baseline }}</dd>
-    <dt class="col-sm-3">Período</dt>
-    <dd class="col-sm-9">
-        {% if experimento.periodo_baseline_inicio %}{{ experimento.periodo_baseline_inicio|date:"d/m/Y" }}{% else %}—{% endif %}
-        –
-        {% if experimento.periodo_baseline_fim %}{{ experimento.periodo_baseline_fim|date:"d/m/Y" }}{% else %}—{% endif %}
-    </dd>
-</dl>
-
-<h2 class="h6">Variantes</h2>
-<dl class="row">
-    <dt class="col-sm-3">Variante A</dt><dd class="col-sm-9">{{ experimento.variante_a }}</dd>
-    <dt class="col-sm-3">Variante B</dt><dd class="col-sm-9">{{ experimento.variante_b }}</dd>
-</dl>
-
-<h2 class="h6">Estado</h2>
-<dl class="row">
-    <dt class="col-sm-3">Status</dt><dd class="col-sm-9">{{ experimento.get_status_display }}</dd>
-    <dt class="col-sm-3">Criado em</dt><dd class="col-sm-9">{{ experimento.criado_em|date:"d/m/Y H:i" }}</dd>
-    <dt class="col-sm-3">Aprovado em</dt><dd class="col-sm-9">{% if experimento.aprovado_em %}{{ experimento.aprovado_em|date:"d/m/Y H:i" }}{% else %}—{% endif %}</dd>
-    <dt class="col-sm-3">Iniciado em</dt><dd class="col-sm-9">{% if experimento.iniciado_em %}{{ experimento.iniciado_em|date:"d/m/Y H:i" }}{% else %}—{% endif %}</dd>
-    <dt class="col-sm-3">Finalizado em</dt><dd class="col-sm-9">{% if experimento.finalizado_em %}{{ experimento.finalizado_em|date:"d/m/Y H:i" }}{% else %}—{% endif %}</dd>
-</dl>
-
-<h2 class="h6">Resultado</h2>
-<dl class="row">
-    <dt class="col-sm-3">Resultado</dt><dd class="col-sm-9">{{ experimento.resultado|default:"—" }}</dd>
-    <dt class="col-sm-3">Observações</dt><dd class="col-sm-9">{{ experimento.observacoes|default:"—" }}</dd>
-</dl>
-
-{% if experimento.status == 'aguardando_aprovacao' or experimento.status == 'aprovado' or experimento.status == 'executando' %}
-<form method="post" class="d-flex gap-2">
-    {% csrf_token %}
-    {% if experimento.status == 'aguardando_aprovacao' %}
-    <button class="btn btn-ds-primary" name="acao" value="aprovar">Aprovar</button>
-    <button class="btn btn-ds-ghost" name="acao" value="cancelar">Cancelar</button>
-    {% elif experimento.status == 'aprovado' %}
-    <button class="btn btn-ds-primary" name="acao" value="iniciar">Iniciar</button>
-    <button class="btn btn-ds-ghost" name="acao" value="cancelar">Cancelar</button>
-    {% elif experimento.status == 'executando' %}
-    <button class="btn btn-ds-primary" name="acao" value="concluir">Concluir</button>
-    <button class="btn btn-ds-ghost" name="acao" value="cancelar">Cancelar</button>
+<p class="app-back"><a href="{% url 'master_experimentos' %}"><i data-lucide="arrow-left"></i> Voltar à lista</a></p>
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="flask-conical"></i> Experimento · {{ experimento.area }}</p>
+        <h1>{{ experimento.titulo }}</h1>
+        <p>{% include "plataforma/master/_exp_status.html" with status=experimento.status rotulo=experimento.get_status_display %} · criado em {{ experimento.criado_em|date:"d/m/Y H:i" }}</p>
+    </div>
+    {% if experimento.status == 'aguardando_aprovacao' or experimento.status == 'aprovado' or experimento.status == 'executando' %}
+    <form method="post" class="mx-head__actions">
+        {% csrf_token %}
+        {% if experimento.status == 'aguardando_aprovacao' %}
+        <button class="btn btn-contribuir" name="acao" value="aprovar"><i data-lucide="check"></i> Aprovar</button>
+        <button class="btn btn-ds-ghost" name="acao" value="cancelar">Cancelar</button>
+        {% elif experimento.status == 'aprovado' %}
+        <button class="btn btn-contribuir" name="acao" value="iniciar"><i data-lucide="play"></i> Iniciar</button>
+        <button class="btn btn-ds-ghost" name="acao" value="cancelar">Cancelar</button>
+        {% elif experimento.status == 'executando' %}
+        <button class="btn btn-contribuir" name="acao" value="concluir"><i data-lucide="flag"></i> Concluir</button>
+        <button class="btn btn-ds-ghost" name="acao" value="cancelar">Cancelar</button>
+        {% endif %}
+    </form>
     {% endif %}
-</form>
-{% endif %}
+</header>
+
+{# Linha de etapas do ciclo #}
+<ol class="mx-steps" aria-label="Ciclo do experimento">
+    <li class="is-done"><span>1</span>Criado<small>{{ experimento.criado_em|date:"d/m H:i" }}</small></li>
+    <li class="{% if experimento.aprovado_em %}is-done{% elif experimento.status == 'aguardando_aprovacao' %}is-current{% endif %}"><span>2</span>Aprovado<small>{% if experimento.aprovado_em %}{{ experimento.aprovado_em|date:"d/m H:i" }}{% else %}—{% endif %}</small></li>
+    <li class="{% if experimento.iniciado_em %}is-done{% elif experimento.status == 'aprovado' %}is-current{% endif %}"><span>3</span>Iniciado<small>{% if experimento.iniciado_em %}{{ experimento.iniciado_em|date:"d/m H:i" }}{% else %}—{% endif %}</small></li>
+    <li class="{% if experimento.finalizado_em %}is-done{% elif experimento.status == 'executando' %}is-current{% endif %}"><span>4</span>Finalizado<small>{% if experimento.finalizado_em %}{{ experimento.finalizado_em|date:"d/m H:i" }}{% else %}—{% endif %}</small></li>
+</ol>
+
+<div class="dash-grid">
+    <section class="ds-card mx-panel dash-col-7">
+        <div class="mx-panel__head"><div><h2>Hipótese</h2></div></div>
+        <p class="mb-4">{{ experimento.hipotese }}</p>
+        <div class="mx-variants">
+            <div><span class="mx-variants__tag">A</span><strong>Variante A</strong><p>{{ experimento.variante_a }}</p></div>
+            <div><span class="mx-variants__tag mx-variants__tag--b">B</span><strong>Variante B</strong><p>{{ experimento.variante_b }}</p></div>
+        </div>
+    </section>
+    <div class="dash-col-5 d-grid gap-3" style="align-content:start">
+        <section class="ds-card mx-panel">
+            <div class="mx-panel__head"><div><h2>Identificação</h2></div></div>
+            <dl class="dl-list">
+                <div><dt>Título</dt><dd>{{ experimento.titulo }}</dd></div>
+                <div><dt>Tipo</dt><dd>{{ experimento.tipo }}</dd></div>
+                <div><dt>Área</dt><dd>{{ experimento.area }}</dd></div>
+                <div><dt>Insight de origem</dt><dd><code>{{ experimento.insight_id }}</code></dd></div>
+                <div><dt>Portal</dt><dd>{% if experimento.portal %}{{ experimento.portal.nome }}{% else %}Global{% endif %}</dd></div>
+            </dl>
+        </section>
+        <section class="ds-card mx-panel">
+            <div class="mx-panel__head"><div><h2>Evidências</h2></div></div>
+            <dl class="dl-list">
+                <div><dt>Métrica principal</dt><dd><code>{{ experimento.metrica_principal }}</code></dd></div>
+                <div><dt>Métrica de referência</dt><dd>{{ experimento.metrica_referencia }}</dd></div>
+                <div><dt>Baseline</dt><dd>{% if experimento.valor_baseline is not None %}{{ experimento.valor_baseline }}{% else %}—{% endif %}</dd></div>
+                <div><dt>Amostra da baseline</dt><dd>{{ experimento.amostra_baseline }}</dd></div>
+                <div><dt>Período</dt><dd>{% if experimento.periodo_baseline_inicio %}{{ experimento.periodo_baseline_inicio|date:"d/m/Y" }}{% else %}—{% endif %} – {% if experimento.periodo_baseline_fim %}{{ experimento.periodo_baseline_fim|date:"d/m/Y" }}{% else %}—{% endif %}</dd></div>
+            </dl>
+        </section>
+        <section class="ds-card mx-panel">
+            <div class="mx-panel__head"><div><h2>Resultado</h2></div></div>
+            <dl class="dl-list">
+                <div><dt>Status</dt><dd>{{ experimento.get_status_display }}</dd></div>
+                <div><dt>Resultado</dt><dd>{{ experimento.resultado|default:"—" }}</dd></div>
+                <div><dt>Observações</dt><dd>{{ experimento.observacoes|default:"—" }}</dd></div>
+            </dl>
+        </section>
+    </div>
+</div>
 {% endblock %}

@@ -1,69 +1,91 @@
 {% extends "plataforma/app/base.html" %}
+{% load master_ui %}
 {% block title %}Audiência{% endblock %}
 {% block heading %}Audiência dos portais{% endblock %}
 {% block subheading %}Leituras registradas neste servidor. Não inclui o funil comercial.{% endblock %}
 {% block content %}
-{% include "plataforma/master/_page_head.html" with icone="book-open" secao="Inteligência" titulo="Audiência dos portais" texto="Leituras registradas neste servidor, por dia, portal e cidade. Não inclui o funil comercial." %}
-<form method="get" class="app-toolbar rede-filtros">
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="book-open"></i> Inteligência</p>
+        <h1>Audiência dos portais</h1>
+        <p>Leituras registradas neste servidor, por dia, portal e cidade. Não inclui o funil comercial.</p>
+    </div>
+    <div class="mx-head__actions">
+        <nav class="ui-segment" aria-label="Período">
+            <a href="?dias=7{% if portal_escolhido %}&portal={{ portal_escolhido }}{% endif %}{% if cidade %}&cidade={{ cidade|urlencode }}{% endif %}" class="{% if dias == 7 %}is-active{% endif %}">7 dias</a>
+            <a href="?dias=30{% if portal_escolhido %}&portal={{ portal_escolhido }}{% endif %}{% if cidade %}&cidade={{ cidade|urlencode }}{% endif %}" class="{% if dias == 30 %}is-active{% endif %}">30 dias</a>
+            <a href="?dias=90{% if portal_escolhido %}&portal={{ portal_escolhido }}{% endif %}{% if cidade %}&cidade={{ cidade|urlencode }}{% endif %}" class="{% if dias == 90 %}is-active{% endif %}">90 dias</a>
+        </nav>
+    </div>
+</header>
+
+<form method="get" class="mx-filters">
     <select class="form-select" name="dias" aria-label="Período">
         <option value="7" {% if dias == 7 %}selected{% endif %}>7 dias</option>
         <option value="30" {% if dias == 30 %}selected{% endif %}>30 dias</option>
         <option value="90" {% if dias == 90 %}selected{% endif %}>90 dias</option>
     </select>
-    <input class="form-control" type="text" name="cidade" value="{{ cidade }}" placeholder="Cidade" aria-label="Cidade">
-    <input class="form-control" type="text" name="portal" value="{{ portal_escolhido }}" placeholder="ID do portal" aria-label="Portal">
-    <button class="btn btn-ds-ghost" type="submit">Filtrar</button>
+    <select class="form-select" name="portal" aria-label="Portal">
+        <option value="">Todos os portais</option>
+        {% for p in portais_filtro %}<option value="{{ p.id }}" {% if portal_escolhido == p.id|stringformat:"s" %}selected{% endif %}>{{ p.nome }}</option>{% endfor %}
+    </select>
+    <label class="mx-filters__search"><i data-lucide="map-pin"></i><span class="ui-sr">Cidade</span>
+        <input class="form-control" type="text" name="cidade" value="{{ cidade }}" placeholder="Cidade" aria-label="Cidade">
+    </label>
+    <button class="btn btn-ds-ghost" type="submit"><i data-lucide="filter"></i> Filtrar</button>
+    {% if cidade or portal_escolhido or dias != 30 %}<a class="mx-filters__clear" href="{% url 'master_audiencia' %}">Limpar</a>{% endif %}
+    <span class="mx-filters__count">desde {{ inicio|date:"d/m/Y" }}</span>
 </form>
-<p class="text-muted small">Uma visualização é uma abertura de página, sem contar o recarregamento imediato nem robôs comuns. Uma visita é a primeira abertura daquele navegador no portal, no dia. Não guardamos IP. Duas pessoas com o mesmo navegador podem contar como uma.</p>
+<p class="mx-note"><i data-lucide="info"></i> Uma visualização é uma abertura de página, sem contar o recarregamento imediato nem robôs comuns. Uma visita é a primeira abertura daquele navegador no portal, no dia. Não guardamos IP. Duas pessoas com o mesmo navegador podem contar como uma.</p>
+
 {% if vazio %}
-<div class="ds-card p-4">
+<div class="ds-card empty-state">
+    <i data-lucide="book-open"></i>
     <p class="empty-title">Ainda não há leituras neste período.</p>
     <p class="mb-0">Os números aparecem quando alguém abre a home ou uma notícia de um portal. Distribuição de matéria não é visita.</p>
 </div>
 {% else %}
-<div class="stat-grid mb-3">
-    <div class="stat-card"><span>Visualizações</span><strong>{{ visualizacoes }}</strong></div>
-    <div class="stat-card"><span>Visitas</span><strong>{{ visitas }}</strong></div>
-    <div class="stat-card"><span>Entregas da rede</span><strong>{{ entregas }}</strong></div>
-    <div class="stat-card"><span>Leituras dessas cópias</span><strong>{{ leituras_entregues }}</strong></div>
-</div>
-<div class="ds-card p-3 p-md-4 mb-3">
-    <h2 class="h6">Por dia</h2>
-    {% for item in por_dia %}
-    <div class="aud-linha">
-        <span>{{ item.dia|date:"d/m" }}</span>
-        <span class="aud-trilha"><span class="aud-barra" style="width: {{ item.largura }}%"></span></span>
-        <strong>{{ item.visualizacoes }}</strong>
-    </div>
-    {% endfor %}
-</div>
-<div class="rede-layout">
-    <div class="ds-card p-3">
-        <h2 class="h6">Notícias mais lidas</h2>
-        <ul class="mb-0">
+<section class="mx-kpis mx-kpis--hero" aria-label="Totais">
+    <div class="mx-kpi mx-kpi--hero"><span class="mx-kpi__label"><i data-lucide="eye"></i> Visualizações</span><strong class="mx-kpi__value">{{ visualizacoes|milhar }}</strong><span class="mx-kpi__meta">aberturas de página no período</span></div>
+    <div class="mx-kpi"><span class="mx-kpi__label"><i data-lucide="users"></i> Visitas</span><strong class="mx-kpi__value">{{ visitas|milhar }}</strong><span class="mx-kpi__meta">navegadores únicos por dia</span></div>
+    <div class="mx-kpi"><span class="mx-kpi__label"><i data-lucide="share-2"></i> Entregas da rede</span><strong class="mx-kpi__value">{{ entregas|milhar }}</strong><span class="mx-kpi__meta">cópias publicadas nos portais</span></div>
+    <div class="mx-kpi"><span class="mx-kpi__label"><i data-lucide="book-open-check"></i> Leituras dessas cópias</span><strong class="mx-kpi__value">{{ leituras_entregues|milhar }}</strong><span class="mx-kpi__meta">visualizações das cópias da rede</span></div>
+</section>
+
+<div class="dash-grid">
+    <section class="ds-card mx-panel dash-col-12">
+        <div class="mx-panel__head"><div><h2>Por dia</h2><p>Visualizações e visitas diárias</p></div></div>
+        <div class="chart-box"><canvas data-chart="chDia" data-kind="bar" aria-label="Leituras por dia"></canvas></div>
+        {{ grafico_dia|json_script:"chDia" }}
+    </section>
+
+    <section class="ds-card mx-panel dash-col-7">
+        <div class="mx-panel__head"><div><h2>Notícias mais lidas</h2><p>As 8 notícias com mais visualizações</p></div></div>
+        <ol class="mx-rank">
         {% for item in top_noticias %}
-            <li>{{ item.noticia__titulo }} · {{ item.portal__nome }} · {{ item.visualizacoes }}</li>
+            <li class="mx-rank--text"><span class="mx-rank__pos">{{ forloop.counter }}</span><span class="mx-rank__name">{{ item.noticia__titulo }} <small class="text-muted">· {{ item.portal__nome }}</small></span><b>{{ item.visualizacoes|milhar }}</b></li>
         {% empty %}
-            <li>Nenhuma notícia com leitura neste recorte.</li>
+            <li class="text-muted">Nenhuma notícia com leitura neste recorte.</li>
         {% endfor %}
-        </ul>
-    </div>
-    <div class="ds-card p-3">
-        <h2 class="h6">Portais</h2>
-        <ul class="mb-3">
+        </ol>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-5">
+        <div class="mx-panel__head"><div><h2>Portais</h2><p>Os 12 portais mais lidos</p></div></div>
         {% for item in por_portal %}
-            <li>{{ item.portal__nome }} · {{ item.portal__cidade }}/{{ item.portal__estado }} · {{ item.visualizacoes }}</li>
+        <div class="mx-bar-row mx-bar-row--wide"><span title="{{ item.portal__nome }}">{{ item.portal__nome }} <span class="mx-uf">{{ item.portal__estado }}</span></span><span class="meter"><i style="width:{% widthratio item.visualizacoes max_portal 100 %}%"></i></span><b>{{ item.visualizacoes|milhar }}</b></div>
         {% endfor %}
-        </ul>
-        <h2 class="h6">Origem</h2>
-        <ul>
-        {% for item in por_origem %}<li>{{ item.origem }} · {{ item.visualizacoes }}</li>{% endfor %}
-        </ul>
-        <h2 class="h6">Dispositivo</h2>
-        <ul class="mb-0">
-        {% for item in por_dispositivo %}<li>{{ item.dispositivo }} · {{ item.visualizacoes }}</li>{% endfor %}
-        </ul>
-    </div>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head"><div><h2>Origem</h2><p>Busca, redes sociais, direto…</p></div></div>
+        {% for item in por_origem %}<div class="mx-bar-row"><span>{{ item.origem }}</span><span class="meter"><i style="width:{% widthratio item.visualizacoes max_origem 100 %}%"></i></span><b>{{ item.visualizacoes|milhar }}</b></div>{% endfor %}
+    </section>
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head"><div><h2>Dispositivo</h2><p>Celular, computador e tablet</p></div></div>
+        {% for item in por_dispositivo %}<div class="mx-bar-row"><span>{{ item.dispositivo }}</span><span class="meter"><i style="width:{% widthratio item.visualizacoes max_disp 100 %}%"></i></span><b>{{ item.visualizacoes|milhar }}</b></div>{% endfor %}
+    </section>
 </div>
 {% endif %}
 {% endblock %}
+{% block chart_js %}{% if not vazio %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>{% endif %}{% endblock %}

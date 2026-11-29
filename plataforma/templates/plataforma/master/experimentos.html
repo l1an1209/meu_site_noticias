@@ -3,53 +3,43 @@
 {% block heading %}Experimentos{% endblock %}
 {% block subheading %}Sugestões persistidas · exclusivo do Master{% endblock %}
 {% block content %}
-{% include "plataforma/master/_page_head.html" with icone="flask-conical" secao="Inteligência" titulo="Experimentos" texto="Sugestões de melhoria baseadas nos dados do funil. Nada é aplicado sem sua aprovação." %}
-<h2 class="h5">Sugestões pendentes</h2>
+{% include "plataforma/master/_page_head.html" with icone="flask-conical" secao="Inteligência" titulo="Experimentos" texto="Sugestões de melhoria baseadas nos dados do funil. Nada é aplicado sem sua aprovação: sugestão → experimento → aprovação → execução → conclusão." %}
+
+<div class="mx-section-head"><h2>Sugestões pendentes</h2>{% if sugestoes %}<span class="ds-badge ds-badge--brand">{{ sugestoes|length }}</span>{% endif %}</div>
 {% if sugestoes %}
-<div class="app-table-wrap mb-4">
-<table class="table align-middle">
-    <thead>
-        <tr>
-            <th>Título</th>
-            <th>Área</th>
-            <th>Tipo</th>
-            <th>Hipótese</th>
-            <th>Métrica principal</th>
-            <th>Baseline</th>
-            <th>Amostra</th>
-            <th>Portal</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
+<div class="mx-sug-grid mb-4">
     {% for item in sugestoes %}
-    <tr>
-        <td>{{ item.titulo }}</td>
-        <td>{{ item.area }}</td>
-        <td>{{ item.tipo }}</td>
-        <td>{{ item.hipotese }}</td>
-        <td>{{ item.metrica_principal }}</td>
-        <td>{% if item.valor_baseline is not None %}{{ item.valor_baseline }}{% else %}indisponível{% endif %}</td>
-        <td>{{ item.amostra }}</td>
-        <td>nenhum</td>
-        <td>
-            <form method="post" action="{% url 'master_experimento_criar' %}">
-                {% csrf_token %}
-                <input type="hidden" name="insight_id" value="{{ item.insight_id }}">
-                {% if periodo %}<input type="hidden" name="periodo" value="{{ periodo }}">{% endif %}
-                {% if de %}<input type="hidden" name="de" value="{{ de }}">{% endif %}
-                {% if ate %}<input type="hidden" name="ate" value="{{ ate }}">{% endif %}
-                <button type="submit" class="btn btn-ds-primary btn-sm">Criar experimento</button>
-            </form>
-        </td>
-    </tr>
+    <article class="mx-sug">
+        <header>
+            <span class="mx-sug__icon"><i data-lucide="lightbulb"></i></span>
+            <div>
+                <h3>{{ item.titulo }}</h3>
+                <p><span class="mx-tag">{{ item.area }}</span> <span class="text-muted small">{{ item.tipo }}</span></p>
+            </div>
+        </header>
+        <p class="mx-sug__hip">{{ item.hipotese }}</p>
+        <dl class="mx-sug__meta">
+            <div><dt>Métrica principal</dt><dd><code>{{ item.metrica_principal }}</code></dd></div>
+            <div><dt>Baseline</dt><dd>{% if item.valor_baseline is not None %}{{ item.valor_baseline }}{% else %}indisponível{% endif %}</dd></div>
+            <div><dt>Amostra</dt><dd>{{ item.amostra }}</dd></div>
+            <div><dt>Portal</dt><dd>nenhum</dd></div>
+        </dl>
+        <form method="post" action="{% url 'master_experimento_criar' %}">
+            {% csrf_token %}
+            <input type="hidden" name="insight_id" value="{{ item.insight_id }}">
+            {% if periodo %}<input type="hidden" name="periodo" value="{{ periodo }}">{% endif %}
+            {% if de %}<input type="hidden" name="de" value="{{ de }}">{% endif %}
+            {% if ate %}<input type="hidden" name="ate" value="{{ ate }}">{% endif %}
+            <button type="submit" class="btn btn-contribuir btn-sm"><i data-lucide="flask-conical"></i> Criar experimento</button>
+        </form>
+    </article>
     {% endfor %}
-    </tbody>
-</table>
 </div>
 {% else %}
-<p class="text-muted mb-4">Nenhuma sugestão pendente.</p>
+<div class="ds-card empty-state mb-4"><i data-lucide="lightbulb"></i><p class="empty-title">Nenhuma sugestão pendente.</p><p>Novas sugestões aparecem quando o funil acumula dados suficientes.</p></div>
 {% endif %}
+
+<div class="mx-section-head"><h2>Experimentos</h2></div>
 <div class="app-table-wrap">
 <table class="table align-middle">
     <thead>
@@ -66,16 +56,16 @@
     <tbody>
     {% for experimento in experimentos %}
     <tr>
-        <td><a href="{% url 'master_experimento' experimento.pk %}">{{ experimento.titulo }}</a></td>
-        <td>{{ experimento.area }}</td>
-        <td>{{ experimento.tipo }}</td>
-        <td>{{ experimento.get_status_display }}</td>
-        <td>{% if experimento.valor_baseline is not None %}{{ experimento.valor_baseline }}{% else %}—{% endif %}</td>
-        <td>{{ experimento.criado_em|date:"d/m/Y H:i" }}</td>
-        <td>{% if experimento.portal %}{{ experimento.portal.nome }}{% else %}—{% endif %}</td>
+        <td data-label="Título"><a class="mx-table__title" href="{% url 'master_experimento' experimento.pk %}">{{ experimento.titulo }}</a></td>
+        <td data-label="Área"><span class="mx-tag">{{ experimento.area }}</span></td>
+        <td data-label="Tipo">{{ experimento.tipo }}</td>
+        <td data-label="Status">{% include "plataforma/master/_exp_status.html" with status=experimento.status rotulo=experimento.get_status_display %}</td>
+        <td data-label="Baseline" class="tabular">{% if experimento.valor_baseline is not None %}{{ experimento.valor_baseline }}{% else %}—{% endif %}</td>
+        <td data-label="Criado em" class="tabular text-muted">{{ experimento.criado_em|date:"d/m/Y H:i" }}</td>
+        <td data-label="Portal">{% if experimento.portal %}{{ experimento.portal.nome }}{% else %}—{% endif %}</td>
     </tr>
     {% empty %}
-    <tr><td colspan="7"><div class="empty-state my-3"><p class="empty-title">Nenhum experimento.</p></div></td></tr>
+    <tr><td colspan="7"><div class="empty-state my-3"><i data-lucide="flask-conical"></i><p class="empty-title">Nenhum experimento.</p></div></td></tr>
     {% endfor %}
     </tbody>
 </table>

@@ -62,6 +62,22 @@ class MasterAnalyticsView(MasterRequiredMixin, TemplateView):
         ctx.update(montar_dashboard(self.request.GET))
         ctx['rede'] = resumo_rede()
         ctx['gerado_em'] = now()
+        from django.utils import timezone as tz
+        horas = ctx.get('por_hora') or []
+        varios_dias = len({tz.localtime(h['hora']).date() for h in horas if h.get('hora')}) > 1
+        ctx['grafico_hora'] = {
+            'labels': [
+                tz.localtime(h['hora']).strftime('%d/%m %Hh' if varios_dias else '%H:%M')
+                for h in horas if h.get('hora')
+            ],
+            'series': [
+                {'label': 'Visitantes únicos', 'data': [h['unicos'] for h in horas if h.get('hora')]},
+                {'label': 'Eventos', 'data': [h['n'] for h in horas if h.get('hora')]},
+            ],
+        }
+        ctx['periodos_analytics'] = [
+            ('hoje', 'Hoje'), ('ontem', 'Ontem'), ('7d', '7 dias'), ('30d', '30 dias'), ('custom', 'Personalizado'),
+        ]
         return ctx
 
 
