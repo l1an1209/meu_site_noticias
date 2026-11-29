@@ -107,3 +107,31 @@ class MasterClientesListaTests(TestCase):
         # O número de portais leva à busca por e-mail na lista de Portais.
         portais = self.client.get(reverse('master_portais'), {'q': 'ana@mc.test'}, **HOST)
         self.assertEqual({p.nome for p in portais.context['portais']}, {'Portal da Ana'})
+
+
+class ShellMasterConsistenteTests(TestCase):
+    """Toda página do Master traz o contexto do topo (sino de alertas e atendimento)."""
+
+    def test_paginas_com_render_direto_tem_contexto_do_shell(self):
+        from plataforma.models_rede import NoticiaCentral
+        from plataforma.models import WebhookEvent
+        User = get_user_model()
+        master = User.objects.create_superuser('sh_master', 'sh@test.local', 'senha-forte-sh1')
+        cli = Cliente.objects.create(nome='Cli SH', email='cli@sh.test')
+        noticia = NoticiaCentral.objects.create(titulo='SH rede', resumo='r', conteudo='c', criado_por=master)
+        evento = WebhookEvent.objects.create(provedor='kiwify', tipo='order_approved', id_externo='sh-1', payload={})
+        self.client.force_login(master)
+        urls = [
+            reverse('master_audiencia'), reverse('master_inteligencia'), reverse('master_campanhas'),
+            reverse('master_seguranca'), reverse('master_rede_detalhe', args=[noticia.pk]),
+            reverse('master_rede_previa', args=[noticia.pk]),
+            reverse('master_webhook_reprocessar', args=[evento.pk]),
+            reverse('master_cliente_reenviar', args=[cli.pk]),
+        ]
+        for url in urls:
+            with self.subTest(url=url):
+                resp = self.client.get(url, **HOST)
+                self.assertEqual(resp.status_code, 200)
+                self.assertIn('master_alertas', resp.context)
+                self.assertIn('atendimento_nao_lidas', resp.context)
+                self.assertTrue(resp.context['is_master_shell'])

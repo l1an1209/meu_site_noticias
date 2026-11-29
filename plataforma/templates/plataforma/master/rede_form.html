@@ -3,7 +3,15 @@
 {% block heading %}{% if form.instance.pk %}Editar notícia{% else %}Nova notícia da rede{% endif %}{% endblock %}
 {% block subheading %}O texto só chega aos portais quando você distribuir{% endblock %}
 {% block content %}
-<form method="post" enctype="multipart/form-data" class="js-loading-form">
+<p class="app-back"><a href="{% if form.instance.pk %}{% url 'master_rede_detalhe' form.instance.pk %}{% else %}{% url 'master_rede' %}{% endif %}"><i data-lucide="arrow-left"></i> {% if form.instance.pk %}Voltar à notícia{% else %}Rede de Notícias{% endif %}</a></p>
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="square-pen"></i> Rede de Notícias</p>
+        <h1>{% if form.instance.pk %}Editar notícia{% else %}Nova notícia da rede{% endif %}</h1>
+        <p>O texto só chega aos portais quando você distribuir. Salve, revise e escolha os destinos na próxima tela.</p>
+    </div>
+</header>
+<form method="post" enctype="multipart/form-data" class="js-loading-form mx-form">
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
     <div class="rede-layout">
@@ -93,8 +101,8 @@
             </div>
         </div>
     </div>
-    <div class="rede-acoes mt-3">
-        <button class="btn btn-contribuir" type="submit">Salvar</button>
+    <div class="rede-acoes mt-3 mx-sticky-actions">
+        <button class="btn btn-contribuir" type="submit"><i data-lucide="save"></i> Salvar</button>
         {% if form.instance.pk %}
         <a class="btn btn-ds-ghost" href="{% url 'master_rede_detalhe' form.instance.pk %}">Voltar</a>
         {% else %}

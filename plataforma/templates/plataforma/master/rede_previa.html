@@ -3,9 +3,18 @@
 {% block heading %}Pré-visualização{% endblock %}
 {% block subheading %}Ainda não é a página pública dos portais{% endblock %}
 {% block content %}
-<div class="rede-topo">
-    <a class="btn btn-ds-ghost" href="{% url 'master_rede_detalhe' noticia.pk %}">Voltar</a>
-</div>
+<p class="app-back"><a href="{% url 'master_rede_detalhe' noticia.pk %}"><i data-lucide="arrow-left"></i> Voltar</a></p>
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="eye"></i> Pré-visualização</p>
+        <h1>Como a notícia vai aparecer</h1>
+        <p>Ainda não é a página pública dos portais. Cada portal aplica o próprio tema.</p>
+    </div>
+    <div class="mx-head__actions">
+        <a class="btn btn-ds-ghost btn-sm" href="{% url 'master_rede_editar' noticia.pk %}"><i data-lucide="pencil"></i> Editar</a>
+        <a class="btn btn-contribuir btn-sm" href="{% url 'master_rede_detalhe' noticia.pk %}"><i data-lucide="send"></i> Escolher destinos</a>
+    </div>
+</header>
 <article class="ds-card p-3 p-md-5 rede-previa">
     <p class="section-kicker">{{ noticia.categoria_nome }} · {{ noticia.get_alcance_display }}</p>
     <h1>{{ noticia.titulo }}</h1>

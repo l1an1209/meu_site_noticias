@@ -8,7 +8,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views import View
 
-from plataforma.views_master import MasterRequiredMixin
+from plataforma.views_master import MasterRequiredMixin, contexto_shell_master
 
 logger = logging.getLogger(__name__)
 
@@ -77,8 +77,7 @@ class MasterInteligenciaView(MasterRequiredMixin, View):
         dias = int(dias) if dias.isdigit() and int(dias) in PERIODOS else 28
         dados = painel(dias=dias, usar_cache=request.GET.get('atualizar') != '1')
         dados.update({
-            'app_active': 'inteligencia',
-            'is_master_shell': True,
+            **contexto_shell_master('inteligencia'),
             'periodos': PERIODOS,
         })
         return render(request, 'plataforma/master/inteligencia.html', dados)

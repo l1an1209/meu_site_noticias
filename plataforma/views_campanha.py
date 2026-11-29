@@ -8,7 +8,7 @@ from plataforma.forms_campanha import CampanhaLocalForm, PreferenciaAnuncioForm
 from plataforma.models_campanha import CampanhaLocal, PreferenciaAnuncio
 from plataforma.security import log_audit
 from plataforma.services.campanha import registrar_clique
-from plataforma.views_master import MasterRequiredMixin
+from plataforma.views_master import MasterRequiredMixin, contexto_shell_master
 
 
 class MasterCampanhasView(MasterRequiredMixin, View):
@@ -45,8 +45,7 @@ class MasterCampanhasView(MasterRequiredMixin, View):
     def _ctx(self, request):
         return {
             'campanhas': CampanhaLocal.objects.select_related('portal', 'criado_por'),
-            'app_active': 'campanhas',
-            'is_master_shell': True,
+            **contexto_shell_master('campanhas'),
         }
 
 

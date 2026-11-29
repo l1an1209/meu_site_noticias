@@ -14,7 +14,7 @@ from plataforma.services.acesso import enviar_acesso, usuario_do_cliente
 from plataforma.services.email import diagnosticar_smtp, enviar_email, mascarar_email
 from plataforma.services.saude import verificar_saude
 from plataforma.services.webhooks import payload_publico, processar_evento
-from plataforma.views_master import MasterRequiredMixin
+from plataforma.views_master import MasterRequiredMixin, contexto_shell_master
 
 User = get_user_model()
 
@@ -154,8 +154,7 @@ class MasterWebhookReprocessarView(MasterRequiredMixin, View):
     def get(self, request, pk):
         item = get_object_or_404(WebhookEvent, pk=pk)
         return render(request, 'plataforma/master/confirm_acao.html', {
-            'is_master_shell': True,
-            'app_active': 'webhooks',
+            **contexto_shell_master('webhooks'),
             'titulo': 'Processar webhook novamente',
             'mensagem': f'Reprocessar o evento {item.tipo} ({item.id_externo})?',
             'action': reverse('master_webhook_reprocessar', args=[item.pk]),
@@ -182,8 +181,7 @@ class MasterClienteReenviarView(MasterRequiredMixin, View):
     def get(self, request, pk):
         item = get_object_or_404(Cliente, pk=pk)
         return render(request, 'plataforma/master/confirm_acao.html', {
-            'is_master_shell': True,
-            'app_active': 'clientes',
+            **contexto_shell_master('clientes'),
             'titulo': 'Reenviar acesso',
             'mensagem': f'Reenviar o e-mail de acesso para {item.email}?',
             'action': reverse('master_cliente_reenviar', args=[item.pk]),

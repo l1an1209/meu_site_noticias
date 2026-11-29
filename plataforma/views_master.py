@@ -38,13 +38,24 @@ class MasterRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx['app_active'] = getattr(self, 'app_active', '')
-        ctx['is_master_shell'] = True
-        ctx['atendimento_nao_lidas'] = (
-            ConversaAjuda.all_objects.aggregate(n=Sum('nao_lidas_master'))['n'] or 0
-        )
-        ctx['master_alertas'] = problemas_operacao()
+        ctx.update(contexto_shell_master(getattr(self, 'app_active', '')))
         return ctx
+
+
+def contexto_shell_master(app_active=''):
+    """Contexto do shell do Master (menu ativo, alertas do sino, atendimento não lido).
+
+    Views que usam render() direto devem incluir este dicionário para o topo
+    e o menu ficarem iguais em todas as páginas.
+    """
+    return {
+        'app_active': app_active,
+        'is_master_shell': True,
+        'atendimento_nao_lidas': (
+            ConversaAjuda.all_objects.aggregate(n=Sum('nao_lidas_master'))['n'] or 0
+        ),
+        'master_alertas': problemas_operacao(),
+    }
 
 
 class MasterHomeView(MasterRequiredMixin, TemplateView):

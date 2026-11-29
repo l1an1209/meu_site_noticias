@@ -20,7 +20,7 @@ from plataforma.services.rede import (
     retirar_copias_nao_editadas,
     retomar_falhas,
 )
-from plataforma.views_master import MasterRequiredMixin
+from plataforma.views_master import MasterRequiredMixin, contexto_shell_master
 
 
 class MasterRedeListView(MasterRequiredMixin, ListView):
@@ -101,8 +101,7 @@ class MasterRedePreviaView(MasterRequiredMixin, View):
             'noticia': noticia,
             'destinos': destinos,
             'aviso_destinos': aviso,
-            'app_active': 'rede',
-            'is_master_shell': True,
+            **contexto_shell_master('rede'),
         })
 
 
@@ -256,8 +255,7 @@ class MasterRedeDetailView(MasterRequiredMixin, View):
             'aviso_destinos': aviso,
             'distribuicoes': noticia.distribuicoes.select_related('portal', 'noticia'),
             'elegiveis': portais_elegiveis().order_by('nome'),
-            'app_active': 'rede',
-            'is_master_shell': True,
+            **contexto_shell_master('rede'),
             'pode_distribuir': noticia.status in (
                 NoticiaCentral.STATUS_REVISAO,
                 NoticiaCentral.STATUS_AGENDADA,

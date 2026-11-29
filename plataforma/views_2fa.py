@@ -9,7 +9,7 @@ from plataforma import totp
 from plataforma.middleware_2fa import marcar_verificada, sessao_verificada
 from plataforma.models import SegundoFator
 from plataforma.security import log_audit, safe_redirect, throttle_blocked, throttle_response
-from plataforma.views_master import MasterRequiredMixin
+from plataforma.views_master import MasterRequiredMixin, contexto_shell_master
 
 
 class Verificar2FAView(View):
@@ -52,8 +52,7 @@ class MasterSegurancaView(MasterRequiredMixin, View):
     def _ctx(self, request, **extra):
         fator = SegundoFator.objects.filter(usuario=request.user).first()
         ctx = {
-            'app_active': 'seguranca',
-            'is_master_shell': True,
+            **contexto_shell_master('seguranca'),
             'fator': fator,
             'obrigatorio': getattr(settings, 'MASTER_2FA_OBRIGATORIO', False),
         }

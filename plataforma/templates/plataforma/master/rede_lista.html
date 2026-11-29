@@ -1,60 +1,87 @@
 {% extends "plataforma/app/base.html" %}
+{% load portal_extras master_ui %}
 {% block title %}Rede de Notícias{% endblock %}
 {% block heading %}Rede de Notícias{% endblock %}
 {% block subheading %}Escreva uma vez e envie só aos portais escolhidos{% endblock %}
 {% block content %}
-{% include "plataforma/master/_page_head.html" with icone="share-2" secao="Negócio" titulo="Rede de Notícias" texto="Escreva uma vez e envie só aos portais escolhidos. Acompanhe entregas pendentes e falhas." %}
-<div class="stat-grid mb-4">
-    <div class="stat-card"><span>Portais elegíveis</span><strong>{{ portais_elegiveis }}</strong></div>
-    <div class="stat-card"><span>Notícias publicadas</span><strong>{{ noticias_publicadas }}</strong></div>
-    <div class="stat-card"><span>Distribuições concluídas</span><strong>{{ distribuicoes_publicadas }}</strong></div>
-    <div class="stat-card"><span>Pendentes</span><strong>{{ distribuicoes_pendentes }}</strong></div>
-    <div class="stat-card"><span>Com falha</span><strong>{{ distribuicoes_falhas }}</strong></div>
-</div>
-<p class="rede-limite">As visitas dos leitores não entram nestes números. O analytics comercial da plataforma continua separado da distribuição.</p>
-<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-    <form class="app-toolbar rede-filtros mb-0" method="get">
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="share-2"></i> Negócio</p>
+        <h1>Rede de Notícias</h1>
+        <p>Escreva uma vez e envie só aos portais escolhidos. Acompanhe entregas pendentes e falhas.</p>
+    </div>
+    <div class="mx-head__actions">
+        <a class="btn btn-contribuir" href="{% url 'master_rede_nova' %}"><i data-lucide="square-pen"></i> Nova notícia</a>
+    </div>
+</header>
+
+<section class="mx-kpis mx-kpis--compact mx-kpis--5" aria-label="Indicadores da rede">
+    <div class="mx-stat"><span>Portais elegíveis</span><strong>{{ portais_elegiveis }}</strong><small>ativos e configurados</small></div>
+    <a class="mx-stat" href="{% query_string 1 status='publicada' %}"><span>Notícias publicadas</span><strong>{{ noticias_publicadas }}</strong><small>na rede central</small></a>
+    <div class="mx-stat is-ok"><span>Distribuições concluídas</span><strong>{{ distribuicoes_publicadas }}</strong><small>cópias entregues</small></div>
+    <div class="mx-stat{% if distribuicoes_pendentes %} is-warn{% endif %}"><span>Pendentes</span><strong>{{ distribuicoes_pendentes }}</strong><small>aguardando envio</small></div>
+    <div class="mx-stat{% if distribuicoes_falhas %} is-danger{% endif %}"><span>Com falha</span><strong>{{ distribuicoes_falhas }}</strong><small>abra a notícia e tente de novo</small></div>
+</section>
+<p class="mx-note rede-limite"><i data-lucide="info"></i> As visitas dos leitores não entram nestes números. O analytics comercial da plataforma continua separado da distribuição.</p>
+
+<nav class="mx-chips" aria-label="Filtrar por status">
+    <a class="mx-chip{% if not request.GET.status %} is-active{% endif %}" href="{% query_string 1 status='' %}">Todas</a>
+    {% for valor, rotulo in status_choices %}
+    <a class="mx-chip{% if request.GET.status == valor %} is-active{% endif %}" href="{% query_string 1 status=valor %}">{{ rotulo }}</a>
+    {% endfor %}
+</nav>
+
+<form class="mx-filters" method="get" role="search">
+    <label class="mx-filters__search"><i data-lucide="search"></i><span class="ui-sr">Título</span>
         <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Título">
-        <input class="form-control" type="search" name="categoria" value="{{ request.GET.categoria }}" placeholder="Categoria">
-        <input class="form-control" type="search" name="cidade" value="{{ request.GET.cidade }}" placeholder="Cidade">
-        <input class="form-control" type="search" name="estado" value="{{ request.GET.estado }}" placeholder="UF" maxlength="2">
-        <select name="status" class="form-select" onchange="this.form.submit()">
-            <option value="">Todos os status</option>
-            {% for valor, rotulo in status_choices %}
-            <option value="{{ valor }}" {% if request.GET.status == valor %}selected{% endif %}>{{ rotulo }}</option>
-            {% endfor %}
-        </select>
-        <button class="btn btn-ds-ghost" type="submit">Filtrar</button>
-    </form>
-    <a class="btn btn-contribuir" href="{% url 'master_rede_nova' %}"><i data-lucide="square-pen"></i> Nova notícia</a>
-</div>
+    </label>
+    <input class="form-control mx-filters__sm" type="search" name="categoria" value="{{ request.GET.categoria }}" placeholder="Categoria" aria-label="Categoria">
+    <input class="form-control mx-filters__sm" type="search" name="cidade" value="{{ request.GET.cidade }}" placeholder="Cidade" aria-label="Cidade">
+    <input class="form-control mx-filters__xs" type="search" name="estado" value="{{ request.GET.estado }}" placeholder="UF" maxlength="2" aria-label="UF">
+    <select name="status" class="form-select" onchange="this.form.submit()" aria-label="Status">
+        <option value="">Todos os status</option>
+        {% for valor, rotulo in status_choices %}
+        <option value="{{ valor }}" {% if request.GET.status == valor %}selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+    </select>
+    <button class="btn btn-ds-ghost" type="submit"><i data-lucide="filter"></i> Filtrar</button>
+    {% if request.GET.q or request.GET.categoria or request.GET.cidade or request.GET.estado or request.GET.status %}<a class="mx-filters__clear" href="{% url 'master_rede' %}">Limpar</a>{% endif %}
+    {% if paginator %}<span class="mx-filters__count">{{ paginator.count }} notícia{{ paginator.count|pluralize }}</span>{% endif %}
+</form>
+
 <div class="app-table-wrap">
 <table class="table align-middle">
-    <thead><tr><th>Título</th><th>Categoria</th><th>Praça</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>Título</th><th>Categoria</th><th>Praça</th><th>Status</th><th>Atualizada</th><th class="text-end">Ações</th></tr></thead>
     <tbody>
     {% for item in noticias %}
     <tr>
-        <td><a href="{% url 'master_rede_detalhe' item.pk %}">{{ item.titulo }}</a></td>
-        <td>{{ item.categoria_nome }}</td>
-        <td>{{ item.cidade|default:"—" }}{% if item.estado %} / {{ item.estado }}{% endif %}</td>
-        <td>{% include "plataforma/master/_rede_status.html" with status=item.status rotulo=item.get_status_display %}</td>
-        <td class="text-end"><a href="{% url 'master_rede_previa' item.pk %}">Prévia</a></td>
+        <td data-label="Título"><a class="mx-table__title" href="{% url 'master_rede_detalhe' item.pk %}">{{ item.titulo }}</a>{% if item.ultimo_erro %}<div class="small text-danger"><i data-lucide="circle-alert" class="mx-ic-xs"></i> {{ item.ultimo_erro|truncatechars:70 }}</div>{% endif %}</td>
+        <td data-label="Categoria"><span class="mx-tag">{{ item.categoria_nome }}</span></td>
+        <td data-label="Praça">{% if item.cidade or item.estado %}<span class="mx-place">{{ item.cidade|default:"—" }}{% if item.estado %} <span class="mx-uf">{{ item.estado }}</span>{% endif %}</span>{% else %}—{% endif %}</td>
+        <td data-label="Status">{% include "plataforma/master/_rede_status.html" with status=item.status rotulo=item.get_status_display %}</td>
+        <td data-label="Atualizada" class="small text-muted tabular">{{ item.atualizado_em|date:"d/m/Y H:i" }}</td>
+        <td class="text-end">
+            <div class="mx-row-actions">
+                <a class="btn btn-sm btn-ds-ghost" href="{% url 'master_rede_detalhe' item.pk %}">Distribuir</a>
+                <a class="btn btn-sm btn-quiet" href="{% url 'master_rede_previa' item.pk %}">Prévia</a>
+            </div>
+        </td>
     </tr>
     {% empty %}
-    <tr><td colspan="5"><div class="empty-state my-3">Nenhuma notícia da rede.</div></td></tr>
+    <tr><td colspan="6"><div class="empty-state my-3"><i data-lucide="share-2"></i><p class="empty-title">Nenhuma notícia da rede.</p><p><a href="{% url 'master_rede_nova' %}">Escrever a primeira notícia</a></p></div></td></tr>
     {% endfor %}
     </tbody>
 </table>
 </div>
 {% include "plataforma/master/_paginacao.html" %}
 {% if ultimas %}
-<div class="ds-card p-3 p-md-4 mt-4">
-    <h2 class="h6 mb-3">Últimas publicações</h2>
-    <ul class="rede-ultimas">
+<section class="ds-card mx-panel mt-4">
+    <div class="mx-panel__head"><div><h2>Últimas publicações</h2></div></div>
+    <ol class="mx-timeline">
         {% for item in ultimas %}
-        <li><a href="{% url 'master_rede_detalhe' item.pk %}">{{ item.titulo }}</a> <span>{{ item.publicado_em|date:"d/m/Y H:i" }}</span></li>
+        <li class="is-ok"><time>{{ item.publicado_em|date:"d/m H:i" }}</time><div><a href="{% url 'master_rede_detalhe' item.pk %}">{{ item.titulo }}</a> <span class="text-muted small">{{ item.publicado_em|date:"d/m/Y H:i" }}</span></div></li>
         {% endfor %}
-    </ul>
-</div>
+    </ol>
+</section>
 {% endif %}
 {% endblock %}

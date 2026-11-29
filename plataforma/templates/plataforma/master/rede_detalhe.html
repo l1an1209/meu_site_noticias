@@ -3,27 +3,47 @@
 {% block heading %}{{ noticia.titulo }}{% endblock %}
 {% block subheading %}{{ noticia.get_status_display }} · {{ noticia.get_alcance_display }}{% endblock %}
 {% block content %}
-<div class="rede-topo">
-    <a class="btn btn-ds-ghost" href="{% url 'master_rede_editar' noticia.pk %}">Editar</a>
-    <a class="btn btn-ds-ghost" href="{% url 'master_rede_previa' noticia.pk %}">Pré-visualizar</a>
-    <a class="btn btn-ds-ghost" href="{% url 'master_rede' %}">Lista</a>
-</div>
+<p class="app-back"><a href="{% url 'master_rede' %}"><i data-lucide="arrow-left"></i> Rede de Notícias</a></p>
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="share-2"></i> Rede · {{ noticia.categoria_nome }}</p>
+        <h1>{{ noticia.titulo }}</h1>
+        <p>{% include "plataforma/master/_rede_status.html" with status=noticia.status rotulo=noticia.get_status_display %} · {{ noticia.get_alcance_display }}{% if noticia.agendado_para %} · agendada para {{ noticia.agendado_para|date:"d/m/Y H:i" }}{% endif %}</p>
+    </div>
+    <div class="mx-head__actions rede-topo mb-0">
+        <a class="btn btn-ds-ghost btn-sm" href="{% url 'master_rede_editar' noticia.pk %}"><i data-lucide="pencil"></i> Editar</a>
+        <a class="btn btn-ds-ghost btn-sm" href="{% url 'master_rede_previa' noticia.pk %}"><i data-lucide="eye"></i> Pré-visualizar</a>
+        <a class="btn btn-quiet btn-sm" href="{% url 'master_rede' %}">Lista</a>
+    </div>
+</header>
 {% if noticia.ultimo_erro %}
 <div class="alert alert-warning">{{ noticia.ultimo_erro }}</div>
 {% endif %}
+
+<div class="mx-kpis mx-kpis--compact mx-kpis--4">
+    <div class="mx-stat"><span>Destinos selecionados</span><strong>{{ total_destinos }}</strong><small>portais alcançados</small></div>
+    <div class="mx-stat is-ok"><span>Entregas</span><strong>{{ distribuicoes|length }}</strong><small>registradas</small></div>
+    <div class="mx-stat"><span>Criada</span><strong style="font-size:1rem">{{ noticia.criado_em|date:"d/m H:i" }}</strong><small>por {{ noticia.criado_por|default:"—" }}</small></div>
+    <div class="mx-stat"><span>Revisão</span><strong style="font-size:1rem">{{ noticia.revisado_por|default:"—" }}</strong><small>revisado por</small></div>
+</div>
+
 <div class="rede-layout">
-    <div class="ds-card p-3 p-md-4">
-        <p class="small text-muted">Criada por {{ noticia.criado_por|default:"—" }} em {{ noticia.criado_em|date:"d/m/Y H:i" }}. Revisada por {{ noticia.revisado_por|default:"—" }}.</p>
-        <p class="section-kicker">Destinos</p>
+    <section class="ds-card mx-panel">
+        <div class="mx-panel__head">
+            <div><h2>Destinos</h2><p>Criada por {{ noticia.criado_por|default:"—" }} em {{ noticia.criado_em|date:"d/m/Y H:i" }}. Revisada por {{ noticia.revisado_por|default:"—" }}.</p></div>
+        </div>
         <p class="rede-contador">{% if total_destinos == 1 %}1 portal será alcançado{% else %}{{ total_destinos }} portais serão alcançados{% endif %}</p>
         {% if aviso_destinos %}<p class="rede-aviso">{{ aviso_destinos }}</p>{% endif %}
         {% with g=noticia.geo_classificacao %}{% if g.abrangencia %}
-        <div class="small mb-2" data-geo-classificacao>
-            <strong>Classificação geográfica automática:</strong>
-            {{ g.abrangencia|capfirst }}{% if g.estado %} · {{ g.estado }}{% endif %}{% if g.cidade %} · {{ g.cidade }}{% endif %}{% if g.regiao %} · {{ g.regiao }}{% endif %}
-            · confiança {% widthratio g.confianca 1 100 %}%{% if not g.confiavel %} <span class="ds-badge ds-badge--warn">revisão editorial</span>{% endif %}
-            {% if g.revisao %}<br><strong>{{ g.revisao }}</strong>{% endif %}
-            {% if g.evidencias %}<br><span class="text-muted">Evidências: {{ g.evidencias|join:"; "|truncatechars:300 }}</span>{% endif %}
+        <div class="mx-geo" data-geo-classificacao>
+            <i data-lucide="map-pinned"></i>
+            <div>
+                <strong>Classificação geográfica automática:</strong>
+                {{ g.abrangencia|capfirst }}{% if g.estado %} · {{ g.estado }}{% endif %}{% if g.cidade %} · {{ g.cidade }}{% endif %}{% if g.regiao %} · {{ g.regiao }}{% endif %}
+                · confiança {% widthratio g.confianca 1 100 %}%{% if not g.confiavel %} <span class="ds-badge ds-badge--warn">revisão editorial</span>{% endif %}
+                {% if g.revisao %}<br><strong>{{ g.revisao }}</strong>{% endif %}
+                {% if g.evidencias %}<br><span class="text-muted">Evidências: {{ g.evidencias|join:"; "|truncatechars:300 }}</span>{% endif %}
+            </div>
         </div>
         {% endif %}{% endwith %}
         {% if not pode_distribuir %}
@@ -57,13 +77,22 @@
                 {{ form.confirmar_fora }}
                 <span>Incluir portais fora da área desta notícia</span>
             </label>
-            <label class="form-label" for="rede-busca">Portais</label>
-            <input class="form-control mb-2" id="rede-busca" type="search" placeholder="Buscar portal, cidade ou UF">
+            <div class="mx-destinos-head">
+                <label class="form-label mb-0" for="rede-busca">Portais</label>
+                <span class="small text-muted"><b data-rede-marcados>0</b> marcado(s)</span>
+            </div>
+            <div class="d-flex gap-2 mb-2">
+                <label class="mx-filters__search flex-grow-1" style="max-width:none"><i data-lucide="search"></i>
+                    <input class="form-control" id="rede-busca" type="search" placeholder="Buscar portal, cidade ou UF">
+                </label>
+                <button class="btn btn-ds-ghost btn-sm text-nowrap" type="button" data-rede-todos="1">Marcar visíveis</button>
+                <button class="btn btn-quiet btn-sm text-nowrap" type="button" data-rede-todos="0">Limpar</button>
+            </div>
             {% if form.portais.errors %}<div class="text-danger small mb-2">{{ form.portais.errors }}</div>{% endif %}
             <div class="rede-destinos">
                 {% for portal in elegiveis %}
                 <label class="rede-portal" data-rede-portal="{{ portal.nome }} {{ portal.cidade }} {{ portal.estado }} {{ portal.regiao }}">
-                    <input type="checkbox" name="portais" value="{{ portal.pk }}" {% if portal.pk|stringformat:"s" in form.portais.value %}checked{% endif %}>
+                    <input type="checkbox" class="form-check-input" name="portais" value="{{ portal.pk }}" {% if portal.pk|stringformat:"s" in form.portais.value %}checked{% endif %}>
                     <span><strong>{{ portal.nome }}</strong><small>{{ portal.cidade }}/{{ portal.estado }}{% if portal.regiao %} · {{ portal.regiao }}{% endif %}</small></span>
                 </label>
                 {% empty %}
@@ -72,11 +101,14 @@
             </div>
             <p class="form-text">Portais inativos, bloqueados ou ainda em configuração não aparecem. A publicação usa esta seleção, conferida de novo no servidor.</p>
             {% if destinos %}
-            <ul class="rede-previa-lista">
-                {% for portal in destinos %}
-                <li>{{ portal.nome }} · {{ portal.cidade }}/{{ portal.estado }}</li>
-                {% endfor %}
-            </ul>
+            <details class="mx-details mb-3">
+                <summary>Ver os {{ total_destinos }} portais alcançados</summary>
+                <ul class="rede-previa-lista">
+                    {% for portal in destinos %}
+                    <li>{{ portal.nome }} · {{ portal.cidade }}/{{ portal.estado }}</li>
+                    {% endfor %}
+                </ul>
+            </details>
             {% endif %}
             <div class="mb-3">
                 <label class="form-label" for="{{ form.agendado_para.id_for_label }}">Agendar para</label>
@@ -84,52 +116,57 @@
                 {% if form.agendado_para.errors %}<div class="text-danger small">{{ form.agendado_para.errors }}</div>{% endif %}
                 <div class="form-text">O horário só dispara com o comando <code>publicar_rede_agendada</code>. Sem esse comando no servidor, use publicar agora.</div>
             </div>
-            <div class="rede-acoes">
-                <button class="btn btn-ds-ghost" type="submit" name="acao" value="conferir">Ver portais alcançados</button>
-                <button class="btn btn-contribuir" type="submit" name="acao" value="publicar" {% if not pode_distribuir %}disabled{% endif %}>Publicar e distribuir</button>
-                <button class="btn btn-ds-ghost" type="submit" name="acao" value="agendar" {% if not pode_distribuir %}disabled{% endif %}>Agendar</button>
+            <div class="rede-acoes mx-sticky-actions">
+                <button class="btn btn-ds-ghost" type="submit" name="acao" value="conferir"><i data-lucide="list-checks"></i> Ver portais alcançados</button>
+                <button class="btn btn-contribuir" type="submit" name="acao" value="publicar" {% if not pode_distribuir %}disabled{% endif %}><i data-lucide="send"></i> Publicar e distribuir</button>
+                <button class="btn btn-ds-ghost" type="submit" name="acao" value="agendar" {% if not pode_distribuir %}disabled{% endif %}><i data-lucide="calendar-clock"></i> Agendar</button>
             </div>
         </form>
-    </div>
-    <div>
-        <div class="ds-card p-3 p-md-4 mb-3">
-            <p class="section-kicker">Resumo</p>
+    </section>
+
+    <div class="d-grid gap-3" style="align-content:start">
+        <section class="ds-card mx-panel">
+            <div class="mx-panel__head"><div><h2>Resumo</h2></div></div>
             <p>{{ noticia.resumo|default:"Sem resumo." }}</p>
-            <p class="small text-muted mb-1">Categoria {{ noticia.categoria_nome }}</p>
-            <p class="small text-muted mb-1">Autor da rede: {{ noticia.criado_por|default:"—" }}</p>
-            {% if noticia.agendado_para %}<p class="small mb-0">Agendada para {{ noticia.agendado_para|date:"d/m/Y H:i" }}</p>{% endif %}
-        </div>
-        <div class="ds-card p-3 p-md-4">
-            <p class="section-kicker">Depois da publicação</p>
-            <form method="post" class="mb-2">{% csrf_token %}
-                <button class="btn btn-ds-ghost w-100" type="submit" name="acao" value="atualizar">Atualizar cópias não editadas</button>
-            </form>
-            <form method="post" class="mb-2">{% csrf_token %}
-                <button class="btn btn-ds-ghost w-100" type="submit" name="acao" value="retomar">Tentar de novo as que falharam</button>
-            </form>
-            <form method="post" class="mb-2">{% csrf_token %}
-                <button class="btn btn-ds-ghost w-100" type="submit" name="acao" value="arquivar">Arquivar sem apagar dos portais</button>
-            </form>
-            <form method="post">{% csrf_token %}
-                <button class="btn btn-ds-ghost w-100" type="submit" name="acao" value="retirar">Retirar cópias não editadas</button>
-            </form>
-            <p class="form-text mb-0">Edição local do portal não é substituída nem apagada por estas ações.</p>
-        </div>
+            <dl class="dl-list">
+                <div><dt>Categoria</dt><dd>{{ noticia.categoria_nome }}</dd></div>
+                <div><dt>Autor da rede</dt><dd>{{ noticia.criado_por|default:"—" }}</dd></div>
+                {% if noticia.agendado_para %}<div><dt>Agendamento</dt><dd>{{ noticia.agendado_para|date:"d/m/Y H:i" }}</dd></div>{% endif %}
+            </dl>
+        </section>
+        <section class="ds-card mx-panel">
+            <div class="mx-panel__head"><div><h2>Depois da publicação</h2><p>Edição local do portal não é substituída nem apagada por estas ações.</p></div></div>
+            <div class="mx-action-list">
+                <form method="post">{% csrf_token %}
+                    <button class="mx-action" type="submit" name="acao" value="atualizar"><i data-lucide="refresh-cw"></i><span>Atualizar cópias não editadas<small>Leva as mudanças desta versão às cópias intactas</small></span></button>
+                </form>
+                <form method="post">{% csrf_token %}
+                    <button class="mx-action" type="submit" name="acao" value="retomar"><i data-lucide="rotate-cw"></i><span>Tentar de novo as que falharam<small>Reprocessa entregas com erro</small></span></button>
+                </form>
+                <form method="post">{% csrf_token %}
+                    <button class="mx-action" type="submit" name="acao" value="arquivar"><i data-lucide="archive"></i><span>Arquivar sem apagar dos portais<small>Tira da lista ativa; cópias continuam no ar</small></span></button>
+                </form>
+                <form method="post" onsubmit="return confirm('Retirar as cópias não editadas dos portais? Cópias editadas no portal serão mantidas.');">{% csrf_token %}
+                    <button class="mx-action mx-action--danger" type="submit" name="acao" value="retirar"><i data-lucide="undo-2"></i><span>Retirar cópias não editadas<small>Remove dos portais as cópias intactas</small></span></button>
+                </form>
+            </div>
+        </section>
     </div>
 </div>
-<div class="ds-card p-3 p-md-4 mt-3">
-    <h2 class="h6 mb-3">Entregas</h2>
+
+<section class="mt-3">
+    <div class="mx-section-head"><h2>Entregas</h2><span class="small text-muted">{{ distribuicoes|length }} portal(is)</span></div>
     <div class="app-table-wrap">
     <table class="table align-middle">
-        <thead><tr><th>Portal</th><th>Praça</th><th>Status</th><th>Resultado</th><th></th></tr></thead>
+        <thead><tr><th>Portal</th><th>Praça</th><th>Status</th><th>Resultado</th><th class="text-end">Ação</th></tr></thead>
         <tbody>
         {% for item in distribuicoes %}
         <tr>
-            <td>{{ item.portal.nome }}</td>
-            <td>{{ item.portal.cidade }}/{{ item.portal.estado }}</td>
-            <td>{% include "plataforma/master/_rede_status.html" with status=item.status rotulo=item.get_status_display %}</td>
-            <td>
-                {% if item.erro %}<span class="rede-erro">{{ item.erro }}</span>{% elif item.publicado_em %}{{ item.publicado_em|date:"d/m/Y H:i" }}{% else %}—{% endif %}
+            <td data-label="Portal"><a class="mx-table__title" href="{% url 'master_portal' item.portal.pk %}">{{ item.portal.nome }}</a></td>
+            <td data-label="Praça"><span class="mx-place">{{ item.portal.cidade }} <span class="mx-uf">{{ item.portal.estado }}</span></span></td>
+            <td data-label="Status">{% include "plataforma/master/_rede_status.html" with status=item.status rotulo=item.get_status_display %}</td>
+            <td data-label="Resultado">
+                {% if item.erro %}<span class="rede-erro">{{ item.erro }}</span>{% elif item.publicado_em %}<span class="tabular">{{ item.publicado_em|date:"d/m/Y H:i" }}</span>{% else %}—{% endif %}
                 {% if item.tentativas %}<div class="small text-muted">{{ item.tentativas }} tentativa{{ item.tentativas|pluralize:"s" }}</div>{% endif %}
             </td>
             <td class="text-end">
@@ -147,27 +184,40 @@
             </td>
         </tr>
         {% empty %}
-        <tr><td colspan="5">Nenhuma entrega ainda.</td></tr>
+        <tr><td colspan="5"><div class="empty-state my-2"><i data-lucide="send"></i><p class="empty-title">Nenhuma entrega ainda.</p></div></td></tr>
         {% endfor %}
         </tbody>
     </table>
     </div>
-</div>
-<div class="ds-card p-3 p-md-4 mt-3">
-    <h2 class="h6">Histórico</h2>
-    <ul class="mb-0">
+</section>
+
+<section class="ds-card mx-panel mt-3">
+    <div class="mx-panel__head"><div><h2>Histórico</h2><p>Últimas 12 ações registradas</p></div></div>
+    <ol class="mx-timeline">
     {% for item in historico %}
-        <li>{{ item.criado_em|date:"d/m/Y H:i" }} · {{ item.acao }} · {{ item.usuario|default:"—" }}</li>
+        <li class="{% if 'publicar' in item.acao %}is-ok{% else %}is-accent{% endif %}"><time>{{ item.criado_em|date:"d/m H:i" }}</time><div><strong>{{ item.acao }}</strong><span class="text-muted small">{{ item.usuario|default:"—" }}</span></div></li>
     {% empty %}
-        <li>Nenhuma ação registrada.</li>
+        <li class="text-muted">Nenhuma ação registrada.</li>
     {% endfor %}
-    </ul>
-</div>
+    </ol>
+</section>
 {% endblock %}
 {% block extra_js %}
 <script>
 (function () {
     var busca = document.getElementById('rede-busca');
+    var contador = document.querySelector('[data-rede-marcados]');
+    var caixas = Array.prototype.slice.call(document.querySelectorAll('[data-rede-portal] input[name="portais"]'));
+    function contar() { if (contador) contador.textContent = caixas.filter(function (c) { return c.checked; }).length; }
+    caixas.forEach(function (c) { c.addEventListener('change', contar); });
+    document.querySelectorAll('[data-rede-todos]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var marcar = btn.getAttribute('data-rede-todos') === '1';
+            caixas.forEach(function (c) { if (!c.closest('[data-rede-portal]').hidden) c.checked = marcar; });
+            contar();
+        });
+    });
+    contar();
     if (!busca) return;
     busca.addEventListener('input', function () {
         var q = busca.value.toLowerCase();
