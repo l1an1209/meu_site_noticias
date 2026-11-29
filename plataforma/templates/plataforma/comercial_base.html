@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    {% if seo_adsense_conta %}<meta name="google-adsense-account" content="{{ seo_adsense_conta }}">{% endif %}
     <title>{% block title %}Planos — PortalUP{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}Compare os planos do PortalUP e crie o seu portal de notícias.{% endblock %}">
     {% block meta_extra %}{% endblock %}

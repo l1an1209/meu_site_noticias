@@ -8,6 +8,16 @@ from .models import Categoria, Contribuicao
 from .utils import cache_key_portal
 
 
+def _conta_adsense():
+    """'ca-pub-…' da rede para a meta google-adsense-account (verificação do site pelo AdSense)."""
+    try:
+        from plataforma.services.publicidade import configuracao_monetizacao, publisher_ads_txt
+        pub = publisher_ads_txt(configuracao_monetizacao().publisher_id)
+    except Exception:
+        return ''
+    return 'ca-' + pub if pub else ''
+
+
 def site_context(request):
     portal = getattr(request, 'portal', None)
     pwa_disponivel = resolve_portal_from_host(request.get_host()) is not None
@@ -22,6 +32,7 @@ def site_context(request):
         'seo_ga4_id': getattr(settings, 'GA4_MEASUREMENT_ID', ''),
         'seo_google_verificacao': getattr(settings, 'GOOGLE_SITE_VERIFICATION', ''),
         'seo_base_canonica': '',
+        'seo_adsense_conta': _conta_adsense(),
     }
     if portal is None:
         data = identidade_vazia()
@@ -29,7 +40,7 @@ def site_context(request):
         return data
 
     data = identidade_do_portal(portal, request)
-    data.update({k: extra[k] for k in ('seo_ga4_id', 'seo_google_verificacao')})
+    data.update({k: extra[k] for k in ('seo_ga4_id', 'seo_google_verificacao', 'seo_adsense_conta')})
     if not getattr(request, 'portal_from_compat_fallback', False):
         from plataforma.urls_portal import url_publica_portal_para_request
         data['seo_base_canonica'] = url_publica_portal_para_request(request, portal).rstrip('/')

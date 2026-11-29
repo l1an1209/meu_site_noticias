@@ -13,6 +13,7 @@
     {% endif %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    {% if seo_adsense_conta %}<meta name="google-adsense-account" content="{{ seo_adsense_conta }}">{% endif %}
     <meta name="theme-color" content="{{ site_cor_primaria }}">
     <meta name="description" content="{% block meta_description %}{{ site_description }}{% endblock %}">
     <meta name="robots" content="{% block robots %}{% if request.GET.q %}noindex, follow{% else %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% endif %}{% endblock %}">

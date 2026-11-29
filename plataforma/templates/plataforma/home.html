@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    {% if seo_adsense_conta %}<meta name="google-adsense-account" content="{{ seo_adsense_conta }}">{% endif %}
     <title>PortalUP — Crie seu portal de notícias profissional</title>
     <meta name="description" content="Crie seu próprio portal de notícias com layout de jornal, sua marca, painel de publicação, faixa de manchetes, SEO e planos que crescem com a sua redação. Comece grátis, sem cartão.">
     <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}/">

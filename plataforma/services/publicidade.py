@@ -39,6 +39,10 @@ def portal_deve_exibir_publicidade(portal):
         return False
     if modo == Portal.PUBLICIDADE_ATIVA:
         return True
+    from plataforma.rede_estadual import MARCA
+    if portal.cliente_nome == MARCA:
+        # Portais da própria Rede Estadual PortalUP: seguem a política da rede, seja qual for o plano.
+        return True
     plano = portal.plano
     if plano is None:
         return False
