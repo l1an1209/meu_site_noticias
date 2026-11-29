@@ -278,6 +278,33 @@ class InteligenciaPainelTests(BaseMotor):
         self.client.post(reverse('master_inteligencia'))
         self.assertFalse(SincronizacaoGoogle.objects.exists())
 
+    @override_settings(GOOGLE_SERVICE_ACCOUNT_JSON='{"type": "service_account", "private_key": "x", "client_email": "a@b"}',
+                       GSC_PROPERTY='sc-domain:portalnoticias.com.br')
+    def test_sincronizar_roda_em_segundo_plano_e_responde_na_hora(self):
+        from plataforma import views_inteligencia as vi
+        self.client.force_login(self.master)
+        with mock.patch.object(vi.threading, 'Thread') as thread:
+            resp = self.client.post(reverse('master_inteligencia'))
+        self.assertEqual(resp.status_code, 302)
+        thread.assert_called_once()
+        thread.return_value.start.assert_called_once()
+        vi._trava.release()  # a thread falsa não libera a trava
+
+    @override_settings(GOOGLE_SERVICE_ACCOUNT_JSON='{"type": "service_account", "private_key": "x", "client_email": "a@b"}',
+                       GSC_PROPERTY='sc-domain:portalnoticias.com.br')
+    def test_painel_dispara_rotina_quando_ultima_e_antiga_e_nao_duplica(self):
+        from plataforma import views_inteligencia as vi
+        self.client.force_login(self.master)
+        with mock.patch.object(vi.threading, 'Thread') as thread:
+            self.client.get(reverse('master_inteligencia') + '?atualizar=1')
+            self.client.get(reverse('master_inteligencia') + '?atualizar=1')  # trava: não inicia de novo
+        self.assertEqual(thread.call_count, 1)
+        vi._trava.release()
+        SincronizacaoGoogle.objects.create(fonte=SincronizacaoGoogle.FONTE_GSC, ok=True, concluido_em=timezone.now())
+        with mock.patch.object(vi.threading, 'Thread') as thread:
+            self.client.get(reverse('master_inteligencia') + '?atualizar=1')
+        thread.assert_not_called()  # última sincronização é recente
+
     def test_usuario_comum_nao_acessa(self):
         comum = User.objects.create_user('c', password='x')
         self.client.force_login(comum)

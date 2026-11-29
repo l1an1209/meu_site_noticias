@@ -294,8 +294,9 @@ def inspecionar_noticias(limite=LIMITE_INSPECOES_POR_EXECUCAO, sessao=None):
             .order_by(F('inspecao_google__verificado_em').asc(nulls_first=True), '-data_publicacao')
         )
         feitas = 0
+        falhas = []
         for noticia in candidatas:
-            if feitas >= limite:
+            if feitas + len(falhas) >= limite or len(falhas) >= 5:
                 break
             ja = getattr(noticia, 'inspecao_google', None)
             if ja is not None and ja.indexada and ja.verificado_em > timezone.now() - timedelta(days=7):
@@ -305,7 +306,11 @@ def inspecionar_noticias(limite=LIMITE_INSPECOES_POR_EXECUCAO, sessao=None):
             url = url_noticia(noticia)
             if not url.startswith('http'):
                 continue
-            resp = _post(sessao, URL_INSPECAO, {'inspectionUrl': url, 'siteUrl': prop, 'languageCode': 'pt-BR'})
+            try:
+                resp = _post(sessao, URL_INSPECAO, {'inspectionUrl': url, 'siteUrl': prop, 'languageCode': 'pt-BR'})
+            except Exception as exc:  # uma URL com problema não derruba as demais
+                falhas.append(str(exc)[:200])
+                continue
             idx = (resp.get('inspectionResult') or {}).get('indexStatusResult') or {}
             rastreio = idx.get('lastCrawlTime')
             InspecaoIndexacao.objects.update_or_create(
@@ -320,7 +325,10 @@ def inspecionar_noticias(limite=LIMITE_INSPECOES_POR_EXECUCAO, sessao=None):
                 },
             )
             feitas += 1
-        return _concluir(reg, True, feitas, f'{feitas} URLs inspecionadas.')
+        if falhas and not feitas:
+            return _concluir(reg, False, 0, 'Nenhuma URL inspecionada. Erro do Google: ' + falhas[0])
+        extra = f' {len(falhas)} com erro (ex.: {falhas[0]})' if falhas else ''
+        return _concluir(reg, True, feitas, f'{feitas} URLs inspecionadas.{extra}')
     except Exception as exc:
         logger.warning('Inspeção de URL: %s', exc)
         return _concluir(reg, False, 0, f'{type(exc).__name__}: {exc}')
