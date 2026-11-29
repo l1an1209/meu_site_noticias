@@ -6,6 +6,29 @@
 {% block content %}
 {% include "plataforma/master/_page_head.html" with icone="webhook" secao="Plataforma" titulo="Webhooks" texto="Eventos de pagamento recebidos da Kiwify. Eventos com falha podem ser processados novamente na página de detalhes, sem duplicar." %}
 
+<section class="mx-kpis mx-kpis--status" aria-label="Webhooks por status">
+    <a class="mx-kpi{% if not request.GET.status %} is-current{% endif %}" href="{% query_string 1 status='' %}">
+        <span class="mx-kpi__label"><i data-lucide="webhook"></i> Eventos recebidos</span>
+        <strong class="mx-kpi__value">{{ contagem.total }}</strong>
+        <span class="mx-kpi__meta">{% if ultimo_evento %}último {{ ultimo_evento|timesince }} atrás{% else %}nenhum ainda{% endif %}</span>
+    </a>
+    <a class="mx-kpi mx-kpi--ok{% if request.GET.status == 'processado' %} is-current{% endif %}" href="{% query_string 1 status='processado' %}">
+        <span class="mx-kpi__label"><i data-lucide="circle-check"></i> Processados</span>
+        <strong class="mx-kpi__value">{{ contagem.processado }}</strong>
+        <span class="mx-kpi__meta">{{ contagem.ignorado }} ignorado{{ contagem.ignorado|pluralize }} (sem ação)</span>
+    </a>
+    <a class="mx-kpi{% if contagem.erro %} mx-kpi--danger{% endif %}{% if request.GET.status == 'erro' %} is-current{% endif %}" href="{% query_string 1 status='erro' %}">
+        <span class="mx-kpi__label"><i data-lucide="circle-x"></i> Com falha</span>
+        <strong class="mx-kpi__value">{{ contagem.erro }}</strong>
+        <span class="mx-kpi__meta">{% if contagem.erro %}abra e processe novamente{% else %}nenhuma falha{% endif %}</span>
+    </a>
+    <a class="mx-kpi{% if contagem.recebido %} mx-kpi--warn{% endif %}{% if request.GET.status == 'recebido' %} is-current{% endif %}" href="{% query_string 1 status='recebido' %}">
+        <span class="mx-kpi__label"><i data-lucide="hourglass"></i> Pendentes</span>
+        <strong class="mx-kpi__value">{{ contagem.recebido }}</strong>
+        <span class="mx-kpi__meta">recebidos, ainda não processados</span>
+    </a>
+</section>
+
 <nav class="mx-chips" aria-label="Filtrar por status">
     <a class="mx-chip{% if not request.GET.status %} is-active{% endif %}" href="{% query_string 1 status='' %}">Todos</a>
     <a class="mx-chip{% if request.GET.status == 'erro' %} is-active{% endif %}" href="{% query_string 1 status='erro' %}"><span class="mx-status mx-status--danger">Falhou</span></a>

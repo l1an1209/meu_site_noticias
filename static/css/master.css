@@ -850,3 +850,22 @@ html[data-theme="dark"] .mx-chat .help-bubble--suporte small { color: rgba(4, 32
 .mx-check-card:hover { border-color: var(--ui-border-strong); }
 .mx-check-card:has(input:checked) { border-color: var(--ui-accent); background: var(--ui-accent-soft); }
 .mx-check-card input { margin-top: 0.2rem; accent-color: var(--ui-accent); flex-shrink: 0; }
+
+/* ------------------------------------------------------------ 16. Segurança */
+.mx-security { display: flex; align-items: center; gap: 0.9rem; max-width: 46rem; padding: 1rem 1.1rem; margin-bottom: 1rem; border-radius: var(--r-lg); border: 1px solid var(--ui-border); background: var(--ui-surface); }
+.mx-security.is-on { border-color: var(--ui-success-border); background: var(--ui-success-bg); }
+.mx-security.is-off { border-color: var(--ui-warning-border); background: var(--ui-warning-bg); }
+.mx-security__icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; background: var(--ui-surface); }
+.mx-security.is-on .mx-security__icon { color: var(--ui-success); }
+.mx-security.is-off .mx-security__icon { color: var(--ui-warning); }
+.mx-security__icon svg { width: 22px; height: 22px; }
+.mx-security strong { display: block; font-size: var(--fs-md); }
+.mx-security p { font-size: var(--fs-sm); color: var(--ui-text-2); }
+.app-shell--master .mx-panel ol { padding-left: 1.2rem; font-size: var(--fs-sm); }
+.mx-confirm { max-width: 30rem; margin: 3rem auto 0; padding: 2rem 1.75rem 1.5rem; text-align: center; }
+.mx-confirm__icon { width: 52px; height: 52px; margin: 0 auto 1rem; border-radius: 14px; display: grid; place-items: center; background: var(--ui-accent-soft); color: var(--ui-accent); }
+.mx-confirm__icon svg { width: 24px; height: 24px; }
+.mx-confirm h1 { font-size: var(--fs-xl); font-weight: 680; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+.mx-confirm p { color: var(--ui-text-2); margin-bottom: 1.4rem; }
+.mx-confirm__actions { display: flex; justify-content: center; gap: 0.5rem; }
+.mx-confirm__actions .btn { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 8rem; justify-content: center; }

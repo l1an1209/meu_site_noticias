@@ -126,6 +126,19 @@ class MasterWebhooksView(MasterRequiredMixin, ListView):
         }
         for evento in ctx['eventos']:
             evento.assinatura_rel = mapa.get(evento.id_externo)
+        from django.db.models import Count
+        por_status = dict(
+            WebhookEvent.objects.values_list('status').annotate(n=Count('id')).values_list('status', 'n')
+        )
+        ctx['contagem'] = {
+            'total': sum(por_status.values()),
+            'processado': por_status.get(WebhookEvent.STATUS_PROCESSADO, 0),
+            'erro': por_status.get(WebhookEvent.STATUS_ERRO, 0),
+            'recebido': por_status.get(WebhookEvent.STATUS_RECEBIDO, 0),
+            'ignorado': por_status.get(WebhookEvent.STATUS_IGNORADO, 0),
+        }
+        ultimo = WebhookEvent.objects.order_by('-criado_em').first()
+        ctx['ultimo_evento'] = ultimo.criado_em if ultimo else None
         return ctx
 
 
@@ -224,4 +237,27 @@ class MasterAuditoriaView(MasterRequiredMixin, ListView):
             qs = qs.filter(
                 Q(acao__icontains=q) | Q(objeto__icontains=q) | Q(usuario__username__icontains=q)
             )
+        dias = self.PERIODOS.get(self.request.GET.get('periodo', ''))
+        if dias:
+            from datetime import timedelta
+            from django.utils import timezone
+            qs = qs.filter(criado_em__gte=timezone.now() - timedelta(days=dias))
         return qs
+
+    PERIODOS = {'24h': 1, '7d': 7, '30d': 30}
+
+    def get_context_data(self, **kwargs):
+        from datetime import timedelta
+        from django.utils import timezone
+
+        ctx = super().get_context_data(**kwargs)
+        agora = timezone.now()
+        ctx['periodo'] = self.request.GET.get('periodo', '') if self.request.GET.get('periodo', '') in self.PERIODOS else ''
+        ctx['contagem'] = {
+            'total': AuditLog.objects.count(),
+            'dia': AuditLog.objects.filter(criado_em__gte=agora - timedelta(days=1)).count(),
+            'semana': AuditLog.objects.filter(criado_em__gte=agora - timedelta(days=7)).count(),
+            'usuarios': AuditLog.objects.filter(criado_em__gte=agora - timedelta(days=7))
+            .exclude(usuario=None).values('usuario_id').distinct().count(),
+        }
+        return ctx

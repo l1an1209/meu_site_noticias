@@ -1,16 +1,39 @@
 {% extends "plataforma/app/base.html" %}
+{% load portal_extras %}
 {% block title %}Auditoria{% endblock %}
 {% block heading %}Auditoria{% endblock %}
 {% block subheading %}Plataforma · registro de ações administrativas{% endblock %}
 {% block content %}
-{% include "plataforma/master/_page_head.html" with icone="clipboard-list" secao="Plataforma" titulo="Auditoria" texto="Registro imutável das ações administrativas e de segurança, com usuário, objeto e portal afetado." %}
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="clipboard-list"></i> Plataforma</p>
+        <h1>Auditoria</h1>
+        <p>Registro imutável das ações administrativas e de segurança, com usuário, objeto e portal afetado.</p>
+    </div>
+    <div class="mx-head__actions">
+        <nav class="ui-segment" aria-label="Período">
+            <a href="{% query_string 1 periodo='' %}" class="{% if not periodo %}is-active{% endif %}">Tudo</a>
+            <a href="{% query_string 1 periodo='24h' %}" class="{% if periodo == '24h' %}is-active{% endif %}">24 h</a>
+            <a href="{% query_string 1 periodo='7d' %}" class="{% if periodo == '7d' %}is-active{% endif %}">7 dias</a>
+            <a href="{% query_string 1 periodo='30d' %}" class="{% if periodo == '30d' %}is-active{% endif %}">30 dias</a>
+        </nav>
+    </div>
+</header>
+
+<section class="mx-kpis mx-kpis--compact mx-kpis--4" aria-label="Resumo da auditoria">
+    <div class="mx-stat"><span>Últimas 24 h</span><strong>{{ contagem.dia }}</strong><small>registros</small></div>
+    <div class="mx-stat"><span>Últimos 7 dias</span><strong>{{ contagem.semana }}</strong><small>registros</small></div>
+    <div class="mx-stat"><span>Usuários ativos (7 dias)</span><strong>{{ contagem.usuarios }}</strong><small>com ações registradas</small></div>
+    <div class="mx-stat"><span>Total</span><strong>{{ contagem.total }}</strong><small>desde o início</small></div>
+</section>
 
 <form class="mx-filters" method="get" role="search">
+    {% if periodo %}<input type="hidden" name="periodo" value="{{ periodo }}">{% endif %}
     <label class="mx-filters__search"><i data-lucide="search"></i><span class="ui-sr">Filtrar registros</span>
         <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Ação, objeto ou usuário">
     </label>
     <button class="btn btn-ds-ghost"><i data-lucide="filter"></i> Filtrar</button>
-    {% if request.GET.q %}<a class="mx-filters__clear" href="{% url 'master_auditoria' %}">Limpar</a>{% endif %}
+    {% if request.GET.q or periodo %}<a class="mx-filters__clear" href="{% url 'master_auditoria' %}">Limpar</a>{% endif %}
     {% if paginator %}<span class="mx-filters__count">{{ paginator.count }} registro{{ paginator.count|pluralize }}</span>{% endif %}
 </form>
 

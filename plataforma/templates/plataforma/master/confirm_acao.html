@@ -2,12 +2,14 @@
 {% block title %}{{ titulo }}{% endblock %}
 {% block heading %}{{ titulo }}{% endblock %}
 {% block content %}
-<div class="ds-card p-4" style="max-width:560px">
-    <p class="mb-3">{{ mensagem }}</p>
-    <form method="post" action="{{ action }}" class="js-loading-form">
+<div class="mx-confirm ds-card">
+    <span class="mx-confirm__icon"><i data-lucide="circle-help"></i></span>
+    <h1>{{ titulo }}</h1>
+    <p>{{ mensagem }}</p>
+    <form method="post" action="{{ action }}" class="js-loading-form mx-confirm__actions">
         {% csrf_token %}
-        <button class="btn btn-contribuir" type="submit">Confirmar</button>
         <a class="btn btn-ds-ghost" href="{{ voltar|default:'javascript:history.back()' }}">Cancelar</a>
+        <button class="btn btn-contribuir" type="submit" autofocus><i data-lucide="check"></i> Confirmar</button>
     </form>
 </div>
 {% endblock %}

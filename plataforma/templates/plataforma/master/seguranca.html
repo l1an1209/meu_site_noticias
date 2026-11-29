@@ -3,15 +3,18 @@
 {% block heading %}Segurança da conta{% endblock %}
 {% block subheading %}Verificação em duas etapas do Master{% endblock %}
 {% block content %}
-<div class="page-head">
-    <div>
-        <h1>Verificação em duas etapas</h1>
-        <p>A conta Master controla todos os portais. Com o segundo fator, uma senha vazada não basta para entrar.</p>
-    </div>
-</div>
+{% include "plataforma/master/_page_head.html" with icone="shield-check" secao="Plataforma" titulo="Verificação em duas etapas" texto="A conta Master controla todos os portais. Com o segundo fator, uma senha vazada não basta para entrar." %}
 {% if erro %}<div class="alert alert-danger">{{ erro }}</div>{% endif %}
 
-<div class="ds-card p-4" style="max-width: 46rem">
+<div class="mx-security {% if fator and fator.ativo %}is-on{% else %}is-off{% endif %}">
+    <span class="mx-security__icon"><i data-lucide="{% if fator and fator.ativo %}shield-check{% else %}shield-alert{% endif %}"></i></span>
+    <div>
+        <strong>{% if fator and fator.ativo %}Sua conta está protegida{% else %}Proteção extra desligada{% endif %}</strong>
+        <p class="mb-0">{% if fator and fator.ativo %}Cada novo login pede o código do aplicativo autenticador.{% else %}Ative em menos de 2 minutos com Google Authenticator, Authy, 1Password ou Microsoft Authenticator.{% endif %}</p>
+    </div>
+</div>
+
+<div class="ds-card mx-panel" style="max-width: 46rem">
     {% if fator and fator.ativo %}
     <p class="mb-2"><span class="ds-badge ds-badge--ok">Ativa</span> desde {{ fator.ativado_em|date:"d/m/Y H:i" }}.</p>
     <p class="text-muted">O código do aplicativo é pedido a cada novo login desta conta.</p>
