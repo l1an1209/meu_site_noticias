@@ -17,7 +17,12 @@ class PaginaVendasView(CommercialAnalyticsMixin, TemplateView):
         ctx['plano_gratuito'] = Plano.objects.filter(ativo=True, codigo='gratuito').first()
         ctx['is_sales_page'] = True
         from plataforma.recursos import CATALOGO
+        from plataforma.services.vitrine import montar_vitrine
+        from plataforma.temas import TEMAS
         ctx['catalogo_recursos'] = CATALOGO
+        ctx['vitrine'] = montar_vitrine()
+        ctx['temas_livres'] = [t.nome for t in TEMAS if not t.premium]
+        ctx['temas_premium'] = [t.nome for t in TEMAS if t.premium]
         return ctx
 
 
@@ -76,6 +81,8 @@ class PaginaCheckoutPlanoView(CommercialAnalyticsMixin, DetailView):
         ctx = super().get_context_data(**kwargs)
         ctx['is_sales_page'] = True
         ctx['cta_plano'] = f'Começar com o {self.object.nome}'
+        from plataforma.services.vitrine import contexto_contratacao
+        ctx.update(contexto_contratacao(self.object))
         return ctx
 
 

@@ -1,45 +1,100 @@
-{% extends "plataforma/sales_base.html" %}
-{% block title %}{{ cta_plano }} — {{ plano.nome }}{% endblock %}
+{% extends "plataforma/comercial_base.html" %}
+{% load planos %}
+{% block title %}{{ cta_plano }} — PortalUP{% endblock %}
+{% block meta_description %}Contrate o plano {{ plano.nome }} do PortalUP. Confira o que está incluído e pague com segurança pela Kiwify.{% endblock %}
+{% block meta_extra %}<meta name="robots" content="noindex, follow">{% endblock %}
+{% block body_class %}pl-checkout-page{% endblock %}
+{% block nav_cta %}{% endblock %}
+
 {% block content %}
-<section class="py-4 py-lg-5" data-plano-codigo="{{ plano.codigo }}" data-plano-preco="{{ plano.preco_mensal }}">
-    <p class="sales-kicker mb-2">Contratação</p>
-    <h1 class="display-font h2 mb-2">{{ cta_plano }}</h1>
-    <p class="text-muted mb-4">Você escolheu o plano <strong>{{ plano.nome }}</strong>. O pagamento acontece na Kiwify com este plano — não é possível trocar nesta etapa.</p>
+<section class="pl-checkout" data-plano-codigo="{{ plano.codigo }}" data-plano-preco="{{ plano.preco_mensal }}" aria-labelledby="ck-titulo">
+    <div class="lp-wrap">
+        <ol class="pl-progress" aria-label="Etapas da contratação">
+            <li class="is-done"><span><i data-lucide="check"></i></span> Plano escolhido</li>
+            <li class="is-current" aria-current="step"><span>2</span> Revisar e pagar</li>
+            <li><span>3</span> Acesso por e-mail</li>
+        </ol>
 
-    <div class="ds-card p-4 p-lg-5 mx-auto" style="max-width:32rem">
-        {% if plano.codigo == 'profissional' %}
-        <p class="ds-badge ds-badge--brand mb-3">Recomendado</p>
-        {% endif %}
-        <h2 class="h4 mb-1">{{ plano.nome }}</h2>
-        <p class="price mb-3">R$ {{ plano.preco_mensal }}<span class="fs-6 text-muted fw-normal">/mês</span></p>
-        <p class="text-muted">{{ plano.descricao }}</p>
-        <ul class="small ps-3 mb-4">
-            {% for item in plano.lista_recursos %}
-            <li class="mb-1">{{ item }}</li>
-            {% endfor %}
-        </ul>
+        <div class="pl-checkout__grid">
+            <div class="pl-checkout__main">
+                <p class="lp-kicker">Contratação</p>
+                <h1 id="ck-titulo" class="lp-display pl-checkout__title">{{ cta_plano }}</h1>
+                <p class="pl-checkout__lead">Você escolheu o plano <strong>{{ plano.nome }}</strong>. O pagamento acontece na Kiwify com este plano — não é possível trocar nesta etapa.</p>
 
-        {% if plano.checkout_url %}
-        <a class="btn btn-contribuir btn-lg w-100"
-           data-checkout-plano="{{ plano.codigo }}"
-           data-pup-event="click_subscribe"
-           href="{{ plano.checkout_url }}"
-           rel="noopener noreferrer">Pagar o {{ plano.nome }} na Kiwify</a>
-        <p class="small text-muted mt-3 mb-0">Você será enviado ao checkout Kiwify deste plano. O portal só é criado depois do pagamento aprovado.</p>
-        {% else %}
-        <a class="btn btn-contribuir btn-lg w-100" data-checkout-plano="{{ plano.codigo }}" data-checkout-pendente="1"
-           href="{% url 'pagina_contato' %}?plano={{ plano.codigo|urlencode }}">Quero o {{ plano.nome }}: falar com a equipe</a>
-        <p class="small text-muted mt-3 mb-0">A contratação on-line deste plano abre em breve. Fale com a equipe e ativamos o seu portal no {{ plano.nome }}.</p>
-        {% if request.user.is_superuser %}
-        <p class="small mt-3 mb-0 p-2 rounded-3" style="background:#fff8eb;color:#8a3c06">
-            Só o Master vê este aviso: cadastre o <strong>checkout_url</strong> e os IDs Kiwify do plano <code>{{ plano.codigo }}</code> em Master → Planos.
-        </p>
-        {% endif %}
-        {% endif %}
+                <h2 class="pl-checkout__h2">O que você recebe</h2>
+                <ul class="pl-limits pl-limits--inline">
+                    <li><i data-lucide="users"></i><span>Até <strong>{{ plano.max_usuarios }}</strong> {{ plano.max_usuarios|pluralize:"pessoa,pessoas" }} na equipe</span></li>
+                    <li><i data-lucide="hard-drive"></i><span><strong>{{ plano.max_storage_mb|armazenamento }}</strong> de mídia</span></li>
+                    <li><i data-lucide="newspaper"></i><span>{% if plano.max_noticias_mes %}Até <strong>{{ plano.max_noticias_mes }}</strong> notícias por mês{% else %}Notícias <strong>sem limite</strong> por mês{% endif %}</span></li>
+                </ul>
+                <ul class="pl-includes">
+                    {% for recurso in incluidos %}
+                    <li><span class="pl-includes__ico"><i data-lucide="{{ recurso.icone }}"></i></span><div><strong>{{ recurso.nome }}</strong><p>{{ recurso.descricao }}</p></div></li>
+                    {% endfor %}
+                    <li><span class="pl-includes__ico"><i data-lucide="layout-dashboard"></i></span><div><strong>Tudo o que vem em todos os planos</strong><p>Painel de publicação com foto, vídeo e galeria, faixa de manchetes, SEO de cada portal e versão para celular.</p></div></li>
+                </ul>
+
+                {% if fora %}
+                <details class="pl-notin">
+                    <summary>Não incluído no {{ plano.nome }} ({{ fora|length }})</summary>
+                    <ul>
+                        {% for f in fora %}
+                        <li><span>{{ f.recurso.nome }}</span>{% if f.minimo and not f.minimo.e_gratuito %}<a href="{% url 'pagina_checkout_plano' f.minimo.codigo %}">no {{ f.minimo.nome }}</a>{% endif %}</li>
+                        {% endfor %}
+                    </ul>
+                </details>
+                {% endif %}
+
+                <h2 class="pl-checkout__h2">Depois do pagamento</h2>
+                <ol class="pl-after">
+                    <li><strong>A Kiwify confirma o pagamento.</strong> Os dados de pagamento ficam no checkout da Kiwify.</li>
+                    <li><strong>A plataforma cria o seu portal</strong> e o usuário administrador.</li>
+                    <li><strong>O acesso chega no e-mail usado na compra.</strong> No primeiro acesso, você define o nome e o endereço do portal.</li>
+                </ol>
+            </div>
+
+            <aside class="pl-summary" aria-label="Resumo do pedido">
+                <div class="pl-summary__card{% if plano.codigo == 'profissional' %} is-featured{% endif %}">
+                    {% if plano.codigo == 'profissional' %}<p class="pl-plan__flag"><i data-lucide="sparkles"></i> Recomendado</p>{% endif %}
+                    <p class="pl-summary__label">Resumo do pedido</p>
+                    <h2 class="pl-summary__plan">Plano {{ plano.nome }}</h2>
+                    {% if plano.descricao %}<p class="pl-summary__desc">{{ plano.descricao }}</p>{% endif %}
+                    <p class="pl-price">
+                        <span class="pl-sr">R$ {{ plano.preco_mensal }} por mês</span>
+                        <span aria-hidden="true"><span class="pl-price__cur">R$</span><strong>{{ reais }}</strong><span class="pl-price__cents">,{{ centavos }}</span><span class="pl-price__per">/mês</span></span>
+                    </p>
+                    <p class="pl-summary__billing">Assinatura mensal. Valor cobrado na Kiwify: R$ {{ plano.preco_mensal }}.</p>
+
+                    {% if plano.checkout_url %}
+                    <a class="lp-btn lp-btn--primary lp-btn--lg lp-btn--block"
+                       data-checkout-plano="{{ plano.codigo }}"
+                       data-pup-event="click_subscribe"
+                       href="{{ plano.checkout_url }}"
+                       rel="noopener noreferrer">Pagar o {{ plano.nome }} na Kiwify <i data-lucide="arrow-right"></i></a>
+                    <p class="pl-summary__secure"><i data-lucide="lock"></i> Você será enviado ao checkout Kiwify deste plano. O portal só é criado depois do pagamento aprovado.</p>
+                    {% else %}
+                    <a class="lp-btn lp-btn--primary lp-btn--lg lp-btn--block" data-checkout-plano="{{ plano.codigo }}" data-checkout-pendente="1"
+                       href="{% url 'pagina_contato' %}?plano={{ plano.codigo|urlencode }}">Quero o {{ plano.nome }}: falar com a equipe</a>
+                    <p class="pl-summary__secure"><i data-lucide="message-circle"></i> A contratação on-line deste plano abre em breve. Fale com a equipe e ativamos o seu portal no {{ plano.nome }}.</p>
+                    {% if request.user.is_superuser %}
+                    <p class="pl-summary__master">
+                        Só o Master vê este aviso: cadastre o <strong>checkout_url</strong> e os IDs Kiwify do plano <code>{{ plano.codigo }}</code> em Master → Planos.
+                    </p>
+                    {% endif %}
+                    {% endif %}
+                </div>
+
+                <div class="pl-summary__alt">
+                    <p>Prefere começar sem pagar? <a data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano=gratuito">Criar grátis</a></p>
+                    {% if outros_planos %}
+                    <p class="pl-summary__others">Outros planos:
+                        {% for o in outros_planos %}{% if not o.gratuito %}<a href="{% url 'pagina_checkout_plano' o.plano.codigo %}">{{ o.plano.nome }} (R$ {{ o.reais }},{{ o.centavos }})</a>{% endif %}{% endfor %}
+                    </p>
+                    {% endif %}
+                    <p><a href="{% url 'pagina_vendas' %}#comparar"><i data-lucide="arrow-left"></i> Voltar à comparação de planos</a></p>
+                </div>
+            </aside>
+        </div>
     </div>
-
-    <p class="text-center mt-4 mb-0">
-        <a href="{% url 'pagina_vendas' %}#planos" class="small">Voltar à comparação de planos</a>
-    </p>
 </section>
 {% endblock %}

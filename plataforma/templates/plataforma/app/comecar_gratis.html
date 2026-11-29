@@ -121,6 +121,12 @@
     var abrir = document.querySelector('[data-comecar-gratis]');
     var form = document.getElementById('comecar-form');
     if (!abrir || !form) return;
+    // Veio de "Criar grátis" em /comece/: o formulário já está aberto; leva direto a ele.
+    if (/[?&]plano=gratuito(&|$)/.test(window.location.search) && form.classList.contains('is-open')) {
+        form.scrollIntoView({ block: 'start' });
+        var primeiro = form.querySelector('input:not([type="hidden"]):not([type="checkbox"])');
+        if (primeiro) primeiro.focus({ preventScroll: true });
+    }
     abrir.addEventListener('click', function () {
         form.classList.add('is-open');
         var foco = form.querySelector('#{{ form.cidade.id_for_label }}') || form.querySelector('input:not([type="hidden"])');

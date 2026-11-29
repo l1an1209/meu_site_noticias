@@ -936,7 +936,10 @@ class AppComecarView(AppAccessMixin, FormView):
             'form': form,
             'planos': list(form.planos.values()),
             'tenant_base_domain': getattr(settings, 'TENANT_BASE_DOMAIN', 'portalnoticias.com.br'),
-            'mostrar_formulario': request.method == 'POST' or bool(form.errors),
+            # Quem já escolheu o Gratuito em /comece/ chega com o formulário aberto (uma etapa a menos).
+            'mostrar_formulario': (
+                request.method == 'POST' or bool(form.errors) or request.GET.get('plano') == 'gratuito'
+            ),
         })
 
     def _concluir_cadastro(self, request, form):

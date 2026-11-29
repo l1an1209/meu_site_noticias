@@ -1,130 +1,277 @@
-{% extends "plataforma/sales_base.html" %}
+{% extends "plataforma/comercial_base.html" %}
 {% load planos %}
-{% block title %}Planos — PortalUP{% endblock %}
+{% block title %}Planos e preços — PortalUP{% endblock %}
+{% block meta_description %}Compare os planos do PortalUP: Gratuito, sem cartão, e planos pagos com estatísticas, equipe, temas premium, publicidade e domínio próprio.{% endblock %}
+{% block meta_extra %}
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{% url 'pagina_vendas' %}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PortalUP">
+    <meta property="og:title" content="Planos e preços — PortalUP">
+    <meta property="og:description" content="Comece grátis e mude de plano quando a redação crescer.">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "PortalUP",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "offers": [{% for item in vitrine.itens %}
+            {"@type": "Offer", "name": "{{ item.plano.nome|escapejs }}", "price": "{{ item.reais }}.{{ item.centavos }}", "priceCurrency": "BRL"}{% if not forloop.last %},{% endif %}{% endfor %}
+        ]
+    }
+    </script>
+{% endblock %}
+
 {% block content %}
-<section class="sales-hero">
-    <p class="sales-kicker">Comece grátis</p>
-    <h1 class="display-font">Tenha seu próprio portal profissional.</h1>
-    <p class="lead">Crie seu portal de notícias gratuitamente. Publique, construa audiência e evolua para um plano pago quando quiser.</p>
-    <div class="home-hero__actions">
-        <a href="#planos" class="btn btn-contribuir btn-lg">COMEÇAR AGORA</a>
-        <a href="{% url 'entrar' %}" class="btn btn-ds-ghost btn-lg">ENTRAR</a>
+<!-- ===================================================== Hero -->
+<section class="pl-hero" aria-labelledby="pl-titulo">
+    <div class="lp-hero__bg" aria-hidden="true"></div>
+    <div class="lp-wrap pl-hero__inner">
+        <p class="lp-eyebrow"><span class="lp-eyebrow__dot" aria-hidden="true"></span> Planos e preços</p>
+        <h1 id="pl-titulo" class="lp-display">Tenha seu próprio portal profissional.</h1>
+        <p class="pl-hero__lead">Comece grátis e mude de plano quando a redação crescer. Os preços, limites e recursos abaixo são exatamente o que cada plano libera no seu portal.</p>
+        <ul class="lp-hero__facts pl-hero__facts">
+            <li><i data-lucide="check"></i> Plano gratuito sem cartão</li>
+            <li><i data-lucide="check"></i> Pagamento mensal pela Kiwify</li>
+            <li><i data-lucide="check"></i> Mudar de plano não apaga notícias</li>
+        </ul>
     </div>
 </section>
 
-<section class="row g-3 mb-5">
-    <div class="col-md-4"><div class="ds-card p-4 h-100"><h2 class="h5">Seu portal</h2><p class="text-muted mb-0">Nome, cores, logo e conteúdos só da sua marca.</p></div></div>
-    <div class="col-md-4"><div class="ds-card p-4 h-100"><h2 class="h5">Painel para administrar</h2><p class="text-muted mb-0">Publique notícias, organize categorias, mídia, equipe e anúncios.</p></div></div>
-    <div class="col-md-4"><div class="ds-card p-4 h-100"><h2 class="h5">Assinatura mensal</h2><p class="text-muted mb-0">Você assina a plataforma. O portal é criado depois do pagamento confirmado.</p></div></div>
-</section>
+<!-- ===================================================== Planos -->
+<section class="pl-plans-section" id="planos" aria-labelledby="pl-planos-titulo">
+    <div class="lp-wrap">
+        <h2 id="pl-planos-titulo" class="pl-sr">Planos</h2>
+        <div class="pl-plans">
+            {% for item in vitrine.itens %}
+            {% with plano=item.plano %}
+            <article class="pl-plan{% if item.destaque %} pl-plan--featured{% endif %}{% if item.gratuito %} pl-plan--free{% endif %}" id="plano-{{ plano.codigo }}" aria-labelledby="nome-{{ plano.codigo }}">
+                {% if item.destaque %}<p class="pl-plan__flag"><i data-lucide="sparkles"></i> Recomendado</p>{% endif %}
+                <h3 class="pl-plan__name" id="nome-{{ plano.codigo }}">{{ plano.nome }}</h3>
+                {% if plano.descricao %}<p class="pl-plan__desc">{{ plano.descricao }}</p>{% endif %}
 
-<section class="mb-5">
-    <h2 class="display-font h3 text-center mb-4">Como funciona</h2>
-    <div class="row g-3">
-        <div class="col-md-3"><div class="ds-card p-4 h-100"><p class="ds-badge mb-2">01</p><h3 class="h5">Escolha o plano</h3><p class="text-muted mb-0">Compare os planos mensais cadastrados na plataforma.</p></div></div>
-        <div class="col-md-3"><div class="ds-card p-4 h-100"><p class="ds-badge mb-2">02</p><h3 class="h5">Assine</h3><p class="text-muted mb-0">Conclua o pagamento mensal do plano escolhido.</p></div></div>
-        <div class="col-md-3"><div class="ds-card p-4 h-100"><p class="ds-badge mb-2">03</p><h3 class="h5">Configure</h3><p class="text-muted mb-0">No primeiro acesso, defina o nome e o endereço do seu portal.</p></div></div>
-        <div class="col-md-3"><div class="ds-card p-4 h-100"><p class="ds-badge mb-2">04</p><h3 class="h5">Publique</h3><p class="text-muted mb-0">Use o painel para administrar e publicar.</p></div></div>
-    </div>
-</section>
+                <p class="pl-price">
+                    <span class="pl-sr">R$ {{ plano.preco_mensal }} por mês</span>
+                    <span aria-hidden="true"><span class="pl-price__cur">R$</span><strong>{{ item.reais }}</strong>{% if not item.gratuito %}<span class="pl-price__cents">,{{ item.centavos }}</span>{% endif %}<span class="pl-price__per">/mês</span></span>
+                </p>
 
-<section id="planos" class="mb-5">
-    <h2 class="display-font h3 text-center mb-2">Planos</h2>
-    <p class="text-center text-muted mb-4">Valores mensais e recursos exatamente como estão cadastrados hoje.</p>
-    <div class="row g-3">
-        {% if plano_gratuito %}
-        <div class="col-md-4">
-            <div class="ds-card plan-card">
-                <h3 class="h5">{{ plano_gratuito.nome }}</h3>
-                <p class="price mb-1">R$ 0<span class="fs-6 text-muted fw-normal">/mês</span></p>
-                <p class="text-muted">{{ plano_gratuito.descricao }}</p>
-                <ul class="small flex-grow-1 ps-3">
-                    {% for item in plano_gratuito.lista_recursos %}
-                    <li class="mb-1">{{ item }}</li>
-                    {% endfor %}
-                </ul>
-                <a class="btn btn-contribuir w-100" href="{% url 'app_comecar' %}">Criar grátis</a>
-            </div>
-        </div>
-        {% endif %}
-        {% for plano in planos_venda %}
-        <div class="col-md-4">
-            <div class="ds-card plan-card {% if plano.codigo == 'profissional' %}plan-card--featured{% endif %}">
-                {% if plano.codigo == 'profissional' %}
-                <p class="ds-badge ds-badge--brand mb-2">Recomendado</p>
+                {% if item.gratuito %}
+                <a class="lp-btn lp-btn--outline lp-btn--block lp-btn--lg" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano=gratuito">Criar grátis</a>
+                <p class="pl-plan__micro"><i data-lucide="credit-card"></i> Sem cartão de crédito</p>
+                {% else %}
+                <a class="lp-btn {% if item.destaque %}lp-btn--primary{% else %}pl-btn--dark{% endif %} lp-btn--block lp-btn--lg" data-plano="{{ plano.codigo }}" data-pup-event="click_plan" href="{% url 'pagina_checkout_plano' plano.codigo %}">Começar com o {{ plano.nome }}</a>
+                <p class="pl-plan__micro">{% if item.tem_checkout %}<i data-lucide="shield-check"></i> Pagamento seguro pela Kiwify{% else %}<i data-lucide="message-circle"></i> Contratação com a nossa equipe{% endif %}</p>
                 {% endif %}
-                <h3 class="h5">{{ plano.nome }}</h3>
-                <p class="price mb-1">R$ {{ plano.preco_mensal }}<span class="fs-6 text-muted fw-normal">/mês</span></p>
-                <p class="text-muted">{{ plano.descricao }}</p>
-                <ul class="small flex-grow-1 ps-3">
-                    {% for item in plano.lista_recursos %}
-                    <li class="mb-1">{{ item }}</li>
+
+                <ul class="pl-limits" aria-label="Limites do {{ plano.nome }}">
+                    <li><i data-lucide="users"></i><span>Até <strong>{{ item.limites.usuarios }}</strong> {{ item.limites.usuarios|pluralize:"pessoa,pessoas" }} na equipe</span></li>
+                    <li><i data-lucide="hard-drive"></i><span><strong>{{ item.limites.storage_mb|armazenamento }}</strong> de mídia</span></li>
+                    <li><i data-lucide="newspaper"></i><span>{% if item.limites.noticias_mes %}Até <strong>{{ item.limites.noticias_mes }}</strong> notícias por mês{% else %}Notícias <strong>sem limite</strong> por mês{% endif %}</span></li>
+                </ul>
+
+                {% if item.herda_de %}
+                <p class="pl-plan__inherit">Tudo do {{ item.herda_de.nome }}, mais:</p>
+                {% elif item.gratuito %}
+                <p class="pl-plan__inherit">Para publicar desde o primeiro dia:</p>
+                {% else %}
+                <p class="pl-plan__inherit">Inclui:</p>
+                {% endif %}
+                <ul class="pl-points">
+                    {% if item.gratuito and not item.novos %}
+                    <li><i data-lucide="check"></i><span>Painel com foto, vídeo e galeria</span></li>
+                    <li><i data-lucide="check"></i><span>Faixa de manchetes ao vivo</span></li>
+                    <li><i data-lucide="check"></i><span>Layouts {{ temas_livres|join:" e " }}</span></li>
+                    <li><i data-lucide="check"></i><span>SEO de cada portal e versão para celular</span></li>
+                    {% endif %}
+                    {% for recurso in item.novos %}
+                    <li><i data-lucide="{{ recurso.icone }}"></i><span>{{ recurso.nome }}</span></li>
+                    {% empty %}{% if not item.gratuito %}<li class="pl-points__none"><span>Os mesmos recursos do plano anterior.</span></li>{% endif %}
                     {% endfor %}
                 </ul>
-                <a class="btn btn-contribuir w-100"
-                   data-plano="{{ plano.codigo }}"
-                   data-pup-event="click_plan"
-                   href="{% url 'pagina_checkout_plano' plano.codigo %}">Começar com o {{ plano.nome }}</a>
-            </div>
+
+                {% if 'remover_marca' not in item.recursos %}
+                <p class="pl-plan__note"><i data-lucide="info"></i> Rodapé com o selo “Feito com PortalUP”.</p>
+                {% endif %}
+            </article>
+            {% endwith %}
+            {% empty %}
+            <p class="lp-caption lp-caption--center">Planos serão publicados em breve.</p>
+            {% endfor %}
         </div>
-        {% empty %}
-        <p class="text-center text-muted">Planos serão publicados em breve.</p>
-        {% endfor %}
+        <p class="pl-plans__foot"><a href="#comparar">Comparar todos os recursos <i data-lucide="arrow-down"></i></a></p>
     </div>
 </section>
 
-<section class="mb-5">
-    <h2 class="display-font h4 mb-3">Comparação</h2>
-    <div class="ds-card overflow-auto">
-        <table class="table mb-0 cmp-table">
-            <thead>
-                <tr>
-                    <th>Recurso</th>
-                    {% for plano in planos_venda %}<th>{{ plano.nome }}</th>{% endfor %}
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Preço mensal</td>
-                    {% for plano in planos_venda %}<td>R$ {{ plano.preco_mensal }}</td>{% endfor %}
-                </tr>
-                <tr>
-                    <td>Usuários da equipe</td>
-                    {% for plano in planos_venda %}<td>{{ plano.max_usuarios }}</td>{% endfor %}
-                </tr>
-                <tr>
-                    <td>Armazenamento de mídia</td>
-                    {% for plano in planos_venda %}<td>{{ plano.max_storage_mb|armazenamento }}</td>{% endfor %}
-                </tr>
-                <tr>
-                    <td>Notícias por mês</td>
-                    {% for plano in planos_venda %}<td>{{ plano.max_noticias_mes|default:"Ilimitadas" }}</td>{% endfor %}
-                </tr>
-                <tr>
-                    <td>Painel de notícias, fotos e vídeos</td>
-                    {% for plano in planos_venda %}<td><i class="fas fa-check cmp-yes" aria-label="Incluído"></i></td>{% endfor %}
-                </tr>
-                {% for recurso in catalogo_recursos %}
-                <tr>
-                    <td title="{{ recurso.descricao }}">{{ recurso.nome }}</td>
-                    {% for plano in planos_venda %}{% tem_no_plano plano recurso.codigo as incluso %}<td>{% if incluso %}<i class="fas fa-check cmp-yes" aria-label="Incluído"></i>{% else %}<span class="cmp-no" aria-label="Não incluído">—</span>{% endif %}</td>{% endfor %}
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<!-- ===================================================== Comparação -->
+{% if vitrine.itens %}
+<section class="lp-section pl-compare-section" id="comparar" aria-labelledby="pl-comparar-titulo">
+    <div class="lp-wrap">
+        <header class="lp-head lp-head--center">
+            <p class="lp-kicker">Comparação</p>
+            <h2 id="pl-comparar-titulo" class="lp-display lp-h2">O que cada plano libera</h2>
+            <p class="lp-head__sub">Cada marcação abaixo corresponde ao acesso real no painel e no site do portal.</p>
+        </header>
+
+        <div class="pl-pick" role="group" aria-label="Plano exibido na tabela" data-pl-pick hidden>
+            {% for item in vitrine.itens %}
+            <button type="button" data-col="{{ forloop.counter }}" aria-pressed="{% if item.destaque %}true{% else %}false{% endif %}">{{ item.plano.nome }}</button>
+            {% endfor %}
+        </div>
+
+        <div class="pl-compare" data-pl-compare>
+            <table>
+                <caption class="pl-sr">Recursos e limites por plano</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" class="pl-compare__corner">Recurso</th>
+                        {% for item in vitrine.itens %}
+                        <th scope="col" data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>
+                            <span class="pl-compare__plan">{{ item.plano.nome }}</span>
+                            <span class="pl-compare__price">{% if item.gratuito %}Grátis{% else %}R$ {{ item.reais }},{{ item.centavos }}<small>/mês</small>{% endif %}</span>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="pl-compare__group"><th scope="rowgroup" colspan="{{ vitrine.itens|length|add:1 }}">Limites</th></tr>
+                    <tr>
+                        <th scope="row">Pessoas na equipe</th>
+                        {% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>{{ item.limites.usuarios }}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Armazenamento de mídia</th>
+                        {% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>{{ item.limites.storage_mb|armazenamento }}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Notícias por mês</th>
+                        {% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>{{ item.limites.noticias_mes|default:"Sem limite" }}</td>{% endfor %}
+                    </tr>
+                </tbody>
+                <tbody>
+                    <tr class="pl-compare__group"><th scope="rowgroup" colspan="{{ vitrine.itens|length|add:1 }}">Em todos os planos</th></tr>
+                    <tr><th scope="row">Painel de publicação com foto, vídeo e galeria</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}><i data-lucide="check" class="lp-yes" aria-label="Incluído"></i></td>{% endfor %}</tr>
+                    <tr><th scope="row">Faixa de manchetes ao vivo</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}><i data-lucide="check" class="lp-yes" aria-label="Incluído"></i></td>{% endfor %}</tr>
+                    <tr><th scope="row">Layouts {{ temas_livres|join:" e " }}</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}><i data-lucide="check" class="lp-yes" aria-label="Incluído"></i></td>{% endfor %}</tr>
+                    <tr><th scope="row">SEO de cada portal (sitemap e dados estruturados)</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}><i data-lucide="check" class="lp-yes" aria-label="Incluído"></i></td>{% endfor %}</tr>
+                    <tr><th scope="row">Site e painel prontos para celular</th>{% for item in vitrine.itens %}<td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}><i data-lucide="check" class="lp-yes" aria-label="Incluído"></i></td>{% endfor %}</tr>
+                </tbody>
+                <tbody>
+                    <tr class="pl-compare__group"><th scope="rowgroup" colspan="{{ vitrine.itens|length|add:1 }}">Recursos por plano</th></tr>
+                    {% for linha in vitrine.linhas %}
+                    <tr>
+                        <th scope="row">
+                            <span class="pl-feat">{{ linha.recurso.nome }}{% if linha.exclusivo %} <span class="pl-tag pl-tag--gold">Exclusivo do {{ linha.minimo.nome }}</span>{% elif linha.minimo and not linha.celulas.0.ok %} <span class="pl-tag">A partir do {{ linha.minimo.nome }}</span>{% endif %}</span>
+                            <small>{{ linha.recurso.descricao }}</small>
+                        </th>
+                        {% for celula in linha.celulas %}<td data-col="{{ forloop.counter }}"{% if celula.item.destaque %} class="is-featured"{% endif %}>{% if celula.ok %}<i data-lucide="check" class="lp-yes" aria-label="Incluído"></i>{% else %}<span class="lp-no" aria-label="Não incluído">—</span>{% endif %}</td>{% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row"><span class="pl-sr">Contratar</span></th>
+                        {% for item in vitrine.itens %}
+                        <td data-col="{{ forloop.counter }}"{% if item.destaque %} class="is-featured"{% endif %}>
+                            {% if item.gratuito %}
+                            <a class="lp-btn lp-btn--outline lp-btn--block" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano=gratuito">Criar grátis</a>
+                            {% else %}
+                            <a class="lp-btn {% if item.destaque %}lp-btn--primary{% else %}lp-btn--outline{% endif %} lp-btn--block" data-plano="{{ item.plano.codigo }}" data-pup-event="click_plan" href="{% url 'pagina_checkout_plano' item.plano.codigo %}">Escolher {{ item.plano.nome }}</a>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% if temas_premium %}<p class="lp-caption lp-caption--center">Temas premium: layouts {{ temas_premium|join:", " }}.</p>{% endif %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ===================================================== Como contratar -->
+<section class="lp-section lp-section--tint" id="como-contratar" aria-labelledby="pl-como-titulo">
+    <div class="lp-wrap">
+        <header class="lp-head lp-head--center">
+            <p class="lp-kicker">Como contratar</p>
+            <h2 id="pl-como-titulo" class="lp-display lp-h2">Poucos passos, sem surpresa.</h2>
+        </header>
+        <div class="pl-paths">
+            <article class="pl-path">
+                <p class="pl-path__tag">Plano gratuito</p>
+                <h3>Portal no ar na hora</h3>
+                <ol class="pl-path__steps">
+                    <li><span>1</span><div><strong>Crie sua conta</strong><p>Nome, e-mail e senha. Sem cartão.</p></div></li>
+                    <li><span>2</span><div><strong>Defina o portal</strong><p>Cidade, nome e endereço dentro da plataforma.</p></div></li>
+                    <li><span>3</span><div><strong>Publique</strong><p>Você entra direto no painel do portal criado.</p></div></li>
+                </ol>
+                <a class="lp-btn lp-btn--outline lp-btn--block" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano=gratuito">Criar grátis</a>
+            </article>
+            <article class="pl-path pl-path--paid">
+                <p class="pl-path__tag">Planos pagos</p>
+                <h3>Pagamento pela Kiwify</h3>
+                <ol class="pl-path__steps">
+                    <li><span>1</span><div><strong>Escolha o plano</strong><p>Confira o resumo do que ele inclui antes de pagar.</p></div></li>
+                    <li><span>2</span><div><strong>Pague na Kiwify</strong><p>Os dados de pagamento ficam no checkout da Kiwify.</p></div></li>
+                    <li><span>3</span><div><strong>Receba o acesso</strong><p>Com o pagamento confirmado, criamos o portal e o usuário administrador e enviamos o acesso ao e-mail da compra.</p></div></li>
+                </ol>
+                <a class="lp-btn lp-btn--light lp-btn--block" href="#planos">Escolher um plano</a>
+            </article>
+        </div>
     </div>
 </section>
 
-<section class="mb-5">
-    <h2 class="display-font h4 mb-3">Perguntas frequentes</h2>
-    <div class="ds-card p-4 faq-item"><strong>O que acontece depois do pagamento?</strong><p class="mb-0 text-muted">A plataforma cria o seu portal, o usuário administrador e envia o acesso por e-mail.</p></div>
-    <div class="ds-card p-4 faq-item"><strong>Meu portal fica misturado com outros clientes?</strong><p class="mb-0 text-muted">Não. Notícias, mídia, equipe e identidade pertencem só ao seu portal.</p></div>
-    <div class="ds-card p-4 faq-item"><strong>Já sou cliente?</strong><p class="mb-0 text-muted">Use Entrar no topo para acessar a área administrativa.</p></div>
+<!-- ===================================================== Dúvidas -->
+<section class="lp-section" id="duvidas" aria-labelledby="pl-faq-titulo">
+    <div class="lp-wrap lp-faq">
+        <header class="lp-head">
+            <p class="lp-kicker">Dúvidas</p>
+            <h2 id="pl-faq-titulo" class="lp-display lp-h2">Antes de escolher</h2>
+        </header>
+        <div class="lp-faq__list">
+            <details open>
+                <summary>O plano gratuito pede cartão?</summary>
+                <p>Não. O portal gratuito é criado na hora, no endereço dentro da plataforma. Ele pode exibir publicidade da PortalUP e mostra o selo “Feito com PortalUP” no rodapé.</p>
+            </details>
+            <details>
+                <summary>O que acontece depois do pagamento?</summary>
+                <p>Com o pagamento aprovado na Kiwify, a plataforma cria o seu portal e o usuário administrador e envia o acesso para o e-mail usado na compra.</p>
+            </details>
+            <details>
+                <summary>Posso começar no gratuito e mudar depois?</summary>
+                <p>Sim. No painel do portal, a página Meu plano mostra os planos e leva ao checkout. Mudar de plano não apaga notícias, fotos nem a equipe.</p>
+            </details>
+            <details>
+                <summary>E se eu atingir um limite do plano?</summary>
+                <p>Nada é apagado. O painel avisa e bloqueia só o que passa do limite: novas pessoas na equipe, novos envios de mídia ou novas notícias no mês. Você pode liberar espaço ou mudar de plano.</p>
+            </details>
+            <details>
+                <summary>Se eu cancelar, perco o conteúdo?</summary>
+                <p>Não. Cancelar não apaga o conteúdo. Recursos do plano deixam de ficar disponíveis, e um layout premium volta a um layout incluído em todos os planos.</p>
+            </details>
+            {% if vitrine.minimos.dominio_proprio %}
+            <details>
+                <summary>Posso usar o meu próprio domínio?</summary>
+                <p>Sim, a partir do plano {{ vitrine.minimos.dominio_proprio.nome }}. Nos demais, o portal fica no endereço da plataforma.</p>
+            </details>
+            {% endif %}
+            <details>
+                <summary>Os dados do meu portal ficam separados?</summary>
+                <p>Sim. Notícias, mídia, equipe e audiência pertencem só ao seu portal, separados dos demais portais da plataforma.</p>
+            </details>
+        </div>
+        <p class="pl-faq__more">Ainda com dúvida? <a href="{% url 'pagina_contato' %}">Fale com a equipe</a> ou escreva para <a href="mailto:Lup4357@gmail.com">Lup4357@gmail.com</a>.</p>
+    </div>
 </section>
 
-<section class="sales-cta">
-    <h2 class="display-font h3 mb-3">Pronto para começar?</h2>
-    <p class="mb-4 opacity-75">Escolha um plano e assine a plataforma.</p>
-    <a href="#planos" class="btn btn-contribuir btn-lg">Escolher um plano</a>
+<!-- ===================================================== CTA final -->
+<section class="lp-final" aria-labelledby="pl-final-titulo">
+    <div class="lp-wrap lp-final__inner">
+        <h2 id="pl-final-titulo" class="lp-display">Comece hoje, cresça no seu ritmo.</h2>
+        <p>Crie o portal grátis agora e mude de plano quando precisar.</p>
+        <div class="lp-hero__cta lp-hero__cta--center">
+            <a class="lp-btn lp-btn--primary lp-btn--lg" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano=gratuito">Criar meu portal grátis</a>
+            <a class="lp-btn lp-btn--light lp-btn--lg" href="#planos">Ver os planos</a>
+        </div>
+    </div>
 </section>
 {% endblock %}

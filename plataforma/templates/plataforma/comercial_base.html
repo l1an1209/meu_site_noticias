@@ -1,0 +1,92 @@
+{% load static static_v %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{% block title %}Planos — PortalUP{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Compare os planos do PortalUP e crie o seu portal de notícias.{% endblock %}">
+    {% block meta_extra %}{% endblock %}
+    <meta name="theme-color" content="#0b1220">
+    {% include "noticias/partials/portalup_favicon.html" %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Source+Serif+4:opsz,wght@8..60,600..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static_v 'css/landing.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/planos.css' %}">
+    {% include "noticias/partials/meta_pixel.html" %}
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="lp pl {% block body_class %}{% endblock %}">
+<a class="lp-skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="lp-nav" data-lp-nav>
+    <div class="lp-wrap lp-nav__inner">
+        <a class="lp-logo" href="{% url 'index' %}" aria-label="PortalUP, página inicial">
+            <span class="lp-logo__mark" aria-hidden="true">UP</span><span>PortalUP</span>
+        </a>
+        <nav class="lp-nav__links" aria-label="Principal">
+            {% block nav_links %}
+            <a href="{% url 'index' %}">Início</a>
+            <a href="{% url 'pagina_vendas' %}#planos">Planos</a>
+            <a href="{% url 'pagina_vendas' %}#comparar">Comparar</a>
+            <a href="{% url 'pagina_vendas' %}#duvidas">Dúvidas</a>
+            {% endblock %}
+        </nav>
+        <div class="lp-nav__actions">
+            <a class="lp-btn lp-btn--ghost lp-nav__entrar" href="{% url 'entrar' %}">Entrar</a>
+            {% block nav_cta %}<a class="lp-btn lp-btn--primary" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano=gratuito">Criar grátis</a>{% endblock %}
+            <button class="lp-nav__toggle" type="button" aria-expanded="false" aria-controls="lpMenu" aria-label="Abrir menu" data-lp-toggle>
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+    <nav class="lp-menu" id="lpMenu" aria-label="Menu" hidden>
+        <a href="{% url 'index' %}">Início</a>
+        <a href="{% url 'pagina_vendas' %}#planos">Planos</a>
+        <a href="{% url 'pagina_vendas' %}#comparar">Comparar</a>
+        <a href="{% url 'pagina_vendas' %}#duvidas">Dúvidas</a>
+        <a href="{% url 'entrar' %}">Entrar</a>
+    </nav>
+</header>
+
+<main id="conteudo">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="lp-footer">
+    <div class="lp-wrap lp-footer__grid">
+        <div>
+            <a class="lp-logo lp-logo--light" href="{% url 'index' %}"><span class="lp-logo__mark" aria-hidden="true">UP</span><span>PortalUP</span></a>
+            <p class="lp-footer__about">Plataforma para criar e administrar portais de notícias com a sua marca.</p>
+            <p class="lp-footer__label">Contato</p>
+            <a href="mailto:Lup4357@gmail.com">Lup4357@gmail.com</a>
+        </div>
+        <nav aria-label="Produto">
+            <p class="lp-footer__label">Produto</p>
+            <a href="{% url 'index' %}#temas">Temas</a>
+            <a href="{% url 'index' %}#painel">Painel</a>
+            <a href="{% url 'index' %}#recursos">Recursos</a>
+            <a href="{% url 'pagina_vendas' %}">Planos</a>
+        </nav>
+        <nav aria-label="Acesso">
+            <p class="lp-footer__label">Acesso</p>
+            <a href="{% url 'entrar' %}">Entrar</a>
+            <a href="{% url 'app_comecar' %}?plano=gratuito" data-pup-event="click_subscribe">Criar meu portal</a>
+        </nav>
+        <nav aria-label="Institucional">
+            <p class="lp-footer__label">Institucional</p>
+            <a href="{% url 'pagina_privacidade' %}">Política de Privacidade</a>
+            <a href="{% url 'pagina_termos' %}">Termos de Uso</a>
+            <a href="{% url 'pagina_contato' %}">Contato</a>
+        </nav>
+    </div>
+    <div class="lp-wrap lp-footer__copy">© {% now "Y" %} PortalUP. Todos os direitos reservados.</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+<script src="{% static_v 'js/landing.js' %}" defer></script>
+<script src="{% static_v 'js/planos.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
+{% include "plataforma/partials/saas_analytics.html" %}
+</body>
+</html>
