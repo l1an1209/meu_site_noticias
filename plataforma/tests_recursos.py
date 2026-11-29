@@ -325,7 +325,7 @@ class TemasTests(BaseRecursos):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'temas premium')
         portal.refresh_from_db()
-        self.assertEqual(portal.tema, 'classico')
+        self.assertEqual(portal.tema, 'regional')  # segue o padrão; o premium foi recusado
 
     def test_pro_ativa_tema_premium_e_site_usa(self):
         portal = self.novo_portal('tema-pro', 'profissional')
@@ -385,3 +385,22 @@ class VendasTests(BaseRecursos):
         self.client.force_login(master)
         resp = self.client.get(reverse('pagina_checkout_plano', args=['premium']), HTTP_HOST='localhost')
         self.assertContains(resp, 'checkout_url')
+
+
+@override_settings(**CONFIG)
+class TemaRegionalTests(BaseRecursos):
+    def test_regional_liberado_no_gratuito_e_padrao_de_portal_novo(self):
+        from plataforma.temas import pode_usar_tema, tema_efetivo
+        portal = self.novo_portal('reg-gratis', 'gratuito')
+        self.assertEqual(portal.tema, 'regional')
+        self.assertTrue(pode_usar_tema(portal, 'regional'))
+        self.assertEqual(tema_efetivo(portal), 'regional')
+        html = self.client.get('/', **self.host(portal)).content.decode()
+        self.assertIn('class="tema-regional', html)
+
+    def test_aviso_de_premium_aparece_para_quem_nao_tem(self):
+        portal = self.novo_portal('reg-aviso', 'gratuito')
+        self.client.force_login(self.dono(portal))
+        resp = self.client.get(reverse('app_aparencia'), **self.host(portal))
+        self.assertContains(resp, 'Temas premium')
+        self.assertContains(resp, 'tema-thumb--regional')

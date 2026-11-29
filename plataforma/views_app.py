@@ -826,6 +826,7 @@ class AppAparenciaView(AppPortalFormMixin, UpdateView):
             {'tema': t, 'liberado': pode_usar_tema(self.request.portal, t.codigo), 'atual': t.codigo == atual}
             for t in TEMAS
         ]
+        ctx['temas_premium_liberado'] = pode_usar_tema(self.request.portal, 'editorial')
         return ctx
 
     def form_valid(self, form):

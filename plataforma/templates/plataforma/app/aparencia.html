@@ -108,7 +108,7 @@
                 {% endfor %}
             </div>
             {% for erro in form.tema.errors %}<div class="idt-field__error mb-2">{{ erro }}</div>{% endfor %}
-            {% if not temas.1.liberado %}
+            {% if not temas_premium_liberado %}
             <a class="plan-hint mb-3" href="{% url 'app_assinatura' %}#planos">
                 <i data-lucide="layout-template"></i>
                 <span><strong>Temas premium</strong> Editorial, Revista e Ágil estão disponíveis a partir do plano Pro.</span>

@@ -213,7 +213,7 @@ class Portal(models.Model):
     )
     tema = models.CharField(
         max_length=24,
-        default='classico',
+        default='regional',
         blank=True,
         help_text='Layout da página inicial pública. Temas premium dependem do plano.',
     )

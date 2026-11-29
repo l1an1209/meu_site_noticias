@@ -11,6 +11,7 @@ class Tema:
 
 
 TEMAS = (
+    Tema('regional', 'Regional', 'Portal de notícias regional: destaque dividido em texto e foto, manchetes em linha, cards com editoria e mais lidas numeradas.', False),
     Tema('classico', 'Clássico', 'Manchete em destaque, grade de notícias e barra lateral. Equilibrado e familiar.', False),
     Tema('editorial', 'Editorial', 'Tipografia de jornal, manchete ampla e colunas por editoria. Visual de grande redação.', True),
     Tema('revista', 'Revista', 'Imagens grandes, cartões amplos e leitura visual. Ideal para cultura, turismo e lifestyle.', True),

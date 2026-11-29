@@ -29,6 +29,7 @@
         <a href="{% url 'detalhe' destaque.id %}" class="mosaic-hero__item">
             <img src="{% noticia_capa destaque %}" alt="{{ destaque.titulo }}" loading="lazy">
             <div class="mosaic-hero__item-body">
+                {% if destaque.categoria %}<span class="mosaic-hero__item-cat">{{ destaque.categoria.nome }}</span>{% endif %}
                 <span class="mosaic-hero__item-date">{{ destaque.data_publicacao|date:"d/m/Y" }}</span>
                 <h3 class="mosaic-hero__item-title">{{ destaque.titulo|truncatechars:72 }}</h3>
             </div>
