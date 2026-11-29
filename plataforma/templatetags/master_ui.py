@@ -32,6 +32,36 @@ def milhar(valor):
 
 
 @register.filter
+def paginas_elididas(page_obj):
+    """Números de página com reticências: 1 … 4 5 [6] 7 8 … 20."""
+    try:
+        return list(page_obj.paginator.get_elided_page_range(page_obj.number, on_each_side=2, on_ends=1))
+    except Exception:
+        return []
+
+
+@register.filter
+def iniciais(nome):
+    """'Portal Mato Grosso' -> 'MG' (ignora palavras genéricas)."""
+    ignorar = {'portal', 'noticias', 'notícias', 'de', 'do', 'da', 'dos', 'das', 'e', 'jornal'}
+    palavras = [p for p in str(nome or '').replace('-', ' ').split() if p.lower() not in ignorar]
+    if not palavras:
+        palavras = str(nome or '?').split() or ['?']
+    if len(palavras) == 1:
+        return palavras[0][:2].upper()
+    return (palavras[0][0] + palavras[1][0]).upper()
+
+
+@register.filter
+def tom(valor, n=8):
+    """Índice de cor estável (0..n-1) para avatares."""
+    try:
+        return int(valor) % int(n)
+    except (TypeError, ValueError):
+        return sum(map(ord, str(valor))) % int(n)
+
+
+@register.filter
 def pct_de(parte, total):
     try:
         return round(int(parte) / int(total) * 100) if int(total) else 0

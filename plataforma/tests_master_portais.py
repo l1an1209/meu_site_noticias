@@ -1,0 +1,87 @@
+"""Master → Portais: indicadores, filtros, ordenação, visualizações e paginação."""
+from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from noticias.models import Noticia
+from plataforma.models import Cliente, Membership, Plano, Portal
+from plataforma.templatetags.master_ui import iniciais, tom
+
+HOST = {'HTTP_HOST': 'localhost'}
+
+
+class MasterPortaisTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.master = User.objects.create_superuser('mp_master', 'mp@test.local', 'senha-forte-mp1')
+        self.comum = User.objects.create_user('mp_comum', 'mc@test.local', 'senha-forte-mp2')
+        self.pro = Plano.objects.create(codigo='mp-pro', nome='MP Pro', preco_mensal=Decimal('49.90'))
+        self.cli = Cliente.objects.create(nome='Cli MP', email='cli@mp.test')
+        self.a = Portal.objects.create(nome='MP Alfa', slug='mp-alfa', cidade='Vilhena', estado='RO', plano=self.pro, cliente=self.cli)
+        self.b = Portal.objects.create(nome='MP Beta', slug='mp-beta', cidade='Rio Branco', estado='AC', status=Portal.STATUS_INATIVO)
+        self.c = Portal.objects.create(nome='MP Gama', slug='mp-gama', cidade='Cacoal', estado='RO', status=Portal.STATUS_BLOQUEADO)
+        for i in range(3):
+            Noticia.all_objects.create(portal=self.b, titulo=f'MP {i}', conteudo='x', publicada=True)
+        Membership.objects.create(usuario=self.comum, portal=self.a)
+        self.client.force_login(self.master)
+
+    def get(self, **params):
+        return self.client.get(reverse('master_portais'), params, **HOST)
+
+    def test_indicadores_por_status(self):
+        resp = self.get()
+        c = resp.context['contagem']
+        self.assertEqual(c['total'], Portal.objects.count())
+        self.assertEqual(c['inativo'], Portal.objects.filter(status='inativo').count())
+        self.assertEqual(c['bloqueado'], Portal.objects.filter(status='bloqueado').count())
+        self.assertContains(resp, 'Total de portais')
+        self.assertContains(resp, 'Bloqueados')
+
+    def test_filtros_status_plano_estado_e_busca(self):
+        nomes = lambda r: {p.nome for p in r.context['portais']}
+        self.assertEqual(nomes(self.get(status='bloqueado')) & {'MP Alfa', 'MP Beta', 'MP Gama'}, {'MP Gama'})
+        self.assertEqual(nomes(self.get(plano=self.pro.pk)), {'MP Alfa'})
+        self.assertIn('MP Beta', nomes(self.get(plano='sem')))
+        self.assertNotIn('MP Alfa', nomes(self.get(plano='sem')))
+        self.assertEqual(nomes(self.get(estado='AC', q='MP')), {'MP Beta'})
+        self.assertEqual(nomes(self.get(q='cacoal')) & {'MP Alfa', 'MP Gama'}, {'MP Gama'})
+        self.assertEqual(self.get(plano='abc').status_code, 200)  # valor inválido não quebra
+
+    def test_ordenacao(self):
+        lista = [p.nome for p in self.get(q='MP', ordem='noticias').context['portais']]
+        self.assertEqual(lista[0], 'MP Beta')
+        self.assertEqual(self.get(ordem='hackeado').context['ordem'], 'nome')
+
+    def test_tabela_e_cartoes_com_atalhos(self):
+        for vista in ('', 'cards'):
+            with self.subTest(vista=vista):
+                resp = self.get(vista=vista, q='MP Alfa')
+                self.assertContains(resp, reverse('master_portal', args=[self.a.pk]))
+                self.assertContains(resp, reverse('master_cliente', args=[self.cli.pk]))
+                self.assertContains(resp, 'Abrir site')
+                self.assertContains(resp, 'Abrir painel')
+                self.assertContains(resp, 'MP Pro')
+        self.assertContains(self.get(vista='cards'), 'mx-portal-card')
+
+    def test_paginacao_preserva_filtros(self):
+        for i in range(25):
+            Portal.objects.create(nome=f'MP Lote {i:02d}', slug=f'mp-lote-{i}', cidade='Ji-Paraná', estado='RO')
+        resp = self.get(estado='RO', vista='cards')
+        self.assertTrue(resp.context['is_paginated'])
+        self.assertContains(resp, 'page=2')
+        self.assertContains(resp, 'estado=RO')
+        self.assertEqual(self.get(estado='RO', page=2).status_code, 200)
+
+    def test_somente_master(self):
+        self.client.force_login(self.comum)
+        self.assertEqual(self.get().status_code, 403)
+        self.client.logout()
+        self.assertEqual(self.get().status_code, 302)
+
+    def test_iniciais_e_tom(self):
+        self.assertEqual(iniciais('Portal Mato Grosso'), 'MG')
+        self.assertEqual(iniciais('Notícias Ji-Paraná'), 'JP')
+        self.assertEqual(iniciais('Portal'), 'PO')
+        self.assertIn(tom(13), range(8))

@@ -506,7 +506,133 @@ a.mx-result:hover { background: var(--ui-surface-2); color: var(--ui-text); }
 .mx-result span { color: var(--ui-muted); }
 .mx-result .ms-auto svg { width: 14px; height: 14px; }
 
+/* ------------------------------------------------------------ 9. Portais (lista) e componentes reutilizáveis */
+.mx-kpis--status { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 1rem; }
+.mx-kpi.is-current { border-color: var(--ui-accent); box-shadow: 0 0 0 3px var(--ui-accent-ring); }
+.mx-kpi--ok .mx-kpi__label svg { color: var(--ui-success); }
+.mx-kpi--muted .mx-kpi__label svg { color: var(--ui-faint); }
+.mx-kpi--danger .mx-kpi__label svg { color: var(--ui-danger); }
+.mx-kpi--danger .mx-kpi__value { color: var(--ui-text); }
+.mx-kpi__meter { width: 56px; height: 4px; display: inline-block; vertical-align: middle; }
+.mx-kpi__meter > i { background: var(--ui-success); }
+
+/* Avatar do portal: iniciais com cor estável por portal */
+.mx-av {
+    width: 36px; height: 36px; flex-shrink: 0;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em;
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.mx-av--0 { background: linear-gradient(140deg, #14b8a6, #0f766e); }
+.mx-av--1 { background: linear-gradient(140deg, #38bdf8, #0369a1); }
+.mx-av--2 { background: linear-gradient(140deg, #a78bfa, #6d28d9); }
+.mx-av--3 { background: linear-gradient(140deg, #fbbf24, #b45309); }
+.mx-av--4 { background: linear-gradient(140deg, #fb7185, #be123c); }
+.mx-av--5 { background: linear-gradient(140deg, #4ade80, #15803d); }
+.mx-av--6 { background: linear-gradient(140deg, #94a3b8, #334155); }
+.mx-av--7 { background: linear-gradient(140deg, #f472b6, #a21caf); }
+.mx-portal-id { display: flex; align-items: center; gap: 0.7rem; min-width: 12rem; }
+.mx-portal-id > div { min-width: 0; }
+
+.mx-place { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.mx-uf {
+    display: inline-block;
+    padding: 0.05rem 0.38rem;
+    border-radius: 5px;
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: var(--ui-surface-3);
+    color: var(--ui-text-2);
+    border: 1px solid var(--ui-border);
+}
+.mx-plan {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: var(--r-pill);
+    font-size: var(--fs-xs); font-weight: 600;
+    background: var(--ui-surface-3); color: var(--ui-muted);
+    white-space: nowrap;
+}
+.mx-plan--pago { background: var(--ui-accent-soft); color: var(--ui-accent); }
+.mx-plan--pago::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.mx-plan--gratis { background: var(--ui-surface-3); color: var(--ui-text-2); }
+
+.mx-row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.25rem; white-space: nowrap; }
+.mx-row-actions .btn { display: inline-flex; align-items: center; gap: 0.25rem; }
+.mx-icon-only { padding-inline: 0.45rem; }
+.mx-icon-only svg { width: 15px; height: 15px; }
+.mx-filters__uf { min-width: 10.5rem !important; }
+
+/* Cartões de portal */
+.mx-portal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0.85rem; }
+.mx-portal-grid__empty { grid-column: 1 / -1; }
+.mx-portal-card {
+    display: flex; flex-direction: column; gap: 0.75rem;
+    padding: 1rem 1.05rem;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-xs);
+    transition: border-color var(--dur-1) var(--ease), box-shadow var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+}
+.mx-portal-card:hover { border-color: var(--ui-border-strong); box-shadow: var(--sh-md); transform: translateY(-1px); }
+.mx-portal-card header { display: flex; align-items: center; gap: 0.7rem; }
+.mx-portal-card__id { min-width: 0; flex: 1; display: grid; }
+.mx-portal-card__name { font-weight: 650; color: var(--ui-text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-portal-card__name:hover { color: var(--ui-accent); }
+.mx-portal-card__slug { font-size: var(--fs-xs); color: var(--ui-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-portal-card__place, .mx-portal-card__client { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: var(--fs-sm); color: var(--ui-text-2); min-width: 0; }
+.mx-portal-card__client { color: var(--ui-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-portal-card__client a { color: var(--ui-text-2); text-decoration: none; overflow: hidden; text-overflow: ellipsis; }
+.mx-portal-card__client a:hover { color: var(--ui-accent); }
+.mx-portal-card__place svg, .mx-portal-card__client svg { width: 14px; height: 14px; color: var(--ui-faint); flex-shrink: 0; }
+.mx-portal-card__stats { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 0.5rem; margin: 0; padding: 0.65rem 0; border-block: 1px solid var(--ui-border); }
+.mx-portal-card__stats dt { font-size: var(--fs-2xs); font-weight: 600; color: var(--ui-faint); text-transform: uppercase; letter-spacing: 0.05em; }
+.mx-portal-card__stats dd { margin: 0.15rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.mx-portal-card footer { display: flex; align-items: center; gap: 0.4rem; margin-top: auto; }
+.mx-portal-card footer .btn { display: inline-flex; align-items: center; gap: 0.3rem; }
+.mx-portal-card footer .btn svg { width: 14px; height: 14px; }
+.mx-portal-card footer .btn-quiet { margin-left: auto; }
+
+.mx-head .ui-segment a { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+/* Paginação numerada */
+.mx-pager__info b { color: var(--ui-text); font-weight: 650; font-variant-numeric: tabular-nums; }
+.mx-pager__pages { display: inline-flex; align-items: center; gap: 0.2rem; }
+.mx-pager__num {
+    min-width: 32px; height: 32px; padding: 0 0.4rem;
+    display: inline-grid; place-items: center;
+    border-radius: var(--r-md);
+    color: var(--ui-text-2); font-weight: 550; font-variant-numeric: tabular-nums;
+    text-decoration: none;
+}
+a.mx-pager__num:hover { background: var(--ui-surface-3); color: var(--ui-text); }
+.mx-pager__num.is-current { background: var(--ui-text); color: var(--ui-bg); }
+.mx-pager__gap { color: var(--ui-faint); padding: 0 0.2rem; }
+.mx-pager__page { display: none; }
+
 /* ------------------------------------------------------------ Responsivo */
+@media (max-width: 1199px) {
+    .mx-portal-table .table th:nth-child(3), .mx-portal-table .table td:nth-child(3) { display: none; }
+}
+@media (max-width: 991px) {
+    .mx-kpis--status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+    .mx-portal-table .table td:nth-child(3) { display: block; }
+    .mx-portal-table tr { display: grid !important; grid-template-columns: 1fr 1fr; column-gap: 0.75rem; }
+    .mx-portal-table td[data-label="Portal"], .mx-portal-table td.text-end:last-child { grid-column: 1 / -1; }
+    .mx-portal-table td[data-label="Portal"]::before { display: none !important; }
+    .mx-portal-table td.text-end:last-child .mx-row-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+    .mx-portal-table td[data-label].text-end { text-align: left !important; }
+    .mx-pager__pages { display: none; }
+    .mx-pager__page { display: inline; }
+    .mx-head .ui-segment[aria-label="Visualização"] { width: auto; }
+    .mx-head .ui-segment[aria-label="Visualização"] a { flex: 0 0 auto; }
+}
 @media (max-width: 1399px) {
     .mx-kpis--compact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
@@ -537,4 +663,21 @@ a.mx-result:hover { background: var(--ui-surface-2); color: var(--ui-text); }
 @media (prefers-reduced-motion: reduce) {
     .mx-kpi, .mx-stat { transition: none; }
     a.mx-kpi:hover, a.mx-stat:hover { transform: none; }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) { .mx-hide-md { display: none; } .mx-portal-table .table th:nth-child(7), .mx-portal-table .table td:nth-child(7) { display: none; } }
+/* Portais: entre 768 e 991px a tabela vira linhas-cartão em 3 colunas (evita rolagem lateral) */
+@media (min-width: 768px) and (max-width: 991px) {
+    .mx-portal-table { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+    .mx-portal-table table thead { display: none; }
+    .mx-portal-table table, .mx-portal-table tbody { display: block; width: 100%; }
+    .mx-portal-table tr { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem 1rem; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--r-lg); padding: 0.85rem 1rem; margin-bottom: 0.6rem; box-shadow: var(--sh-xs); }
+    .mx-portal-table .table > :not(caption) > * > * { border: 0; padding: 0 !important; background: transparent !important; }
+    .mx-portal-table td { display: block !important; text-align: left !important; }
+    .mx-portal-table td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-2xs); color: var(--ui-faint); font-weight: 600; }
+    .mx-portal-table td[data-label="Portal"]::before { display: none; }
+    .mx-portal-table td[data-label="Portal"] { grid-column: 1 / 3; }
+    .mx-portal-table td.text-end:last-child { grid-column: 3; grid-row: 1; align-self: center; }
+    .mx-portal-table td:nth-child(7) { display: block !important; }
+    .mx-hide-md { display: inline; }
 }

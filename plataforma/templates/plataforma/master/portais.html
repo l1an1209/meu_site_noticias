@@ -1,5 +1,5 @@
 {% extends "plataforma/app/base.html" %}
-{% load urls_portal portal_extras %}
+{% load urls_portal portal_extras master_ui %}
 {% block title %}Portais{% endblock %}
 {% block heading %}Portais{% endblock %}
 {% block subheading %}Negócio · todos os portais da plataforma{% endblock %}
@@ -11,20 +11,43 @@
         <p>Todos os portais da plataforma. Abra um portal para mudar plano, status, domínio, publicidade ou recursos extras.</p>
     </div>
     <div class="mx-head__actions">
+        <nav class="ui-segment" aria-label="Visualização">
+            <a href="{% query_string vista='' %}" class="{% if request.GET.vista != 'cards' %}is-active{% endif %}" title="Tabela"><i data-lucide="rows-3" class="mx-ic-xs"></i> Tabela</a>
+            <a href="{% query_string vista='cards' %}" class="{% if request.GET.vista == 'cards' %}is-active{% endif %}" title="Cartões"><i data-lucide="layout-grid" class="mx-ic-xs"></i> Cartões</a>
+        </nav>
         <a class="btn btn-ds-ghost btn-sm" href="{% url 'master_rede_nova' %}"><i data-lucide="send"></i> Publicar na rede</a>
     </div>
 </header>
 
-<nav class="mx-chips" aria-label="Filtrar por status">
-    <a class="mx-chip{% if not request.GET.status %} is-active{% endif %}" href="{% query_string 1 status='' %}">Todos</a>
-    <a class="mx-chip{% if request.GET.status == 'ativo' %} is-active{% endif %}" href="{% query_string 1 status='ativo' %}">Ativos</a>
-    <a class="mx-chip{% if request.GET.status == 'inativo' %} is-active{% endif %}" href="{% query_string 1 status='inativo' %}">Inativos</a>
-    <a class="mx-chip{% if request.GET.status == 'bloqueado' %} is-active{% endif %}" href="{% query_string 1 status='bloqueado' %}">Bloqueados</a>
-</nav>
+{# ---------------------------------------------------- Indicadores (clicáveis = filtro rápido) #}
+<section class="mx-kpis mx-kpis--status" aria-label="Portais por status">
+    <a class="mx-kpi{% if not request.GET.status %} is-current{% endif %}" href="{% query_string 1 status='' %}">
+        <span class="mx-kpi__label"><i data-lucide="newspaper"></i> Total de portais</span>
+        <strong class="mx-kpi__value">{{ contagem.total|milhar }}</strong>
+        <span class="mx-kpi__meta">em toda a plataforma</span>
+    </a>
+    <a class="mx-kpi mx-kpi--ok{% if request.GET.status == 'ativo' %} is-current{% endif %}" href="{% query_string 1 status='ativo' %}">
+        <span class="mx-kpi__label"><i data-lucide="circle-check"></i> Ativos</span>
+        <strong class="mx-kpi__value">{{ contagem.ativo|milhar }}</strong>
+        <span class="mx-kpi__meta"><span class="meter mx-kpi__meter"><i style="width: {{ contagem.ativo|pct_de:contagem.total }}%"></i></span>{{ contagem.ativo|pct_de:contagem.total }}% do total</span>
+    </a>
+    <a class="mx-kpi mx-kpi--muted{% if request.GET.status == 'inativo' %} is-current{% endif %}" href="{% query_string 1 status='inativo' %}">
+        <span class="mx-kpi__label"><i data-lucide="circle-pause"></i> Inativos</span>
+        <strong class="mx-kpi__value">{{ contagem.inativo|milhar }}</strong>
+        <span class="mx-kpi__meta">fora do ar, conteúdo preservado</span>
+    </a>
+    <a class="mx-kpi mx-kpi--danger{% if request.GET.status == 'bloqueado' %} is-current{% endif %}" href="{% query_string 1 status='bloqueado' %}">
+        <span class="mx-kpi__label"><i data-lucide="ban"></i> Bloqueados</span>
+        <strong class="mx-kpi__value">{{ contagem.bloqueado|milhar }}</strong>
+        <span class="mx-kpi__meta">{% if contagem.bloqueado %}revise pagamento ou contrato{% else %}nenhum bloqueio{% endif %}</span>
+    </a>
+</section>
 
+{# ---------------------------------------------------- Busca e filtros #}
 <form class="mx-filters" method="get" role="search">
+    {% if request.GET.vista %}<input type="hidden" name="vista" value="{{ request.GET.vista }}">{% endif %}
     <label class="mx-filters__search"><i data-lucide="search"></i><span class="ui-sr">Buscar portal</span>
-        <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar portal…">
+        <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar portal…" title="Nome, slug ou cidade">
     </label>
     <select name="status" class="form-select" aria-label="Status" onchange="this.form.submit()">
         <option value="">Todos os status</option>
@@ -32,37 +55,101 @@
         <option value="inativo" {% if request.GET.status == 'inativo' %}selected{% endif %}>Inativo</option>
         <option value="bloqueado" {% if request.GET.status == 'bloqueado' %}selected{% endif %}>Bloqueado</option>
     </select>
+    <select name="plano" class="form-select" aria-label="Plano" onchange="this.form.submit()">
+        <option value="">Todos os planos</option>
+        {% for pl in planos_filtro %}<option value="{{ pl.pk }}" {% if request.GET.plano == pl.pk|stringformat:"s" %}selected{% endif %}>{{ pl.nome }}</option>{% endfor %}
+        <option value="sem" {% if request.GET.plano == 'sem' %}selected{% endif %}>Sem plano</option>
+    </select>
+    <select name="estado" class="form-select mx-filters__uf" aria-label="Estado" onchange="this.form.submit()">
+        <option value="">Todos os estados</option>
+        {% for uf in estados_filtro %}<option value="{{ uf }}" {% if request.GET.estado == uf %}selected{% endif %}>{{ uf }}</option>{% endfor %}
+    </select>
+    <select name="ordem" class="form-select" aria-label="Ordenar por" onchange="this.form.submit()">
+        <option value="nome" {% if ordem == 'nome' %}selected{% endif %}>Ordem: nome</option>
+        <option value="recentes" {% if ordem == 'recentes' %}selected{% endif %}>Mais recentes</option>
+        <option value="noticias" {% if ordem == 'noticias' %}selected{% endif %}>Mais notícias</option>
+        <option value="estado" {% if ordem == 'estado' %}selected{% endif %}>Estado e cidade</option>
+    </select>
     <button class="btn btn-ds-ghost" type="submit"><i data-lucide="filter"></i> Filtrar</button>
-    {% if request.GET.q or request.GET.status %}<a class="mx-filters__clear" href="{% url 'master_portais' %}">Limpar</a>{% endif %}
+    {% if filtrando %}<a class="mx-filters__clear" href="{% url 'master_portais' %}{% if request.GET.vista %}?vista={{ request.GET.vista }}{% endif %}">Limpar</a>{% endif %}
     {% if paginator %}<span class="mx-filters__count">{{ paginator.count }} porta{{ paginator.count|pluralize:"l,is" }}</span>{% endif %}
 </form>
 
-<div class="app-table-wrap">
+{% if request.GET.vista == 'cards' %}
+{# ---------------------------------------------------- Visualização em cartões #}
+<div class="mx-portal-grid">
+    {% for p in portais %}
+    <article class="mx-portal-card">
+        <header>
+            <span class="mx-av mx-av--{{ p.pk|tom }}" aria-hidden="true">{{ p.nome|iniciais }}</span>
+            <div class="mx-portal-card__id">
+                <a class="mx-portal-card__name" href="{% url 'master_portal' p.pk %}">{{ p.nome }}</a>
+                <span class="mx-portal-card__slug">{{ p.slug }}</span>
+            </div>
+            {% if p.status == 'ativo' %}<span class="ds-badge ds-badge--ok">{{ p.get_status_display }}</span>
+            {% elif p.status == 'bloqueado' %}<span class="ds-badge ds-badge--danger">{{ p.get_status_display }}</span>
+            {% else %}<span class="ds-badge ds-badge--muted">{{ p.get_status_display }}</span>{% endif %}
+        </header>
+        <p class="mx-portal-card__place"><i data-lucide="map-pin"></i> {{ p.cidade }}{% if p.estado %} <span class="mx-uf">{{ p.estado }}</span>{% endif %}</p>
+        <dl class="mx-portal-card__stats">
+            <div><dt>Plano</dt><dd>{% if p.plano %}<span class="mx-plan mx-plan--{% if p.plano.preco_mensal %}pago{% else %}gratis{% endif %}">{{ p.plano.nome }}</span>{% else %}<span class="mx-plan">—</span>{% endif %}</dd></div>
+            <div><dt>Notícias</dt><dd>{{ p.n_noticias|milhar }}</dd></div>
+            <div><dt>Equipe</dt><dd>{{ p.n_membros }}</dd></div>
+        </dl>
+        <p class="mx-portal-card__client"><i data-lucide="user"></i>
+            {% if p.cliente %}<a href="{% url 'master_cliente' p.cliente.pk %}">{{ p.cliente.email }}</a>{% else %}{{ p.cliente_email|default:p.cliente_nome|default:"Sem cliente vinculado" }}{% endif %}
+        </p>
+        <footer>
+            <a class="btn btn-sm btn-contribuir" href="{% url 'master_portal' p.pk %}"><i data-lucide="settings-2"></i> Gerenciar</a>
+            <a class="btn btn-sm btn-ds-ghost" href="{% portal_site_url p %}" target="_blank" rel="noopener noreferrer">Abrir site <i data-lucide="arrow-up-right" class="mx-ic-xs"></i></a>
+            <a class="btn btn-sm btn-quiet" href="{% portal_painel_url p %}" target="_blank" rel="noopener noreferrer" title="Abrir o painel deste portal"><i data-lucide="layout-dashboard"></i><span class="ui-sr">Abrir painel</span></a>
+        </footer>
+    </article>
+    {% empty %}
+    <div class="ds-card empty-state mx-portal-grid__empty"><i data-lucide="newspaper"></i><p class="empty-title">Nenhum portal</p>{% if filtrando %}<p>Nenhum resultado para este filtro. <a href="{% url 'master_portais' %}?vista=cards">Limpar filtros</a></p>{% endif %}</div>
+    {% endfor %}
+</div>
+{% else %}
+{# ---------------------------------------------------- Visualização em tabela #}
+<div class="app-table-wrap mx-portal-table">
 <table class="table align-middle">
-    <thead><tr><th>Portal</th><th>Cliente</th><th>Status</th><th>Plano</th><th class="text-end">Notícias</th><th class="text-end">Equipe</th><th></th></tr></thead>
+    <thead><tr><th>Portal</th><th>Localização</th><th>Cliente</th><th>Status</th><th>Plano</th><th class="text-end">Notícias</th><th class="text-end">Equipe</th><th class="text-end">Ações</th></tr></thead>
     <tbody>
     {% for p in portais %}
     <tr>
-        <td data-label="Portal"><a class="mx-table__title" href="{% url 'master_portal' p.pk %}">{{ p.nome }}</a><div class="small text-muted">{{ p.slug }} · {{ p.cidade }}{% if p.estado %}/{{ p.estado }}{% endif %}</div></td>
-        <td data-label="Cliente" class="mx-truncate">{{ p.cliente.email|default:p.cliente_email|default:"—" }}</td>
+        <td data-label="Portal">
+            <div class="mx-portal-id">
+                <span class="mx-av mx-av--{{ p.pk|tom }}" aria-hidden="true">{{ p.nome|iniciais }}</span>
+                <div>
+                    <a class="mx-table__title" href="{% url 'master_portal' p.pk %}">{{ p.nome }}</a>
+                    <div class="small text-muted">{{ p.slug }}</div>
+                </div>
+            </div>
+        </td>
+        <td data-label="Localização"><span class="mx-place">{{ p.cidade }}{% if p.estado %} <span class="mx-uf">{{ p.estado }}</span>{% endif %}</span></td>
+        <td data-label="Cliente" class="mx-truncate">{% if p.cliente %}<a href="{% url 'master_cliente' p.cliente.pk %}">{{ p.cliente.email }}</a>{% else %}<span class="text-muted">{{ p.cliente_email|default:p.cliente_nome|default:"—" }}</span>{% endif %}</td>
         <td data-label="Status">
             {% if p.status == 'ativo' %}<span class="ds-badge ds-badge--ok">{{ p.get_status_display }}</span>
             {% elif p.status == 'bloqueado' %}<span class="ds-badge ds-badge--danger">{{ p.get_status_display }}</span>
             {% else %}<span class="ds-badge ds-badge--muted">{{ p.get_status_display }}</span>{% endif %}
         </td>
-        <td data-label="Plano">{{ p.plano.nome|default:"—" }}</td>
-        <td data-label="Notícias" class="text-end tabular">{{ p.n_noticias }}</td>
+        <td data-label="Plano">{% if p.plano %}<span class="mx-plan mx-plan--{% if p.plano.preco_mensal %}pago{% else %}gratis{% endif %}">{{ p.plano.nome }}</span>{% else %}<span class="mx-plan">—</span>{% endif %}</td>
+        <td data-label="Notícias" class="text-end tabular">{{ p.n_noticias|milhar }}</td>
         <td data-label="Equipe" class="text-end tabular">{{ p.n_membros }}</td>
         <td class="text-end">
-            <a class="btn btn-sm btn-ds-ghost" href="{% url 'master_portal' p.pk %}">Gerenciar</a>
-            <a class="btn btn-sm btn-quiet" href="{% portal_site_url p %}" target="_blank" rel="noopener noreferrer" title="Abrir site em nova aba">Abrir site <i data-lucide="arrow-up-right" class="mx-ic-xs"></i></a>
+            <div class="mx-row-actions">
+                <a class="btn btn-sm btn-ds-ghost" href="{% url 'master_portal' p.pk %}">Gerenciar</a>
+                <a class="btn btn-sm btn-quiet" href="{% portal_site_url p %}" target="_blank" rel="noopener noreferrer" title="Abrir site em nova aba"><span class="mx-hide-md">Abrir site </span><i data-lucide="arrow-up-right" class="mx-ic-xs"></i></a>
+                <a class="btn btn-sm btn-quiet mx-icon-only" href="{% portal_painel_url p %}" target="_blank" rel="noopener noreferrer" title="Abrir o painel deste portal"><i data-lucide="layout-dashboard"></i><span class="ui-sr">Abrir painel</span></a>
+            </div>
         </td>
     </tr>
     {% empty %}
-    <tr><td colspan="7"><div class="empty-state my-3"><i data-lucide="newspaper"></i><p class="empty-title">Nenhum portal</p>{% if request.GET.q or request.GET.status %}<p>Nenhum resultado para este filtro. <a href="{% url 'master_portais' %}">Limpar filtros</a></p>{% endif %}</div></td></tr>
+    <tr><td colspan="8"><div class="empty-state my-3"><i data-lucide="newspaper"></i><p class="empty-title">Nenhum portal</p>{% if filtrando %}<p>Nenhum resultado para este filtro. <a href="{% url 'master_portais' %}">Limpar filtros</a></p>{% endif %}</div></td></tr>
     {% endfor %}
     </tbody>
 </table>
 </div>
+{% endif %}
 {% include "plataforma/master/_paginacao.html" %}
 {% endblock %}

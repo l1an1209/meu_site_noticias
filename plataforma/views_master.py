@@ -100,7 +100,46 @@ class MasterPortaisView(MasterRequiredMixin, ListView):
         status = self.request.GET.get('status')
         if status:
             qs = qs.filter(status=status)
-        return qs.order_by('nome', 'id')
+        plano = self.request.GET.get('plano', '').strip()
+        if plano == 'sem':
+            qs = qs.filter(plano__isnull=True)
+        elif plano.isdigit():
+            qs = qs.filter(plano_id=int(plano))
+        estado = self.request.GET.get('estado', '').strip()
+        if estado:
+            qs = qs.filter(estado__iexact=estado)
+        ordem = self.ORDENS.get(self.request.GET.get('ordem', ''), ('nome', 'id'))
+        return qs.order_by(*ordem)
+
+    ORDENS = {
+        'nome': ('nome', 'id'),
+        'recentes': ('-criado_em', '-id'),
+        'noticias': ('-n_noticias', 'nome'),
+        'estado': ('estado', 'cidade', 'nome'),
+    }
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        por_status = dict(
+            Portal.objects.values_list('status').annotate(n=Count('id')).values_list('status', 'n')
+        )
+        g = self.request.GET
+        ctx.update({
+            'contagem': {
+                'total': sum(por_status.values()),
+                'ativo': por_status.get(Portal.STATUS_ATIVO, 0),
+                'inativo': por_status.get(Portal.STATUS_INATIVO, 0),
+                'bloqueado': por_status.get(Portal.STATUS_BLOQUEADO, 0),
+            },
+            'planos_filtro': Plano.objects.order_by('preco_mensal', 'nome'),
+            'estados_filtro': (
+                Portal.objects.exclude(estado='').values_list('estado', flat=True)
+                .distinct().order_by('estado')
+            ),
+            'ordem': g.get('ordem', '') if g.get('ordem', '') in self.ORDENS else 'nome',
+            'filtrando': any(g.get(k) for k in ('q', 'status', 'plano', 'estado')),
+        })
+        return ctx
 
 
 class MasterPortalDetailView(MasterRequiredMixin, DetailView):
