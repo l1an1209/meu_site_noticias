@@ -87,6 +87,37 @@ class ComercialKiwifyTests(MockResendMixin, TestCase):
         self.assertEqual(sub.cliente.email, 'joao@campinas.test')
         self.assertEqual(sub.plano_id, portal.plano_id)
 
+    def test_outro_produto_da_conta_nao_cria_nada_nem_duplicado(self):
+        Plano.objects.filter(codigo='basico').update(
+            kiwify_product_id='prod-portalup-start', kiwify_plan_id='plan-portalup-start',
+        )
+        antes = (Cliente.objects.count(), User.objects.count(), Portal.objects.count(), Assinatura.objects.count())
+        emails = len(self.resend_payloads)
+        p = _payload_aprovado(order_id='ord-ebook', email='leitor@ebook.test', sub_id='sub-ebook')
+        p['Product']['product_id'] = 'prod-planilha'
+        p['Subscription']['plan']['id'] = 'plan-planilha'
+        for _ in range(2):  # 2ª entrega da mesma notificação = duplicada
+            resp = self._post(p)
+            self.assertEqual(resp.status_code, 200, resp.content)
+        self.assertTrue(resp.json().get('duplicado'))
+        depois = (Cliente.objects.count(), User.objects.count(), Portal.objects.count(), Assinatura.objects.count())
+        self.assertEqual(antes, depois)
+        self.assertEqual(len(self.resend_payloads), emails)
+        evento = WebhookEvent.objects.get(id_externo='ord-ebook')
+        self.assertEqual(evento.status, WebhookEvent.STATUS_IGNORADO)
+        # Cancelamento/reembolso de outro produto também não toca em nada.
+        c = dict(p, webhook_event_type='subscription_canceled', order_id='ord-ebook-c')
+        c['signature'] = assinatura_kiwify('ord-ebook-c', SECRET)
+        self.assertTrue(self._post(c).json().get('ignorado'))
+        self.assertEqual(antes, (Cliente.objects.count(), User.objects.count(), Portal.objects.count(), Assinatura.objects.count()))
+        # O produto do PortalUP continua criando o portal normalmente.
+        ok = _payload_aprovado(order_id='ord-up', email='dono@up.test', sub_id='sub-up')
+        ok['Product']['product_id'] = 'prod-portalup-start'
+        ok['Subscription']['plan']['id'] = 'plan-portalup-start'
+        resp = self._post(ok)
+        self.assertEqual(resp.json().get('classe'), 'aprovado')
+        self.assertEqual(Portal.objects.get(cliente__email='dono@up.test').plano.codigo, 'basico')
+
     def test_webhook_duplicado_nao_duplica(self):
         p = _payload_aprovado()
         self.assertEqual(self._post(p).status_code, 200)
