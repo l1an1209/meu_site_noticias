@@ -34,6 +34,56 @@ def icone(nome, classe='au-ico'):
     )
 
 
+@register.simple_tag(takes_context=True)
+def portal_da_tela(context):
+    """Portal cuja marca a tela de acesso assume.
+
+    Só o login (`entrar`) dentro de um portal leva a marca dele: é a porta da
+    redação daquele portal. Cadastro, conta e senha são da plataforma (a conta
+    vale para todos os portais) e continuam com a identidade PortalUP.
+    """
+    request = context.get('request')
+    if request is None or getattr(request, 'portal_from_compat_fallback', False):
+        return None
+    match = getattr(request, 'resolver_match', None)
+    if not match or match.url_name != 'entrar':
+        return None
+    return getattr(request, 'portal', None)
+
+
+@register.simple_tag(takes_context=True)
+def manchetes_login(context, portal=None, limite=3):
+    """Manchetes reais para a lateral do login.
+
+    No portal do cliente: as últimas do próprio portal (nada de outro portal).
+    Na plataforma: as da rede da própria PortalUP (mesma regra da home).
+    Nunca derruba a tela de login.
+    """
+    try:
+        if portal is not None:
+            from noticias.models import Noticia
+            from noticias.templatetags.portal_extras import ha_quanto
+            itens = (
+                Noticia.all_objects
+                .filter(portal=portal, publicada=True, exclusivo_assinantes=False)
+                .select_related('categoria')
+                .order_by('-data_publicacao')[:limite]
+            )
+            return [
+                {'titulo': n.titulo, 'categoria': n.categoria.nome if n.categoria else '',
+                 'url': n.get_absolute_url(), 'quando': ha_quanto(n.data_publicacao), 'uf': portal.estado}
+                for n in itens
+            ]
+        from noticias.templatetags.portal_extras import ha_quanto
+        from plataforma.views_vendas import manchetes_da_rede_em_cache
+        return [
+            {**m, 'quando': ha_quanto(m['publicada'])}
+            for m in manchetes_da_rede_em_cache()[:limite]
+        ]
+    except Exception:
+        return []
+
+
 @register.inclusion_tag('noticias/auth/_campo.html')
 def campo_auth(field, icone_nome='', link_url='', link_texto=''):
     """Campo com rótulo, ícone, erro ligado ao input (aria) e ajuda."""

@@ -111,4 +111,25 @@ class AuthUITests(TestCase):
         self.client.logout()
         cadastro = self.client.get(reverse('cadastro'), **self.host)
         self.assertContains(cadastro, 'au-form')
+        # Conta é da plataforma: o cadastro não assume a marca nem as manchetes do portal.
         self.assertNotContains(cadastro, 'Portal Auth')
+        self.assertNotContains(cadastro, 'ae--portal')
+
+    def test_login_do_portal_leva_a_marca_e_as_manchetes_do_proprio_portal(self):
+        from noticias.models import Noticia
+        outro = Portal.objects.create(nome='Outro Portal', slug='outro-portal', status=Portal.STATUS_ATIVO, setup_concluido=True)
+        Noticia.all_objects.create(portal=self.portal, titulo='Manchete do Portal Auth', conteudo='x', publicada=True)
+        Noticia.all_objects.create(portal=self.portal, titulo='Exclusiva do Portal Auth', conteudo='x', publicada=True, exclusivo_assinantes=True)
+        Noticia.all_objects.create(portal=outro, titulo='Manchete de outro portal', conteudo='x', publicada=True)
+        html = self.client.get(reverse('entrar'), **self.host).content.decode()
+        self.assertIn('A redação do Portal Auth começa aqui.', html)
+        self.assertIn('Manchete do Portal Auth', html)
+        self.assertNotIn('Exclusiva do Portal Auth', html)
+        self.assertNotIn('Manchete de outro portal', html)
+
+    def test_login_da_plataforma_nao_mostra_portal_de_cliente(self):
+        from noticias.models import Noticia
+        Noticia.all_objects.create(portal=self.portal, titulo='Noticia de cliente', conteudo='x', publicada=True)
+        html = self.client.get(reverse('entrar'), HTTP_HOST='localhost').content.decode()
+        self.assertIn('A sua redação está a um login de distância.', html)
+        self.assertNotIn('Noticia de cliente', html)

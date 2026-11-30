@@ -29,7 +29,7 @@
 </div>
 {% endblock %}
 
-{% block foot %}<a href="{% url 'index' %}">{% icone 'arrow-left' %} Voltar ao PortalUP</a>{% endblock %}
+{% block foot %}<a href="{% url 'index' %}">{% icone 'arrow-left' %} Voltar ao {% if request.portal and not request.portal_from_compat_fallback %}{{ request.portal.nome }}{% else %}PortalUP{% endif %}</a>{% endblock %}
 
 {% block extra_js %}
 {% if not request.portal or request.portal_from_compat_fallback %}

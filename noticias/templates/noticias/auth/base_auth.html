@@ -1,4 +1,4 @@
-{% load static static_v auth_ui %}<!DOCTYPE html>
+{% load static static_v auth_ui %}{% portal_da_tela as pt %}<!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
@@ -6,39 +6,71 @@
     <title>{% block title %}Entrar — PortalUP{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}Crie, gerencie e publique seu próprio portal de notícias.{% endblock %}">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#0b1220">
+    <meta name="theme-color" content="#f6f3ec">
     {% include "noticias/partials/portalup_favicon.html" %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Source+Serif+4:opsz,wght@8..60,600..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,600..800;1,8..60,600..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static_v 'css/auth.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/auth-editorial.css' %}">
+    {% if pt %}<style>:root { --ae-portal: {{ site_cor_primaria|default:'#0f766e' }}; --ae-portal-2: {{ site_cor_secundaria|default:'#0f172a' }}; }</style>{% endif %}
 </head>
-<body class="au">
+<body class="au ae{% if pt %} ae--portal{% endif %}">
 <a class="au-skip" href="#conteudo">Pular para o formulário</a>
-<div class="au-shell">
-    <aside class="au-aside" aria-label="Sobre o PortalUP">
-        <div class="au-aside__bg" aria-hidden="true"></div>
-        <a class="au-brand au-brand--light" href="{% url 'index' %}"><span class="au-brand__mark" aria-hidden="true">UP</span><span>PortalUP</span></a>
-        <div class="au-aside__body">
-            <p class="au-aside__kicker">Plataforma de portais de notícias</p>
-            <h2 class="au-aside__title">{% block aside_title %}Sua redação, em um só lugar.{% endblock %}</h2>
-            <p class="au-aside__lead">Crie, gerencie e publique seu próprio portal de notícias.</p>
-            <ul class="au-aside__list">
-                <li>{% icone 'check' %} Publique notícias com foto, vídeo e galeria</li>
-                <li>{% icone 'check' %} Layouts de jornal com a sua marca e as suas cores</li>
-                <li>{% icone 'check' %} Audiência, equipe e domínio próprio nos planos pagos</li>
-            </ul>
+<div class="au-shell ae-shell">
+    {% manchetes_login pt as manchetes %}
+    <aside class="ae-aside" aria-label="{% if pt %}Sobre {{ pt.nome }}{% else %}Sobre o PortalUP{% endif %}">
+        <div class="ae-aside__topo">
+            {% if pt %}
+            <a class="ae-marca" href="{% url 'index' %}">
+                {% if site_logo_url %}<img class="ae-marca__logo" src="{{ site_logo_url }}" alt="">{% else %}<span class="ae-marca__sigla" aria-hidden="true">{{ pt.estado|default:pt.nome|slice:":2" }}</span>{% endif %}
+                <span>{{ pt.nome }}</span>
+            </a>
+            {% else %}
+            <a class="ae-marca" href="{% url 'index' %}"><span class="ae-marca__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9a4 4 0 0 1 4-4h6"/><path d="M12 9l4-4 4 4"/><path d="M16 5v9"/></svg></span><span>PortalUP</span></a>
+            {% endif %}
+            {% now "l, j \d\e F \d\e Y" as hoje %}<p class="ae-data">{{ hoje|capfirst }}</p>
         </div>
-        <figure class="au-shot">
-            <div class="au-shot__bar" aria-hidden="true"><span></span><span></span><span></span></div>
-            <img src="{% static 'img/landing/painel.webp' %}" width="1310" height="620" alt="Painel do PortalUP com atalhos de publicação e atividade recente." loading="lazy">
-        </figure>
-        <p class="au-aside__foot">© {% now "Y" %} PortalUP · <a href="{% url 'pagina_privacidade' %}">Privacidade</a> · <a href="{% url 'pagina_termos' %}">Termos</a></p>
+
+        <div class="ae-aside__corpo">
+            {% if pt %}
+            <p class="ae-kicker">Redação</p>
+            <h2 class="ae-titulo">A redação do {{ pt.nome }} começa aqui.</h2>
+            {% else %}
+            <p class="ae-kicker">Plataforma de portais de notícias</p>
+            <h2 class="ae-titulo">{% block aside_title %}A sua redação está a um login de distância.{% endblock %}</h2>
+            {% endif %}
+
+            {% if manchetes %}
+            <section class="ae-agora" aria-labelledby="ae-agora-titulo">
+                <h3 class="ae-agora__titulo" id="ae-agora-titulo"><span class="ae-ao-vivo" aria-hidden="true"></span> {% if pt %}No ar agora{% else %}Agora na rede{% endif %}</h3>
+                <ol class="ae-agora__lista">
+                    {% for m in manchetes %}
+                    <li>
+                        <a href="{{ m.url }}"{% if not pt %} target="_blank" rel="noopener"{% endif %}>
+                            {% if m.categoria %}<span class="ae-agora__cat">{{ m.categoria }}{% if m.portal and not pt %} · {{ m.portal }}{% endif %}</span>{% endif %}
+                            <span class="ae-agora__manchete">{{ m.titulo }}</span>
+                            {% if m.quando %}<span class="ae-agora__quando">{{ m.quando }}</span>{% endif %}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </section>
+            {% else %}
+            <ul class="ae-lista">
+                <li>Publique notícias com foto, vídeo e galeria</li>
+                <li>Layout de jornal com a sua marca e as suas cores</li>
+                <li>Audiência, equipe e domínio próprio nos planos pagos</li>
+            </ul>
+            {% endif %}
+        </div>
+
+        <p class="ae-aside__rodape">{% if pt %}Feito com PortalUP{% else %}© {% now "Y" %} PortalUP{% endif %} · <a href="{% url 'pagina_privacidade' %}">Privacidade</a> · <a href="{% url 'pagina_termos' %}">Termos</a></p>
     </aside>
 
-    <main class="au-main" id="conteudo">
+    <main class="au-main ae-main" id="conteudo">
         <header class="au-top">
-            <a class="au-brand au-brand--mobile" href="{% url 'index' %}"><span class="au-brand__mark" aria-hidden="true">UP</span><span>PortalUP</span></a>
+            <a class="au-brand au-brand--mobile ae-marca ae-marca--mobile" href="{% url 'index' %}">{% if pt %}<span class="ae-marca__sigla" aria-hidden="true">{{ pt.estado|default:pt.nome|slice:":2" }}</span><span>{{ pt.nome }}</span>{% else %}<span class="ae-marca__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9a4 4 0 0 1 4-4h6"/><path d="M12 9l4-4 4 4"/><path d="M16 5v9"/></svg></span><span>PortalUP</span>{% endif %}</a>
             <div class="au-top__link">{% block top_link %}{% endblock %}</div>
         </header>
         <div class="au-panel">
