@@ -1,0 +1,238 @@
+/* =====================================================================
+   PortalUP · Blog editorial (/blog/, /sobre/, /privacidade/)
+   ---------------------------------------------------------------------
+   Carregado depois de vitrine.css; usa os mesmos tokens (papel, tinta,
+   fios, serifa). Prefixo "bl-". Cada tema tem uma cor de acento em
+   --bl-cor, aplicada nas capas tipográficas e nos rótulos.
+   ===================================================================== */
+body.bl { --bl-cor: var(--marca); --bl-largura-texto: 42rem; }
+
+/* ------------------------------------------------------------ Trilha */
+.bl-trilha { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1.75rem; font-size: 0.82rem; color: var(--cinza); }
+.bl-trilha a { color: var(--tinta-2); text-decoration: none; font-weight: 600; }
+.bl-trilha a:hover { color: var(--marca); text-decoration: underline; }
+.bl-trilha span[aria-hidden] { color: var(--fio); }
+
+/* ------------------------------------------------------------ Rótulos e meta */
+.bl-rotulo { margin: 0 0 0.6rem; font: 800 0.7rem/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--bl-cor); }
+.bl-rotulo--link { display: inline-flex; align-items: center; gap: 0.45rem; text-decoration: none; }
+.bl-rotulo--link svg { width: 15px; height: 15px; }
+.bl-rotulo--link:hover { text-decoration: underline; }
+.bl-meta { margin: 0; font-size: 0.8rem; color: var(--cinza); }
+.bl-secao {
+    margin: 0; font-family: var(--serifa); font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2rem);
+    letter-spacing: -0.02em; color: var(--tinta);
+}
+
+/* ------------------------------------------------------------ Cabeçalho do blog */
+.bl-masthead { padding: 3.5rem 0 0; border-bottom: 1px solid var(--fio-forte); background:
+    radial-gradient(60rem 22rem at 100% 0%, color-mix(in srgb, var(--marca) 9%, transparent), transparent 70%), var(--papel); }
+.bl-masthead__grade { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3rem; align-items: end; }
+.bl-masthead__titulo {
+    margin: 0; font-family: var(--serifa); font-weight: 700; color: var(--tinta);
+    font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: 1.0; letter-spacing: -0.032em; max-width: 16ch;
+}
+.bl-masthead__titulo em { font-style: italic; font-weight: 600; color: var(--marca); }
+.bl-masthead__linha { margin: 1.35rem 0 0; max-width: 40rem; font-size: clamp(1.02rem, 1.4vw, 1.16rem); line-height: 1.65; color: var(--tinta-2); }
+.bl-masthead__fatos { display: flex; gap: 0; margin: 0; border: 1px solid var(--fio); background: #fff; }
+.bl-masthead__fatos div { padding: 1rem 1.4rem; min-width: 7.5rem; }
+.bl-masthead__fatos div + div { border-left: 1px solid var(--fio); }
+.bl-masthead__fatos dt { font-family: var(--serifa); font-weight: 700; font-size: 2rem; line-height: 1; color: var(--tinta); }
+.bl-masthead__fatos dd { margin: 0.35rem 0 0; font-size: 0.78rem; color: var(--cinza); }
+.bl-temas { display: flex; gap: 0.5rem; margin-top: 2.5rem; padding: 0 0 1.25rem; overflow-x: auto; scrollbar-width: none; }
+.bl-temas::-webkit-scrollbar { display: none; }
+.bl-chip {
+    display: inline-flex; align-items: center; gap: 0.45rem; flex: 0 0 auto; padding: 0.5rem 0.9rem;
+    border: 1px solid var(--fio); border-radius: 999px; background: #fff; color: var(--tinta-2);
+    font-size: 0.86rem; font-weight: 600; text-decoration: none; transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.bl-chip svg { width: 15px; height: 15px; color: var(--bl-cor); }
+.bl-chip:hover { border-color: var(--bl-cor); color: var(--tinta); }
+.bl-chip.is-ativo { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.bl-chip.is-ativo svg { color: #fff; }
+.bl-chip__n { font-size: 0.72rem; font-weight: 700; color: var(--cinza); }
+.bl-chip.is-ativo .bl-chip__n { color: rgba(255, 255, 255, 0.65); }
+
+/* ------------------------------------------------------------ Capa tipográfica */
+.bl-capa {
+    position: relative; overflow: hidden; display: grid; place-items: center; aspect-ratio: 16 / 9;
+    background:
+        radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--bl-cor) 55%, #fff) 0%, transparent 55%),
+        linear-gradient(135deg, var(--bl-cor), color-mix(in srgb, var(--bl-cor) 55%, #0b0d10));
+    color: #fff;
+}
+.bl-capa::before { /* trama de fios, lembrando papel jornal */
+    content: ''; position: absolute; inset: 0; opacity: 0.18;
+    background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.5) 0 1px, transparent 1px 22px);
+}
+.bl-capa::after { content: ''; position: absolute; width: 70%; aspect-ratio: 1; right: -20%; bottom: -45%; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.28); }
+body.bl .bl-capa svg { position: relative; z-index: 1; width: 52px; height: 52px; stroke-width: 1.5; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.25)); transition: transform 0.35s ease; }
+.bl-capa__num { position: absolute; left: 1rem; bottom: 0.7rem; z-index: 1; font: 700 0.78rem/1 var(--sans); letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.75); }
+.bl-capa__tema { position: absolute; left: 1.4rem; bottom: 1.2rem; z-index: 1; font: 800 0.74rem/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); }
+.bl-capa--grande { aspect-ratio: 16 / 10; }
+body.bl .bl-capa--grande svg { width: 92px; height: 92px; }
+
+/* ------------------------------------------------------------ Destaques */
+.bl-destaques { padding: 3rem 0; border-bottom: 1px solid var(--fio); }
+.bl-destaques__grade { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2.5rem; }
+.bl-principal { display: grid; gap: 1.5rem; color: inherit; text-decoration: none; }
+.bl-principal:hover .bl-capa svg, .bl-card__link:hover .bl-capa svg { transform: scale(1.08) rotate(-4deg); }
+.bl-principal__titulo { margin: 0; font-family: var(--serifa); font-weight: 700; font-size: clamp(1.7rem, 3vw, 2.45rem); line-height: 1.08; letter-spacing: -0.022em; }
+.bl-principal:hover .bl-principal__titulo { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--bl-cor); }
+.bl-principal__resumo { margin: 0.85rem 0 0.9rem; font-size: 1.04rem; line-height: 1.6; color: var(--tinta-2); }
+.bl-secundarios { display: grid; align-content: start; }
+.bl-secundario { display: block; padding: 1.5rem 0; color: inherit; text-decoration: none; border-top: 1px solid var(--fio); }
+.bl-secundario:first-child { padding-top: 0; border-top: 0; }
+.bl-secundario__titulo { margin: 0; font-family: var(--serifa); font-weight: 700; font-size: 1.35rem; line-height: 1.18; letter-spacing: -0.012em; }
+.bl-secundario:hover .bl-secundario__titulo { color: var(--bl-cor); }
+.bl-secundario__resumo { margin: 0.6rem 0 0.7rem; font-size: 0.94rem; line-height: 1.55; color: var(--tinta-2); }
+
+/* ------------------------------------------------------------ Lista em cartões */
+.bl-lista { padding: 3.5rem 0 4.5rem; }
+.bl-lista__cabeca { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; margin-bottom: 2rem; border-bottom: 3px solid var(--tinta); }
+.bl-lista__total { font-size: 0.85rem; color: var(--cinza); }
+.bl-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.75rem; }
+.bl-card { min-width: 0; }
+.bl-card__link {
+    display: flex; flex-direction: column; height: 100%; overflow: hidden; color: inherit; text-decoration: none;
+    background: #fff; border: 1px solid var(--fio); border-radius: 10px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.bl-card__link:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--bl-cor) 45%, var(--fio)); box-shadow: 0 22px 40px -28px rgba(21, 23, 26, 0.45); }
+.bl-card__corpo { display: flex; flex-direction: column; flex: 1; padding: 1.25rem 1.35rem 1.35rem; }
+.bl-card__titulo { margin: 0; font-family: var(--serifa); font-weight: 700; font-size: 1.22rem; line-height: 1.2; letter-spacing: -0.01em; }
+.bl-card__resumo { margin: 0.65rem 0 1rem; font-size: 0.92rem; line-height: 1.55; color: var(--tinta-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.bl-card .bl-meta { margin-top: auto; }
+
+/* ------------------------------------------------------------ Artigo */
+.bl-progresso { position: fixed; top: 0; left: 0; right: 0; z-index: 60; height: 3px; pointer-events: none; }
+.bl-progresso span { display: block; height: 100%; width: 0; background: var(--marca); transition: width 0.08s linear; }
+.bl-artigo__cabeca { padding: 3rem 0 2.5rem; border-bottom: 1px solid var(--fio); background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bl-cor) 7%, var(--papel)), var(--papel)); }
+.bl-artigo__cabeca-inner { display: grid; grid-template-columns: 15rem minmax(0, var(--bl-largura-texto)); column-gap: 4rem; justify-content: center; }
+.bl-artigo__cabeca-inner > * { grid-column: 2; justify-self: start; }
+.bl-artigo__cabeca-inner > .bl-assinatura, .bl-artigo__cabeca-inner > h1, .bl-artigo__cabeca-inner > p { justify-self: stretch; }
+.bl-artigo__titulo {
+    margin: 0; font-family: var(--serifa); font-weight: 700; color: var(--tinta);
+    font-size: clamp(2.1rem, 4.8vw, 3.6rem); line-height: 1.04; letter-spacing: -0.028em; text-wrap: balance;
+}
+.bl-artigo__linha-fina { margin: 1.25rem 0 0; font-size: clamp(1.08rem, 1.6vw, 1.28rem); line-height: 1.55; color: var(--tinta-2); text-wrap: pretty; }
+.bl-assinatura { display: flex; align-items: center; gap: 0.85rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--fio); font-size: 0.86rem; color: var(--cinza); }
+.bl-assinatura strong { display: block; color: var(--tinta); font-size: 0.92rem; }
+.bl-assinatura strong a { color: inherit; text-decoration: none; }
+.bl-assinatura strong a:hover { color: var(--marca); text-decoration: underline; }
+.bl-assinatura__selo { display: grid; place-items: center; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%; background: var(--tinta); color: #fff; }
+.bl-assinatura__selo svg { width: 20px; height: 20px; }
+
+.bl-artigo__grade { display: grid; grid-template-columns: 15rem minmax(0, var(--bl-largura-texto)); gap: 4rem; justify-content: center; padding-top: 3rem; padding-bottom: 4rem; }
+.bl-sumario { position: relative; }
+.bl-sumario__caixa { position: sticky; top: 92px; padding-left: 1rem; border-left: 2px solid var(--fio); }
+.bl-sumario__titulo { margin: 0 0 0.85rem; font: 800 0.7rem/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--tinta); }
+.bl-sumario ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.bl-sumario a { display: block; padding: 0.35rem 0; font-size: 0.85rem; line-height: 1.35; color: var(--cinza); text-decoration: none; transition: color 0.15s ease; }
+.bl-sumario a:hover { color: var(--tinta); }
+.bl-sumario a.is-atual { color: var(--bl-cor); font-weight: 700; }
+
+/* Tipografia do corpo */
+.bl-texto { min-width: 0; font-family: var(--serifa); font-size: 1.16rem; line-height: 1.78; color: #23262b; }
+.bl-texto > p:first-child::first-letter {
+    float: left; margin: 0.08em 0.12em 0 0; font-size: 3.6em; line-height: 0.82; font-weight: 700; color: var(--bl-cor);
+}
+.bl-texto p { margin: 0 0 1.35rem; }
+.bl-texto h2 {
+    margin: 2.75rem 0 1rem; scroll-margin-top: 96px; font-family: var(--serifa); font-weight: 700;
+    font-size: clamp(1.45rem, 2.4vw, 1.85rem); line-height: 1.18; letter-spacing: -0.018em; color: var(--tinta);
+}
+.bl-texto h2::before { content: ''; display: block; width: 2.5rem; height: 3px; margin-bottom: 0.9rem; background: var(--bl-cor); }
+.bl-texto h3 { margin: 2rem 0 0.75rem; font-family: var(--sans); font-weight: 750; font-size: 1.08rem; letter-spacing: -0.005em; color: var(--tinta); }
+.bl-texto ul, .bl-texto ol { margin: 0 0 1.5rem; padding-left: 1.4rem; }
+.bl-texto li { margin: 0.45rem 0; padding-left: 0.2rem; }
+.bl-texto li::marker { color: var(--bl-cor); font-weight: 700; }
+.bl-texto strong { color: var(--tinta); }
+.bl-texto a { color: var(--marca); font-weight: 600; text-decoration-thickness: 1px; }
+.bl-texto a:hover { text-decoration-thickness: 2px; }
+.bl-texto blockquote {
+    margin: 2rem 0; padding: 1.25rem 1.5rem; border-left: 4px solid var(--bl-cor);
+    background: #fff; font-size: 1.22rem; font-style: italic; line-height: 1.6; color: var(--tinta);
+}
+.bl-texto blockquote p:last-child { margin: 0; }
+.bl-texto .bl-quadro {
+    margin: 2rem 0; padding: 1.35rem 1.5rem; border: 1px solid var(--fio); border-top: 4px solid var(--bl-cor);
+    background: #fff; font-family: var(--sans); font-size: 0.98rem; line-height: 1.65; border-radius: 0 0 8px 8px;
+}
+.bl-texto .bl-quadro__titulo { margin: 0 0 0.6rem; font-weight: 800; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--bl-cor); }
+.bl-texto .bl-quadro ul, .bl-texto .bl-quadro ol { margin-bottom: 0; }
+.bl-texto .bl-quadro p:last-child { margin-bottom: 0; }
+.bl-texto code { font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 4px; background: var(--papel-2); }
+
+.bl-texto__fim { margin-top: 3rem; padding-top: 1.75rem; border-top: 1px solid var(--fio); font-family: var(--sans); }
+.bl-nota { display: flex; gap: 0.7rem; margin: 0 0 1.5rem; padding: 1rem 1.1rem; border-radius: 8px; background: var(--papel-2); font-size: 0.86rem; line-height: 1.55; color: var(--tinta-2); }
+.bl-nota svg { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 0.1rem; color: var(--cinza); }
+.bl-nota a { color: var(--marca); font-weight: 650; }
+.bl-compartilhar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.bl-compartilhar > span { margin-right: 0.35rem; font: 800 0.7rem/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--tinta); }
+.bl-compartilhar a, .bl-compartilhar button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 40px; min-width: 40px; padding: 0 0.7rem;
+    border: 1px solid var(--fio); border-radius: 999px; background: #fff; color: var(--tinta); font: 600 0.82rem/1 var(--sans);
+    cursor: pointer; text-decoration: none; transition: border-color 0.15s ease, background 0.15s ease;
+}
+.bl-compartilhar a:hover, .bl-compartilhar button:hover { border-color: var(--tinta); background: var(--papel); }
+.bl-compartilhar svg { width: 17px; height: 17px; }
+
+/* Relacionados */
+.bl-relacionados { padding: 3.5rem 0 4rem; border-top: 1px solid var(--fio-forte); background: #fff; }
+.bl-relacionados .bl-secao { margin-bottom: 1.75rem; }
+.bl-relacionados .bl-card__link { background: var(--papel); }
+.bl-relacionados__todos { margin: 2rem 0 0; }
+
+/* ------------------------------------------------------------ Chamada final */
+.bl-cta { padding: 4.5rem 0; background: var(--tinta); color: #fff; }
+.bl-cta__grade { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 3rem; align-items: end; }
+.bl-cta__titulo { margin: 0; font-family: var(--serifa); font-weight: 700; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.08; letter-spacing: -0.022em; color: #fff; }
+.bl-cta__acoes p { margin: 0 0 1.5rem; color: rgba(255, 255, 255, 0.72); line-height: 1.6; }
+
+/* ------------------------------------------------------------ Páginas institucionais */
+.bl-sobre h2, .bl-politica h2 { margin: 2.5rem 0 0.9rem; font-family: var(--serifa); font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spacing: -0.015em; color: var(--tinta); scroll-margin-top: 96px; }
+.bl-sobre ul, .bl-politica ul { margin: 0 0 1.25rem; padding-left: 1.3rem; font-size: 1.05rem; line-height: 1.7; color: var(--tinta-2); }
+.bl-sobre li, .bl-politica li { margin: 0.45rem 0; }
+.bl-sobre li::marker, .bl-politica li::marker { color: var(--marca); }
+.bl-sobre__abre { font-family: var(--serifa); font-size: 1.3rem !important; line-height: 1.6 !important; color: var(--tinta) !important; }
+.bl-politica__data { font-size: 0.9rem !important; color: var(--cinza) !important; margin-top: -0.75rem !important; }
+.bl-politica__indice { margin: 1.5rem 0 2rem; padding: 1.25rem 1.5rem; background: #fff; border: 1px solid var(--fio); border-radius: 8px; }
+.bl-politica__indice ol { margin: 0; padding-left: 1.2rem; columns: 2; column-gap: 2rem; font-size: 0.95rem; line-height: 1.9; }
+.bl-politica__indice a { font-weight: 600; text-decoration: none; }
+.bl-politica__indice a:hover { text-decoration: underline; }
+.bl-tabela { margin: 0 0 1.5rem; overflow-x: auto; border: 1px solid var(--fio); border-radius: 8px; background: #fff; }
+.bl-tabela table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.92rem; line-height: 1.5; }
+.bl-tabela th { padding: 0.75rem 1rem; text-align: left; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tinta); background: var(--papel-2); }
+.bl-tabela td { padding: 0.8rem 1rem; vertical-align: top; color: var(--tinta-2); border-top: 1px solid var(--fio); }
+.bl-tabela td:first-child { font-weight: 700; color: var(--tinta); white-space: nowrap; }
+.bl-tabela code { font-size: 0.82em; padding: 0.1em 0.35em; border-radius: 4px; background: var(--papel-2); }
+
+/* Link "Blog" ativo no menu */
+body.bl .up-nav__links a[aria-current="page"] { color: var(--tinta); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; text-decoration-color: var(--marca); }
+
+/* ------------------------------------------------------------ Responsivo */
+@media (max-width: 1100px) {
+    .bl-artigo__grade, .bl-artigo__cabeca-inner { grid-template-columns: minmax(0, var(--bl-largura-texto)); gap: 0; }
+    .bl-artigo__cabeca-inner > * { grid-column: 1; }
+    .bl-sumario__caixa { position: static; margin-bottom: 2rem; padding: 1.1rem 1.25rem; border: 1px solid var(--fio); border-radius: 8px; background: #fff; }
+}
+@media (max-width: 960px) {
+    .bl-masthead__grade, .bl-destaques__grade, .bl-cta__grade { grid-template-columns: 1fr; gap: 2rem; }
+    .bl-masthead__fatos { justify-self: start; }
+    .bl-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .bl-masthead { padding-top: 2.25rem; }
+    .bl-masthead__fatos div { padding: 0.8rem 1rem; min-width: 0; }
+    .bl-masthead__fatos dt { font-size: 1.5rem; }
+    .bl-grade, .bl-grade--3 { grid-template-columns: 1fr; }
+    .bl-artigo__cabeca { padding-top: 2rem; }
+    .bl-texto { font-size: 1.08rem; line-height: 1.72; }
+    .bl-politica__indice ol { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bl-card__link, .bl-capa svg, .bl-progresso span { transition: none; }
+    .bl-card__link:hover { transform: none; }
+}

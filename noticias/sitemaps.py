@@ -58,8 +58,51 @@ class PaginasSitemap(Sitemap):
         return reverse(item)
 
 
+class _SoDominioPrincipal(Sitemap):
+    """Entradas que só existem no domínio principal: em portal cliente, lista vazia."""
+
+    def get_urls(self, page=1, site=None, protocol=None):
+        from plataforma.resolvers import resolve_portal_from_host
+
+        if site is not None and resolve_portal_from_host(getattr(site, 'domain', '')) is not None:
+            return []
+        return super().get_urls(page=page, site=site, protocol=protocol)
+
+
+class BlogSitemap(_SoDominioPrincipal):
+    changefreq = 'weekly'
+    priority = 0.7
+
+    def items(self):
+        from plataforma.blog import artigos_publicados
+        return artigos_publicados()
+
+    def lastmod(self, obj):
+        return obj.data_modificacao
+
+    def location(self, obj):
+        return obj.url
+
+
+class InstitucionalSitemap(_SoDominioPrincipal):
+    changefreq = 'weekly'
+    priority = 0.5
+
+    def items(self):
+        from plataforma.blog import TEMAS
+        return ['blog_index', 'pagina_sobre', 'pagina_vendas', 'pagina_contato',
+                'pagina_privacidade', 'pagina_termos'] + [('blog_tema', t.slug) for t in TEMAS]
+
+    def location(self, item):
+        if isinstance(item, tuple):
+            return reverse(item[0], args=[item[1]])
+        return reverse(item)
+
+
 sitemaps = {
     'noticias': NoticiaSitemap,
     'categorias': CategoriaSitemap,
     'paginas': PaginasSitemap,
+    'blog': BlogSitemap,
+    'institucional': InstitucionalSitemap,
 }

@@ -1,0 +1,60 @@
+<p>Por trás de cada matéria que aparece no Google existe uma parte técnica que o leitor não vê. Dois elementos são especialmente importantes para portais de notícias: os <strong>sitemaps</strong>, que informam aos buscadores quais páginas existem, e os <strong>dados estruturados</strong>, que explicam o que há em cada página. Nenhum dos dois garante posição nos resultados, mas ambos reduzem a chance de o Google deixar de encontrar ou de entender corretamente o seu conteúdo.</p>
+
+<h2>O que é um sitemap XML</h2>
+<p>Um sitemap é um arquivo, geralmente no endereço <code>/sitemap.xml</code>, que lista as URLs de um site que o dono quer ver rastreadas. Para cada endereço, ele pode informar também a data da última modificação. É como entregar ao Google um índice do site, em vez de esperar que ele descubra tudo seguindo links.</p>
+<p>Para portais com milhares de matérias, um sitemap bem mantido faz diferença: ajuda os buscadores a encontrar matérias novas e a perceber quais páginas antigas foram atualizadas. Ele deve conter apenas páginas que você quer ver indexadas — matérias publicadas, categorias com conteúdo, páginas institucionais — e nunca páginas de login, painéis administrativos ou endereços que redirecionam.</p>
+
+<h2>O sitemap específico de notícias</h2>
+<p>O Google aceita um formato próprio para notícias, o <strong>sitemap de notícias</strong> (Google News sitemap). Ele tem regras diferentes do sitemap comum:</p>
+<ul>
+    <li>Deve incluir apenas matérias publicadas nos <strong>últimos dois dias</strong>. As mais antigas continuam no sitemap comum.</li>
+    <li>Pode ter no máximo <strong>1.000 URLs</strong> por arquivo.</li>
+    <li>Cada entrada traz informações próprias de notícias, como o nome da publicação, o idioma, a data de publicação e o título da matéria.</li>
+</ul>
+<p>Como o conteúdo muda o tempo todo, esse arquivo precisa ser gerado automaticamente pelo sistema do portal. Atualizá-lo à mão não é viável.</p>
+
+<h2>Como informar os sitemaps ao Google</h2>
+<p>Há duas formas complementares. A primeira é cadastrar cada sitemap no Google Search Console, na seção "Sitemaps", onde também é possível ver quantas URLs foram encontradas e se houve erros de leitura. A segunda é indicar o endereço dos sitemaps no arquivo <code>robots.txt</code>, com uma linha como <code>Sitemap: https://seuportal.com.br/sitemap.xml</code>. Assim, qualquer buscador que leia o robots.txt saberá onde encontrá-los.</p>
+
+<h2>O que são dados estruturados</h2>
+<p>Quando um leitor abre uma matéria, ele entende sem esforço o que é o título, quem é o autor e qual é a data. Um programa, não necessariamente. Dados estruturados são uma forma padronizada de descrever essas informações em código, para que os buscadores não precisem adivinhar.</p>
+<p>O padrão mais usado é o vocabulário do <strong>Schema.org</strong>, um projeto mantido em conjunto pelos principais buscadores. O formato recomendado pelo Google é o <strong>JSON-LD</strong>: um bloco de código inserido na página, separado do texto visível.</p>
+
+<h2>NewsArticle: o tipo certo para notícias</h2>
+<p>Para matérias jornalísticas, o tipo indicado é o <code>NewsArticle</code> (para artigos de blog, existe o <code>BlogPosting</code>; para textos em geral, <code>Article</code>). Segundo a documentação do Google, não há propriedades obrigatórias para esse tipo, mas algumas são recomendadas:</p>
+<ul>
+    <li><strong>headline</strong> — o título da matéria.</li>
+    <li><strong>image</strong> — imagens representativas, de preferência em mais de uma proporção.</li>
+    <li><strong>datePublished</strong> e <strong>dateModified</strong> — datas de publicação e de última modificação, com fuso horário.</li>
+    <li><strong>author</strong> — o autor, com nome e, de preferência, um link para uma página sobre ele.</li>
+</ul>
+<p>Um exemplo simplificado:</p>
+<blockquote><p><code>{"@context": "https://schema.org", "@type": "NewsArticle", "headline": "Prefeitura amplia horário do posto de saúde", "datePublished": "2026-11-30T08:00:00-04:00", "author": {"@type": "Person", "name": "Maria Souza"}}</code></p></blockquote>
+<p>A regra mais importante é a <strong>coerência</strong>: os dados estruturados devem descrever exatamente o que o leitor vê na página. Informar um autor ou uma data diferentes dos exibidos viola as diretrizes do Google.</p>
+
+<h2>Outros tipos úteis para portais</h2>
+<ul>
+    <li><strong>BreadcrumbList</strong> — descreve a trilha de navegação (Início › Cidade › Matéria), que o Google pode exibir no resultado.</li>
+    <li><strong>Organization</strong> — informa nome, logotipo e site da publicação.</li>
+    <li><strong>WebSite</strong> — identifica o site como um todo.</li>
+</ul>
+
+<h2>Como verificar se está tudo certo</h2>
+<p>O Google oferece o <strong>Teste de pesquisa avançada</strong> (Rich Results Test), em que você cola o endereço de uma matéria e vê quais dados estruturados foram encontrados e se há erros. Também existe o validador do próprio Schema.org. No Search Console, a ferramenta de inspeção de URL mostra se uma página específica está indexada e quando foi rastreada pela última vez.</p>
+
+<h2>Canônicas: evitando duplicidade</h2>
+<p>Um tema relacionado é a <strong>URL canônica</strong>. Quando a mesma matéria pode ser acessada por mais de um endereço — com e sem parâmetros de campanha, ou republicada em outro site parceiro —, a tag <code>rel="canonical"</code> indica qual é a versão principal. Isso evita que o Google divida a relevância entre cópias ou escolha a versão errada para exibir.</p>
+
+<div class="bl-quadro">
+    <p class="bl-quadro__titulo">Checklist técnico</p>
+    <ul>
+        <li>Sitemap XML com páginas publicadas e indexáveis, gerado automaticamente.</li>
+        <li>Sitemap de notícias com matérias dos últimos dois dias.</li>
+        <li>Sitemaps cadastrados no Search Console e citados no robots.txt.</li>
+        <li>NewsArticle com título, imagem, datas e autor coerentes com a página.</li>
+        <li>URL canônica em todas as matérias.</li>
+        <li>Teste periódico com a ferramenta de resultados avançados.</li>
+    </ul>
+</div>
+
+<p>Esses elementos são o tipo de coisa que deve ser resolvida uma vez, pela plataforma, e depois funcionar sozinha. Assim a redação pode se concentrar no que nenhum código substitui: apurar e escrever bem. Para o panorama completo, veja <a href="/blog/seo-para-portais-de-noticias/">SEO para portais de notícias</a>.</p>

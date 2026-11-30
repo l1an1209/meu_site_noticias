@@ -1,14 +1,97 @@
 {% extends "plataforma/comercial_base.html" %}
-{% block title %}Política de Privacidade — PortalUP{% endblock %}
-{% block meta_description %}Como o PortalUP trata dados no site comercial e na plataforma.{% endblock %}
+{% load static_v %}
+{% block title %}Política de Privacidade e Cookies — PortalUP{% endblock %}
+{% block meta_description %}Como o PortalUP trata dados pessoais e usa cookies no site, no blog e nos portais da rede, incluindo Google Analytics, Google AdSense e Meta Pixel.{% endblock %}
+{% block meta_extra %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{% url 'pagina_privacidade' %}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static_v 'css/blog.css' %}">{% endblock %}
+{% block body_class %}bl{% endblock %}
 {% block content %}
-<article class="up-wrap ed-legal">
+<article class="up-wrap ed-legal bl-politica">
     <p class="ed-kicker">Institucional</p>
-    <h1 class="ed-h2">Política de Privacidade</h1>
-    <p>O PortalUP é uma plataforma online para criar e administrar portais de conteúdo, com assinatura mensal.</p>
-    <p>No site comercial, podemos registrar eventos anônimos de navegação (páginas visitadas, origem da visita e dispositivo) para acompanhar o funil de contratação. Esse painel é interno da plataforma e não é compartilhado com os portais dos clientes.</p>
-    <p>O site comercial também usa o Meta Pixel para medição de anúncios da Meta, quando o visitante acessa as páginas públicas da plataforma.</p>
-    <p>Se você criar uma conta, usamos os dados informados no cadastro (como e-mail) para acesso à plataforma. O pagamento da assinatura é processado pela Kiwify; dados de cartão não são armazenados pelo PortalUP.</p>
-    <p>Dúvidas: <a href="mailto:Lup4357@gmail.com">Lup4357@gmail.com</a>.</p>
+    <h1 class="ed-h2">Política de Privacidade e Cookies</h1>
+    <p class="bl-politica__data">Última atualização: 30 de novembro de 2026</p>
+
+    <nav class="bl-politica__indice" aria-label="Seções desta política">
+        <ol>
+            <li><a href="#quem">Quem somos e a quem esta política se aplica</a></li>
+            <li><a href="#dados">Quais dados coletamos</a></li>
+            <li><a href="#cookies">Cookies e tecnologias semelhantes</a></li>
+            <li><a href="#publicidade">Publicidade e Google AdSense</a></li>
+            <li><a href="#finalidades">Para que usamos os dados</a></li>
+            <li><a href="#compartilhamento">Com quem compartilhamos</a></li>
+            <li><a href="#retencao">Armazenamento e segurança</a></li>
+            <li><a href="#direitos">Seus direitos (LGPD)</a></li>
+            <li><a href="#controle">Como controlar cookies e anúncios</a></li>
+            <li><a href="#contato">Contato e alterações</a></li>
+        </ol>
+    </nav>
+
+    <h2 id="quem">1. Quem somos e a quem esta política se aplica</h2>
+    <p>O PortalUP é uma plataforma online para criar e administrar portais de conteúdo, com assinatura mensal. Esta política vale para o site comercial e o blog em <strong>portalnoticias.com.br</strong>, para o painel da plataforma e para os portais hospedados pelo PortalUP em subdomínios de portalnoticias.com.br — incluindo a rede de portais estaduais mantida pelo próprio PortalUP.</p>
+    <p>Os portais dos clientes têm conteúdo e responsáveis editoriais próprios. Quando um cliente coleta dados por conta própria (por exemplo, em formulários ou ferramentas que ele mesmo instala), ele é o responsável por esse tratamento e pode ter uma política complementar.</p>
+
+    <h2 id="dados">2. Quais dados coletamos</h2>
+    <ul>
+        <li><strong>Dados que você informa:</strong> ao criar uma conta, usamos os dados do cadastro (como nome e e-mail) para dar acesso à plataforma. Em portais que aceitam comentários, envio de conteúdo ou contato, guardamos o que você enviar nesses formulários.</li>
+        <li><strong>Dados de navegação:</strong> no site comercial, podemos registrar eventos anônimos de navegação (páginas visitadas, origem da visita, parâmetros de campanha e tipo de dispositivo) para acompanhar o funil de contratação. Esse painel é interno da plataforma e não é compartilhado com os portais dos clientes. Nos portais, contamos visitas e leituras de forma agregada para gerar estatísticas de audiência.</li>
+        <li><strong>Dados técnicos:</strong> como qualquer site, nossos servidores recebem informações como endereço IP, navegador e data e hora do acesso, usados para segurança, prevenção de abuso e diagnóstico de erros.</li>
+        <li><strong>Pagamentos:</strong> o pagamento da assinatura é processado pela Kiwify. Dados de cartão não são recebidos nem armazenados pelo PortalUP.</li>
+    </ul>
+
+    <h2 id="cookies">3. Cookies e tecnologias semelhantes</h2>
+    <p>Cookies são pequenos arquivos que o site grava no seu navegador. Usamos as seguintes categorias:</p>
+    <div class="bl-tabela" role="region" aria-label="Tabela de cookies" tabindex="0">
+        <table>
+            <thead><tr><th scope="col">Categoria</th><th scope="col">Exemplos</th><th scope="col">Para que serve</th></tr></thead>
+            <tbody>
+                <tr><td>Essenciais</td><td><code>sessionid</code>, <code>csrftoken</code></td><td>Manter você conectado e proteger formulários contra fraudes. Sem eles, login e envio de formulários não funcionam.</td></tr>
+                <tr><td>Medição própria</td><td><code>pup_aid</code></td><td>Identificador aleatório para contar visitas e etapas do funil no site comercial, sem guardar seu nome ou e-mail.</td></tr>
+                <tr><td>Preferências</td><td>armazenamento local do navegador</td><td>Lembrar escolhas de interface, como tema claro ou escuro e a pausa da faixa de notícias.</td></tr>
+                <tr><td>Análise (Google Analytics)</td><td><code>_ga</code>, <code>_ga_*</code></td><td>Nos portais da rede, o Google Analytics 4 mede audiência de forma estatística (páginas vistas, tempo, origem do acesso).</td></tr>
+                <tr><td>Publicidade (Google)</td><td>cookies do Google AdSense e da DoubleClick</td><td>Exibir anúncios, limitar repetições, medir resultados e, quando permitido, personalizar anúncios. Veja a seção 4.</td></tr>
+                <tr><td>Publicidade (Meta)</td><td><code>_fbp</code>, <code>_fbc</code></td><td>O site comercial usa o Meta Pixel para medição de anúncios da Meta, quando o visitante acessa as páginas públicas da plataforma.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 id="publicidade">4. Publicidade e Google AdSense</h2>
+    <p>Os portais da rede PortalUP podem exibir anúncios do <strong>Google AdSense</strong>, e o domínio principal poderá exibi-los no futuro. Sobre isso, é importante que você saiba:</p>
+    <ul>
+        <li>Fornecedores terceiros, incluindo o Google, usam cookies para exibir anúncios com base em visitas anteriores do usuário a este site ou a outros sites na internet.</li>
+        <li>O uso de cookies de publicidade pelo Google permite que ele e seus parceiros exibam anúncios para você com base nas suas visitas a este e a outros sites.</li>
+        <li>Você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com/" rel="noopener" target="_blank">Configurações de anúncios do Google</a>. Também é possível desativar cookies de fornecedores terceiros de publicidade personalizada em <a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">www.aboutads.info</a>.</li>
+        <li>Saiba como o Google usa dados de sites parceiros em <a href="https://policies.google.com/technologies/partner-sites?hl=pt-BR" rel="noopener" target="_blank">policies.google.com/technologies/partner-sites</a> e como usa cookies em publicidade em <a href="https://policies.google.com/technologies/ads?hl=pt-BR" rel="noopener" target="_blank">policies.google.com/technologies/ads</a>.</li>
+    </ul>
+    <p>Anúncios são sempre identificados como publicidade e não interferem no conteúdo editorial. Os vendedores autorizados de inventário publicitário estão listados no arquivo público <a href="/ads.txt">ads.txt</a>.</p>
+
+    <h2 id="finalidades">5. Para que usamos os dados</h2>
+    <ul>
+        <li>Prestar o serviço contratado: criar e manter contas, portais e o painel de administração (execução de contrato).</li>
+        <li>Manter os sites seguros e funcionando, prevenir fraudes e abusos (legítimo interesse e cumprimento de obrigações legais).</li>
+        <li>Entender a audiência e melhorar conteúdo e produto com estatísticas agregadas (legítimo interesse).</li>
+        <li>Exibir e medir publicidade que sustenta os portais (legítimo interesse ou consentimento, conforme o caso e a regra aplicável).</li>
+        <li>Responder mensagens e solicitações que você nos envia.</li>
+    </ul>
+    <p>Não vendemos dados pessoais.</p>
+
+    <h2 id="compartilhamento">6. Com quem compartilhamos</h2>
+    <p>Compartilhamos dados somente com fornecedores necessários para operar o serviço, cada um sob a própria política: provedores de hospedagem, banco de dados e armazenamento de imagens; a Kiwify, para pagamentos; o Google (Analytics, AdSense e Search Console), para medição, indexação e publicidade; e a Meta, para medição de anúncios no site comercial. Alguns desses fornecedores mantêm servidores fora do Brasil; nesses casos, a transferência ocorre nos termos permitidos pela LGPD. Também podemos fornecer dados quando exigido por lei ou ordem judicial.</p>
+
+    <h2 id="retencao">7. Armazenamento e segurança</h2>
+    <p>Guardamos os dados pelo tempo necessário para as finalidades acima ou pelo prazo exigido por lei. As conexões são protegidas por HTTPS, as senhas são armazenadas de forma criptografada (hash) e o acesso administrativo é restrito. Nenhum sistema é totalmente imune a incidentes; se algum ocorrer e puder causar risco relevante, comunicaremos os afetados e as autoridades conforme a lei.</p>
+
+    <h2 id="direitos">8. Seus direitos (LGPD)</h2>
+    <p>Pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode pedir: confirmação de que tratamos seus dados; acesso; correção de dados incompletos ou desatualizados; anonimização, bloqueio ou eliminação de dados desnecessários; portabilidade; informação sobre compartilhamentos; e revogação do consentimento, quando ele for a base do tratamento. Você também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+
+    <h2 id="controle">9. Como controlar cookies e anúncios</h2>
+    <ul>
+        <li><strong>No navegador:</strong> todos os navegadores permitem bloquear ou apagar cookies nas configurações. Bloquear cookies essenciais pode impedir o login.</li>
+        <li><strong>Anúncios do Google:</strong> <a href="https://adssettings.google.com/" rel="noopener" target="_blank">adssettings.google.com</a>.</li>
+        <li><strong>Google Analytics:</strong> o complemento oficial de desativação está em <a href="https://tools.google.com/dlpage/gaoptout?hl=pt-BR" rel="noopener" target="_blank">tools.google.com/dlpage/gaoptout</a>.</li>
+        <li><strong>Anúncios da Meta:</strong> nas configurações de preferências de anúncios da sua conta Facebook ou Instagram.</li>
+    </ul>
+
+    <h2 id="contato">10. Contato e alterações</h2>
+    <p>Para exercer seus direitos ou tirar dúvidas sobre esta política, escreva para <a href="mailto:Lup4357@gmail.com">Lup4357@gmail.com</a>. Podemos atualizar esta política quando houver mudança no serviço ou na lei; a data no topo indica a versão em vigor. Veja também os <a href="{% url 'pagina_termos' %}">Termos de Uso</a>.</p>
 </article>
 {% endblock %}

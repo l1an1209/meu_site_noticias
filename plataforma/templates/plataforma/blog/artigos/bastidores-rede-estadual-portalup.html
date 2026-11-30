@@ -1,0 +1,51 @@
+<p>Em novembro de 2026, colocamos no ar uma rede com um portal de notícias para cada unidade da federação: 26 estados e o Distrito Federal, cada um com endereço próprio dentro de portalnoticias.com.br. O objetivo era duplo. Queríamos mostrar, na prática, como a plataforma PortalUP funciona em escala — e testar, com conteúdo real, as escolhas editoriais e técnicas que recomendamos aos nossos clientes. Este texto conta como fizemos isso, o que deu certo e o que ainda estamos aprendendo.</p>
+
+<h2>Por que uma rede estadual</h2>
+<p>Uma plataforma de portais de notícias precisa provar que funciona com notícias de verdade, em volume, em lugares diferentes. Uma demonstração com textos fictícios não mostra os problemas reais: matérias sem foto, nomes de cidades parecidos, categorias que se repetem, fontes que bloqueiam acesso automatizado. Ao montar portais para todos os estados, passamos a enfrentar esses problemas do mesmo jeito que um cliente enfrentaria — e a corrigi-los na própria plataforma.</p>
+
+<h2>Regra número um: notícias verdadeiras e texto próprio</h2>
+<p>A primeira decisão foi editorial. Todas as notícias da rede precisam ser reais e atuais, apuradas a partir de fontes identificáveis. Não copiamos matérias de outros veículos: cada notícia é escrita com texto próprio, e a fonte original é citada com link no fim da matéria. Isso segue o que recomendamos em <a href="/blog/checagem-de-informacoes-redacao-pequena/">Checagem de informações</a> e em <a href="/blog/imagens-direitos-autorais-e-creditos/">direitos autorais</a>: os fatos são de todos, mas o texto de cada veículo pertence a quem o escreveu.</p>
+<p>Na prática, o processo é o de qualquer redação: identificar o fato, ler a fonte primária ou a cobertura original, conferir datas e nomes e escrever a notícia com as próprias palavras, deixando claro de onde veio a informação.</p>
+
+<h2>Imagens: licença livre e crédito completo</h2>
+<p>Imagens eram o ponto mais delicado. Uma rede com dezenas de notícias por dia precisa de fotos, mas usar imagens sem autorização estava fora de questão. Adotamos como padrão imagens do Wikimedia Commons, o acervo de mídia livre ligado à Wikipédia, verificando para cada arquivo a licença (domínio público ou licenças Creative Commons que permitem uso comercial) e registrando o crédito do autor.</p>
+<p>Quando não encontramos uma imagem adequada com licença compatível, a notícia é publicada sem foto. Em vez de usar uma imagem genérica qualquer, a plataforma exibe um bloco gráfico com a sigla do estado. Preferimos uma matéria sem foto a uma foto que não corresponde ao fato ou cujo uso não está autorizado.</p>
+
+<h2>O desafio da geografia: cidades com o mesmo nome</h2>
+<p>Um problema técnico interessante apareceu na classificação geográfica das notícias. Para organizar a rede, a plataforma identifica a qual estado e cidade cada notícia se refere, usando a lista oficial de municípios do IBGE. Parece simples, até encontrarmos os homônimos.</p>
+<p>O Brasil tem muitos nomes repetidos. Há municípios com o mesmo nome em estados diferentes, bairros com nome de capitais de outros estados e palavras comuns que também são nomes de cidades. Uma notícia sobre um bairro chamado Campo Grande, no Rio de Janeiro, não deveria ser classificada como notícia de Mato Grosso do Sul. Uma "fortaleza" histórica não é, necessariamente, a capital do Ceará.</p>
+<p>A primeira versão do classificador cometia esses erros. Reescrevemos as regras para considerar o contexto — a menção ao estado, a presença de outras cidades próximas, o tipo de lugar citado — e criamos testes automáticos com as próprias notícias publicadas, para garantir que os erros não voltem. Quando o contexto não é suficiente, o classificador prefere marcar a notícia como indefinida a arriscar uma classificação errada.</p>
+
+<h2>A parte técnica que todo portal recebe</h2>
+<p>A rede usa exatamente a mesma plataforma dos clientes. Cada portal tem, automaticamente:</p>
+<ul>
+    <li>Endereços de matéria estáveis e descritivos, com redirecionamento dos formatos antigos.</li>
+    <li>Sitemap e sitemap de notícias gerados automaticamente — veja <a href="/blog/sitemap-de-noticias-e-dados-estruturados/">como funcionam</a>.</li>
+    <li>Dados estruturados de notícia e URL canônica em cada matéria.</li>
+    <li>Layout de jornal pensado para leitura no celular.</li>
+</ul>
+<p>Do nosso lado, acompanhamos a indexação e a audiência da rede pelo Google Search Console e pelo Google Analytics 4.</p>
+<p>Quando a mesma notícia interessa a mais de um portal, a plataforma indica qual versão é a principal, para não criar conteúdo duplicado aos olhos dos buscadores.</p>
+
+<h2>O que aprendemos</h2>
+<ul>
+    <li><strong>Conteúdo real revela problemas que testes não revelam.</strong> Nomes de cidades, matérias sem imagem e fontes que bloqueiam acesso automatizado só apareceram com notícias de verdade.</li>
+    <li><strong>Imagem boa e legítima é escassa.</strong> Encontrar fotos com licença adequada para notícias do dia é trabalhoso. Para portais com equipe própria, a foto feita pela redação continua imbatível.</li>
+    <li><strong>Constância é mais difícil que lançamento.</strong> Colocar 27 portais no ar foi uma etapa; mantê-los atualizados exige rotina. Por isso, concentramos a atualização frequente em alguns estados prioritários, como recomendamos em <a href="/blog/rotina-de-publicacao-redacao-enxuta/">Rotina de publicação</a>.</li>
+    <li><strong>Indexação leva tempo.</strong> Mesmo com sitemaps e dados estruturados corretos, o Google leva semanas para rastrear e avaliar um conjunto novo de sites. Paciência faz parte do processo.</li>
+</ul>
+
+<h2>Próximos passos</h2>
+<p>A rede continua em evolução. Seguimos publicando notícias reais, ampliando a cobertura gradualmente e usando o que aprendemos para melhorar a plataforma — tanto para a rede quanto para os portais dos clientes. Quando algo der errado, vamos corrigir e, se for relevante, contar aqui.</p>
+
+<div class="bl-quadro">
+    <p class="bl-quadro__titulo">Princípios da rede</p>
+    <ul>
+        <li>Notícias reais e atuais, com texto próprio.</li>
+        <li>Fonte original sempre citada, com link.</li>
+        <li>Imagens apenas com licença compatível e crédito completo.</li>
+        <li>Na dúvida sobre um dado ou uma imagem, não publicar.</li>
+    </ul>
+</div>
+
+<p>Se você quer criar o seu próprio portal com a mesma base técnica, conheça os <a href="/#planos">planos do PortalUP</a>. Se tiver sugestões ou encontrar algum erro em um dos portais da rede, <a href="/contato/">fale com a gente</a>.</p>

@@ -23,9 +23,16 @@
             <a href="{{ url_home }}#planos" data-pup-event="click_subscribe">Assinar um plano</a>
             <a href="{% url 'pagina_contato' %}">Falar com a equipe</a>
         </nav>
+        <nav aria-label="Conteúdo">
+            <p class="up-footer__label">Conteúdo</p>
+            <a href="{% url 'blog_index' %}">Blog PortalUP</a>
+            <a href="{% url 'blog_tema' 'guias' %}">Guias</a>
+            <a href="{% url 'blog_tema' 'seo' %}">SEO para notícias</a>
+            <a href="{% url 'blog_tema' 'monetizacao' %}">Monetização</a>
+        </nav>
         <nav aria-label="Institucional">
             <p class="up-footer__label">Institucional</p>
-            <a href="{{ url_home }}#quem-somos">Quem somos</a>
+            <a href="{% url 'pagina_sobre' %}">Quem somos</a>
             <a href="{% url 'pagina_privacidade' %}">Política de Privacidade</a>
             <a href="{% url 'pagina_termos' %}">Termos de Uso</a>
             <a href="{% url 'pagina_contato' %}">Contato</a>

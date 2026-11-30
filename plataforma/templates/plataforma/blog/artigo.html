@@ -1,0 +1,107 @@
+{% extends "plataforma/comercial_base.html" %}
+{% load static_v %}
+{% block title %}{{ artigo.titulo }} — Blog PortalUP{% endblock %}
+{% block meta_description %}{{ artigo.resumo }}{% endblock %}
+{% block meta_extra %}
+    <link rel="canonical" href="{{ canonical }}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="author" content="{{ artigo.autoria }}">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PortalUP">
+    <meta property="og:title" content="{{ artigo.titulo }}">
+    <meta property="og:description" content="{{ artigo.resumo }}">
+    <meta property="og:url" content="{{ canonical }}">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="article:published_time" content="{{ artigo.publicado|date:'Y-m-d' }}">
+    <meta property="article:modified_time" content="{{ artigo.data_modificacao|date:'Y-m-d' }}">
+    <meta property="article:section" content="{{ tema.nome }}">
+    <meta name="twitter:card" content="summary">
+    <script type="application/ld+json">{{ json_ld }}</script>
+{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static_v 'css/blog.css' %}">{% endblock %}
+{% block body_class %}bl{% endblock %}
+{% block content %}
+<div class="bl-progresso" aria-hidden="true"><span data-bl-progresso></span></div>
+<article class="bl-artigo" style="--bl-cor: {{ tema.cor }}">
+    <header class="bl-artigo__cabeca">
+        <div class="up-wrap bl-artigo__cabeca-inner">
+            <nav class="bl-trilha" aria-label="Você está em">
+                <a href="{% url 'index' %}">Início</a><span aria-hidden="true">/</span>
+                <a href="{% url 'blog_index' %}">Blog</a><span aria-hidden="true">/</span>
+                <a href="{% url 'blog_tema' tema.slug %}">{{ tema.nome }}</a>
+            </nav>
+            <a class="bl-rotulo bl-rotulo--link" href="{% url 'blog_tema' tema.slug %}"><i data-lucide="{{ tema.icone }}" aria-hidden="true"></i>{{ tema.nome }}</a>
+            <h1 class="bl-artigo__titulo">{{ artigo.titulo }}</h1>
+            <p class="bl-artigo__linha-fina">{{ artigo.resumo }}</p>
+            <div class="bl-assinatura">
+                <span class="bl-assinatura__selo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9a4 4 0 0 1 4-4h6"/><path d="M12 9l4-4 4 4"/><path d="M16 5v9"/></svg></span>
+                <div>
+                    <strong>Por <a href="{% url 'pagina_sobre' %}">{{ artigo.autoria }}</a></strong>
+                    <span>Publicado em <time datetime="{{ artigo.publicado|date:'Y-m-d' }}">{{ artigo.publicado|date:'j \d\e F \d\e Y' }}</time>{% if artigo.atualizado %} · atualizado em <time datetime="{{ artigo.atualizado|date:'Y-m-d' }}">{{ artigo.atualizado|date:'j \d\e F \d\e Y' }}</time>{% endif %} · {{ artigo.minutos_leitura }} min de leitura</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="up-wrap bl-artigo__grade">
+        {% if sumario %}
+        <aside class="bl-sumario" aria-labelledby="bl-sumario-titulo">
+            <div class="bl-sumario__caixa">
+                <p id="bl-sumario-titulo" class="bl-sumario__titulo">Neste artigo</p>
+                <ol>
+                    {% for s in sumario %}<li><a href="#{{ s.id }}" data-bl-ancora>{{ s.titulo }}</a></li>{% endfor %}
+                </ol>
+            </div>
+        </aside>
+        {% endif %}
+        <div class="bl-texto">
+            {{ corpo_html }}
+            <footer class="bl-texto__fim">
+                <p class="bl-nota"><i data-lucide="info" aria-hidden="true"></i><span>Conteúdo original da {{ artigo.autoria }}, de caráter informativo. Recomendações sobre leis, impostos ou contratos não substituem a orientação de um profissional habilitado. Encontrou um erro? <a href="{% url 'pagina_contato' %}">Fale com a gente</a>.</span></p>
+                <div class="bl-compartilhar">
+                    <span>Compartilhe</span>
+                    <a href="https://wa.me/?text={{ artigo.titulo|urlencode }}%20{{ canonical|urlencode }}" target="_blank" rel="noopener" aria-label="Compartilhar no WhatsApp"><i data-lucide="message-circle"></i></a>
+                    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ canonical|urlencode }}" target="_blank" rel="noopener" aria-label="Compartilhar no LinkedIn"><i data-lucide="linkedin"></i></a>
+                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ canonical|urlencode }}" target="_blank" rel="noopener" aria-label="Compartilhar no Facebook"><i data-lucide="facebook"></i></a>
+                    <button type="button" data-bl-copiar="{{ canonical }}" aria-label="Copiar link"><i data-lucide="link"></i><span data-bl-copiar-texto>Copiar link</span></button>
+                </div>
+            </footer>
+        </div>
+    </div>
+</article>
+
+<section class="bl-relacionados" aria-labelledby="bl-rel-titulo">
+    <div class="up-wrap">
+        <h2 id="bl-rel-titulo" class="bl-secao">Continue lendo</h2>
+        <div class="bl-grade bl-grade--3">
+            {% for a in relacionados %}
+            <article class="bl-card" style="--bl-cor: {{ a.tema_obj.cor }}">
+                <a class="bl-card__link" href="{{ a.url }}">
+                    <div class="bl-capa" aria-hidden="true"><i data-lucide="{{ a.tema_obj.icone }}"></i></div>
+                    <div class="bl-card__corpo">
+                        <p class="bl-rotulo">{{ a.tema_obj.nome }}</p>
+                        <h3 class="bl-card__titulo">{{ a.titulo }}</h3>
+                        <p class="bl-meta">{{ a.minutos_leitura }} min de leitura</p>
+                    </div>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+        <p class="bl-relacionados__todos"><a class="ed-link-seta" href="{% url 'blog_index' %}">Ver todos os artigos <i data-lucide="arrow-up-right"></i></a></p>
+    </div>
+</section>
+
+<section class="bl-cta" aria-labelledby="bl-cta-titulo">
+    <div class="up-wrap bl-cta__grade">
+        <div>
+            <p class="ed-kicker ed-kicker--claro">Da teoria à prática</p>
+            <h2 id="bl-cta-titulo" class="bl-cta__titulo">Crie um portal de notícias com tudo isso já configurado.</h2>
+        </div>
+        <div class="bl-cta__acoes">
+            <p>Sitemap de notícias, dados estruturados e páginas otimizadas para o Google já vêm prontos — para você se concentrar no jornalismo.</p>
+            <a class="up-btn up-btn--primary up-btn--lg" href="{% url 'index' %}#planos">Conhecer o PortalUP <i data-lucide="arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static_v 'js/blog.js' %}" defer></script>{% endblock %}

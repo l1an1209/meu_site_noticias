@@ -19,6 +19,7 @@
             <a href="{% if not na_home %}{{ url_home }}{% endif %}#recursos">Recursos</a>
             <a href="{% if not na_home %}{{ url_home }}{% endif %}#planos">Planos</a>
             <a href="{% if not na_home %}{{ url_home }}{% endif %}#duvidas">Dúvidas</a>
+            <a href="{% url 'blog_index' %}"{% if na_blog %} aria-current="page"{% endif %}>Blog</a>
         </nav>
         <div class="up-nav__actions">
             <a class="up-btn up-btn--quiet up-nav__entrar" href="{% url 'entrar' %}">Entrar</a>
@@ -38,6 +39,7 @@
         <a href="{% if not na_home %}{{ url_home }}{% endif %}#recursos">Recursos</a>
         <a href="{% if not na_home %}{{ url_home }}{% endif %}#planos">Planos</a>
         <a href="{% if not na_home %}{{ url_home }}{% endif %}#duvidas">Dúvidas</a>
+        <a href="{% url 'blog_index' %}">Blog</a>
         <a href="{% url 'entrar' %}">Entrar</a>
     </nav>
 </header>

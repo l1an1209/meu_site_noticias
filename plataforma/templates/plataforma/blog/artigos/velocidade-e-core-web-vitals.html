@@ -1,0 +1,54 @@
+<p>Um leitor clica em uma notícia, a tela fica em branco por alguns segundos, o texto aparece, um anúncio carrega de repente e empurra o parágrafo para baixo, e ele toca no lugar errado. Muitos desistem antes do primeiro parágrafo. Velocidade e estabilidade não são detalhes técnicos: elas definem se o conteúdo que a redação produziu com cuidado vai ser lido. O Google mede parte dessa experiência com um conjunto de métricas chamado <strong>Core Web Vitals</strong>. Este artigo explica cada uma delas e os problemas mais comuns em sites de notícias.</p>
+
+<h2>Por que velocidade importa para portais</h2>
+<p>Notícias são lidas principalmente no celular, muitas vezes em conexões móveis instáveis, em intervalos curtos — na fila, no ônibus, no almoço. Nessas condições, cada segundo de espera aumenta a chance de abandono. Além disso, a experiência da página faz parte dos sinais que o Google considera em seus sistemas de classificação, e a recomendação do próprio Google é que os sites busquem bons resultados nas Core Web Vitals.</p>
+
+<h2>As três métricas principais</h2>
+<h3>LCP — Largest Contentful Paint (maior renderização de conteúdo)</h3>
+<p>Mede quanto tempo leva para o maior elemento visível da tela — geralmente a foto principal ou o título da matéria — aparecer. É um indicador de quando o leitor percebe que a página "carregou". O Google considera bom um LCP de até <strong>2,5 segundos</strong>.</p>
+<h3>INP — Interaction to Next Paint (interação até a próxima pintura)</h3>
+<p>Mede a rapidez com que a página responde às interações do leitor — um toque em um botão, a abertura do menu, a digitação na busca. O INP substituiu a métrica anterior, o FID, em março de 2024. O Google considera bom um INP de até <strong>200 milissegundos</strong>.</p>
+<h3>CLS — Cumulative Layout Shift (mudança cumulativa de layout)</h3>
+<p>Mede o quanto os elementos da página "pulam" de lugar durante o carregamento. É aquela situação em que você vai tocar em um link e um anúncio aparece, empurrando tudo. O Google considera bom um CLS de até <strong>0,1</strong>.</p>
+<p>Para cada métrica, a referência é que pelo menos 75% das visitas tenham bom desempenho, considerando separadamente celular e computador.</p>
+
+<h2>Os vilões mais comuns em sites de notícias</h2>
+<h3>Imagens pesadas</h3>
+<p>Uma foto tirada com um celular moderno pode ter vários megabytes. Publicada sem tratamento, ela atrasa o carregamento de toda a página. Soluções:</p>
+<ul>
+    <li>Redimensionar as imagens para o tamanho em que serão exibidas.</li>
+    <li>Usar formatos modernos e eficientes, como WebP ou AVIF, quando a plataforma permitir.</li>
+    <li>Servir tamanhos diferentes para celular e computador.</li>
+    <li>Carregar sob demanda (lazy loading) as imagens que ficam mais abaixo na página — mas <strong>não</strong> a imagem principal, que deve carregar o quanto antes.</li>
+</ul>
+<h3>Anúncios sem espaço reservado</h3>
+<p>É uma das principais causas de CLS em portais. Quando um espaço de anúncio não tem dimensões reservadas, o conteúdo se desloca quando o anúncio aparece. A solução é definir, no layout, a altura mínima de cada espaço publicitário, mesmo antes de o anúncio carregar.</p>
+<h3>Scripts demais</h3>
+<p>Cada ferramenta adicionada — medição, pixel de rede social, widget de comentários, botões de compartilhamento, chat, pop-up de inscrição — acrescenta código que o navegador precisa baixar e executar. Somados, eles deixam a página lenta e prejudicam o INP. Faça um inventário periódico e remova o que não é usado. Carregue de forma adiada (com atributos como <code>defer</code> ou <code>async</code>) o que não é essencial para a primeira leitura.</p>
+<h3>Fontes e estilos bloqueantes</h3>
+<p>Fontes personalizadas e arquivos de estilo grandes podem atrasar a exibição do texto. Use poucas famílias de fontes, com a opção de exibir um texto provisório enquanto a fonte carrega, e mantenha o CSS enxuto.</p>
+<h3>Vídeos e incorporações</h3>
+<p>Vídeos incorporados de plataformas externas, publicações de redes sociais e mapas carregam bastante código. Uma técnica comum é exibir primeiro uma imagem de prévia e só carregar o conteúdo completo quando o leitor tocar nela.</p>
+
+<h2>Como medir</h2>
+<ul>
+    <li><strong>PageSpeed Insights:</strong> ferramenta gratuita do Google. Mostra dados reais de usuários do Chrome (quando há volume suficiente) e um diagnóstico de laboratório com sugestões.</li>
+    <li><strong>Relatório de Core Web Vitals do Search Console:</strong> agrupa as páginas do site com problemas semelhantes, separando celular e computador.</li>
+    <li><strong>Ferramentas de desenvolvedor do navegador:</strong> para quem tem acesso técnico, permitem investigar em detalhe o que atrasa cada página.</li>
+</ul>
+<p>Os dados de usuários reais são os que contam para a avaliação do Google. Os testes de laboratório servem para diagnosticar e verificar correções.</p>
+
+<h2>O equilíbrio com a publicidade</h2>
+<p>Anúncios sustentam muitos portais, mas também pesam. O ponto de equilíbrio passa por limitar a quantidade de espaços por página, reservar o espaço de cada anúncio, evitar formatos intrusivos (pop-ups que cobrem o conteúdo, vídeos que tocam sozinhos com som) e priorizar a leitura do texto. Um portal mais rápido tende a reter mais leitores, que veem mais páginas — o que, no fim, também favorece a receita. Veja <a href="/blog/como-monetizar-um-portal-de-noticias/">Como monetizar um portal de notícias</a>.</p>
+
+<div class="bl-quadro">
+    <p class="bl-quadro__titulo">Metas de referência</p>
+    <ul>
+        <li><strong>LCP:</strong> até 2,5 segundos.</li>
+        <li><strong>INP:</strong> até 200 milissegundos.</li>
+        <li><strong>CLS:</strong> até 0,1.</li>
+        <li>Pelo menos 75% das visitas dentro dessas metas, no celular e no computador.</li>
+    </ul>
+</div>
+
+<p>Boa parte da velocidade de um portal depende da plataforma em que ele é construído: a forma como as imagens são processadas, como o código é carregado e como os espaços de anúncio são desenhados. Escolher uma base bem resolvida tecnicamente economiza muito trabalho — e deixa a redação livre para se preocupar com o que realmente importa: o conteúdo. Para o panorama completo de SEO, veja <a href="/blog/seo-para-portais-de-noticias/">SEO para portais de notícias</a>.</p>

@@ -280,6 +280,9 @@ body.up .up-btn--quiet:hover { color: var(--text); }
 /* Rodapé */
 .up-footer { background: #040c12; color: rgba(255, 255, 255, 0.66); padding: 4rem 0 2rem; font-size: 0.93rem; }
 .up-footer__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 2.5rem; }
+@media (min-width: 961px) {
+    .up-footer__grid:has(> nav:nth-of-type(4)) { grid-template-columns: 1.5fr repeat(4, 1fr); gap: 2rem; }
+}
 .up-footer__brand p { margin: 1rem 0; max-width: 22rem; }
 .up-footer__mail { display: inline-flex; align-items: center; gap: 0.45rem; color: #fff !important; text-decoration: none; font-weight: 600; }
 .up-footer__mail svg { width: 16px; height: 16px; color: var(--brand-300); }

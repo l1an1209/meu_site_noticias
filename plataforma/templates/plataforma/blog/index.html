@@ -1,0 +1,116 @@
+{% extends "plataforma/comercial_base.html" %}
+{% load static_v %}
+{% block title %}{% if tema_atual %}{{ tema_atual.nome }} — Blog PortalUP{% else %}Blog PortalUP — guias de jornalismo digital, SEO e monetização para portais{% endif %}{% endblock %}
+{% block meta_description %}{% if tema_atual %}{{ tema_atual.descricao }}{% else %}Guias práticos para quem cria e mantém portais de notícias: linha editorial, SEO, Google Notícias, monetização com AdSense e anunciantes locais, LGPD e rotina de redação.{% endif %}{% endblock %}
+{% block meta_extra %}
+    <link rel="canonical" href="{{ canonical }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PortalUP">
+    <meta property="og:title" content="{% if tema_atual %}{{ tema_atual.nome }} — {% endif %}Blog PortalUP">
+    <meta property="og:url" content="{{ canonical }}">
+    <meta property="og:locale" content="pt_BR">
+    <script type="application/ld+json">{{ json_ld }}</script>
+{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static_v 'css/blog.css' %}">{% endblock %}
+{% block body_class %}bl{% endblock %}
+{% block content %}
+<header class="bl-masthead">
+    <div class="up-wrap">
+        <nav class="bl-trilha" aria-label="Você está em">
+            <a href="{% url 'index' %}">Início</a><span aria-hidden="true">/</span>
+            {% if tema_atual %}<a href="{% url 'blog_index' %}">Blog</a><span aria-hidden="true">/</span><span aria-current="page">{{ tema_atual.nome }}</span>{% else %}<span aria-current="page">Blog</span>{% endif %}
+        </nav>
+        <div class="bl-masthead__grade">
+            <div>
+                <p class="ed-kicker">{% if tema_atual %}Tema{% else %}Blog PortalUP{% endif %}</p>
+                <h1 class="bl-masthead__titulo">{% if tema_atual %}{{ tema_atual.nome }}{% else %}O ofício de fazer <em>jornalismo digital</em>{% endif %}</h1>
+                <p class="bl-masthead__linha">{% if tema_atual %}{{ tema_atual.descricao }}{% else %}Guias práticos e independentes para quem cria, mantém e faz crescer um portal de notícias: apuração, linha editorial, SEO, monetização e gestão de redações enxutas.{% endif %}</p>
+            </div>
+            <dl class="bl-masthead__fatos">
+                <div><dt>{{ total_artigos }}</dt><dd>artigos originais</dd></div>
+                <div><dt>{{ temas|length }}</dt><dd>temas</dd></div>
+                <div><dt>100%</dt><dd>texto original</dd></div>
+            </dl>
+        </div>
+        <nav class="bl-temas" aria-label="Temas do blog">
+            <a href="{% url 'blog_index' %}" class="bl-chip{% if not tema_atual %} is-ativo{% endif %}"{% if not tema_atual %} aria-current="page"{% endif %}>Todos</a>
+            {% for tema, n in temas %}
+            <a href="{% url 'blog_tema' tema.slug %}" class="bl-chip{% if tema_atual.slug == tema.slug %} is-ativo{% endif %}" style="--bl-cor: {{ tema.cor }}"{% if tema_atual.slug == tema.slug %} aria-current="page"{% endif %}>
+                <i data-lucide="{{ tema.icone }}" aria-hidden="true"></i>{{ tema.nome }} <span class="bl-chip__n">{{ n }}</span>
+            </a>
+            {% endfor %}
+        </nav>
+    </div>
+</header>
+
+{% if destaques %}
+<section class="bl-destaques" aria-label="Em destaque">
+    <div class="up-wrap bl-destaques__grade">
+        {% with principal=destaques.0 %}
+        <a class="bl-principal" href="{{ principal.url }}" style="--bl-cor: {{ principal.tema_obj.cor }}">
+            <div class="bl-capa bl-capa--grande" aria-hidden="true">
+                <i data-lucide="{{ principal.tema_obj.icone }}"></i>
+                <span class="bl-capa__tema">{{ principal.tema_obj.nome }}</span>
+            </div>
+            <div class="bl-principal__texto">
+                <p class="bl-rotulo">{{ principal.tema_obj.nome }}</p>
+                <h2 class="bl-principal__titulo">{{ principal.titulo }}</h2>
+                <p class="bl-principal__resumo">{{ principal.resumo }}</p>
+                <p class="bl-meta"><time datetime="{{ principal.publicado|date:'Y-m-d' }}">{{ principal.publicado|date:'j \d\e F \d\e Y' }}</time> · {{ principal.minutos_leitura }} min de leitura</p>
+            </div>
+        </a>
+        {% endwith %}
+        <div class="bl-secundarios">
+            {% for a in destaques|slice:"1:" %}
+            <a class="bl-secundario" href="{{ a.url }}" style="--bl-cor: {{ a.tema_obj.cor }}">
+                <p class="bl-rotulo">{{ a.tema_obj.nome }}</p>
+                <h2 class="bl-secundario__titulo">{{ a.titulo }}</h2>
+                <p class="bl-secundario__resumo">{{ a.resumo }}</p>
+                <p class="bl-meta">{{ a.minutos_leitura }} min de leitura</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="bl-lista" aria-labelledby="bl-lista-titulo">
+    <div class="up-wrap">
+        <div class="bl-lista__cabeca">
+            <h2 id="bl-lista-titulo" class="bl-secao">{% if tema_atual %}Artigos sobre {{ tema_atual.nome|lower }}{% else %}Todos os artigos{% endif %}</h2>
+            <span class="bl-lista__total">{{ artigos|length }} artigo{{ artigos|length|pluralize }}</span>
+        </div>
+        <div class="bl-grade">
+            {% for a in artigos %}
+            <article class="bl-card" style="--bl-cor: {{ a.tema_obj.cor }}">
+                <a class="bl-card__link" href="{{ a.url }}">
+                    <div class="bl-capa" aria-hidden="true">
+                        <i data-lucide="{{ a.tema_obj.icone }}"></i>
+                        <span class="bl-capa__num">{{ forloop.counter|stringformat:"02d" }}</span>
+                    </div>
+                    <div class="bl-card__corpo">
+                        <p class="bl-rotulo">{{ a.tema_obj.nome }}</p>
+                        <h3 class="bl-card__titulo">{{ a.titulo }}</h3>
+                        <p class="bl-card__resumo">{{ a.resumo }}</p>
+                        <p class="bl-meta"><time datetime="{{ a.publicado|date:'Y-m-d' }}">{{ a.publicado|date:'j M Y' }}</time> · {{ a.minutos_leitura }} min</p>
+                    </div>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="bl-cta" aria-labelledby="bl-cta-titulo">
+    <div class="up-wrap bl-cta__grade">
+        <div>
+            <p class="ed-kicker ed-kicker--claro">Da teoria à prática</p>
+            <h2 id="bl-cta-titulo" class="bl-cta__titulo">Tudo o que você leu aqui já vem configurado no PortalUP.</h2>
+        </div>
+        <div class="bl-cta__acoes">
+            <p>Sitemap de notícias, dados estruturados e páginas otimizadas para o Google já vêm prontos — para você se concentrar no jornalismo.</p>
+            <a class="up-btn up-btn--primary up-btn--lg" href="{% url 'index' %}#planos">Conhecer o PortalUP <i data-lucide="arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+{% endblock %}

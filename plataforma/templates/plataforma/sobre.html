@@ -1,0 +1,41 @@
+{% extends "plataforma/comercial_base.html" %}
+{% load static_v %}
+{% block title %}Quem somos — PortalUP{% endblock %}
+{% block meta_description %}O PortalUP é uma plataforma brasileira para criar e administrar portais de notícias, e mantém um blog editorial sobre jornalismo digital, SEO e monetização.{% endblock %}
+{% block meta_extra %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{% url 'pagina_sobre' %}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static_v 'css/blog.css' %}">{% endblock %}
+{% block body_class %}bl{% endblock %}
+{% block content %}
+<article class="up-wrap ed-legal bl-sobre">
+    <p class="ed-kicker">Institucional</p>
+    <h1 class="ed-h2">Quem somos</h1>
+    <p class="bl-sobre__abre">O PortalUP é uma plataforma brasileira para criar e administrar portais de notícias. Nasceu para que jornalistas, veículos e empresas tenham um portal moderno, seguro e com a própria marca, sem precisar desenvolver o sistema do zero.</p>
+
+    <h2>O que fazemos</h2>
+    <p>Oferecemos, por assinatura mensal, a tecnologia de um portal completo: publicação de notícias, categorias, páginas otimizadas para mecanismos de busca, sitemap de notícias, dados estruturados e um painel para a equipe editorial. Cuidamos da infraestrutura, da segurança e da evolução do produto; cada cliente cuida do próprio conteúdo e responde por ele.</p>
+
+    <h2>A rede de portais estaduais</h2>
+    <p>Além dos portais dos clientes, mantemos uma rede com um portal para cada unidade da federação. Nessa rede, as notícias são escritas com texto próprio, sempre com o link da fonte original, e as imagens usadas vêm de acervos com licença livre, com o crédito do autor. Contamos como fazemos isso no artigo <a href="{% url 'blog_artigo' 'bastidores-rede-estadual-portalup' %}">Bastidores: como montamos uma rede de portais nos 27 estados</a>.</p>
+
+    <h2>O blog</h2>
+    <p>No <a href="{% url 'blog_index' %}">Blog PortalUP</a> publicamos guias originais sobre o ofício de manter um portal de notícias: linha editorial, apuração, SEO, Google Notícias, monetização, LGPD e rotina de redações pequenas. Os textos são escritos pela Redação PortalUP, têm caráter informativo e são revisados quando as regras das ferramentas mudam. Se você encontrar um erro, <a href="{% url 'pagina_contato' %}">avise a gente</a> — corrigimos e registramos a data da atualização.</p>
+
+    <h2>Nossos princípios</h2>
+    <ul>
+        <li><strong>Informação verdadeira.</strong> Não publicamos números, depoimentos ou casos que não possamos comprovar.</li>
+        <li><strong>Crédito a quem produziu.</strong> Fonte citada e link para o original; imagens com licença e autoria indicadas.</li>
+        <li><strong>Transparência com o leitor.</strong> Publicidade é identificada como publicidade, e a <a href="{% url 'pagina_privacidade' %}">Política de Privacidade</a> explica quais dados e cookies são usados.</li>
+        <li><strong>A marca é do cliente.</strong> Cada portal tem a própria identidade; a plataforma não mistura um cliente com outro.</li>
+    </ul>
+
+    <h2>Contato</h2>
+    <p>Dúvidas, sugestões de pauta para o blog, correções ou interesse em ter um portal: <a href="mailto:Lup4357@gmail.com">Lup4357@gmail.com</a>. Também é possível usar a página de <a href="{% url 'pagina_contato' %}">contato</a>.</p>
+
+    {% if artigos_recentes %}
+    <h2>Leituras recomendadas</h2>
+    <ul class="bl-sobre__leituras">
+        {% for a in artigos_recentes %}<li><a href="{{ a.url }}">{{ a.titulo }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+</article>
+{% endblock %}

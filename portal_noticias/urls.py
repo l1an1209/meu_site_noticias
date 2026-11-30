@@ -14,6 +14,7 @@ from plataforma.views_vendas import (
     PaginaTermosView,
     PaginaVendasView,
 )
+from plataforma.views_blog import BlogArtigoView, BlogIndexView, PaginaSobreView
 from plataforma.views_webhooks import kiwify_webhook
 from plataforma.views_analytics import collect_analytics
 from plataforma.views_campanha import CampanhaIrView
@@ -32,6 +33,10 @@ urlpatterns = [
     path('privacidade/', PaginaPrivacidadeView.as_view(), name='pagina_privacidade'),
     path('termos/', PaginaTermosView.as_view(), name='pagina_termos'),
     path('contato/', PaginaContatoView.as_view(), name='pagina_contato'),
+    path('sobre/', PaginaSobreView.as_view(), name='pagina_sobre'),
+    path('blog/', BlogIndexView.as_view(), name='blog_index'),
+    path('blog/tema/<slug:tema>/', BlogIndexView.as_view(), name='blog_tema'),
+    path('blog/<slug:slug>/', BlogArtigoView.as_view(), name='blog_artigo'),
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
     path('news-sitemap.xml', NewsSitemapView.as_view(), name='news_sitemap'),
     path('robots.txt', RobotsTxtView.as_view(), name='robots_txt'),
