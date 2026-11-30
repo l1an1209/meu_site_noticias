@@ -114,6 +114,28 @@ def noticia_capa(noticia):
     return _placeholder_map()['default']
 
 
+@register.filter
+def blocos_pequenos(blocos):
+    """Editorias com menos de 3 notícias: viram uma grade única na capa."""
+    return [b for b in (blocos or []) if 0 < len(b.get('noticias') or []) < 3]
+
+
+@register.simple_tag
+def capa_real(noticia):
+    """URL da foto da própria notícia (capa ou galeria); '' quando não há foto.
+
+    O layout de jornal mostra um bloco com a marca do portal no lugar de foto
+    de banco de imagens, que costumava não ter relação com o fato noticiado.
+    """
+    if noticia.imagem:
+        return noticia.imagem.url
+    fotos = getattr(noticia, '_prefetched_objects_cache', {}).get('fotos')
+    if fotos is None:
+        fotos = noticia.fotos.all()[:1]
+    primeira = next((f for f in fotos if f.imagem), None)
+    return primeira.imagem.url if primeira else ''
+
+
 def _placeholder_map():
     return {
         'default': getattr(

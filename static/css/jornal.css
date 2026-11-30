@@ -1,0 +1,472 @@
+/* =====================================================================
+   PortalUP · Layout de jornal (site público de todos os portais)
+   ---------------------------------------------------------------------
+   Carregado por último em noticias/base.html. Estrutura de grande portal
+   de notícias: barra da marca, editorias fixas, manchetes, feed em lista,
+   mais lidas numeradas e blocos por editoria. As cores vêm do portal
+   (--primary, --navy, --accent). Os temas (classe tema-* no <body>) mudam
+   só o acabamento; a estrutura e o alinhamento são os mesmos para todos.
+   ===================================================================== */
+
+:root {
+    --jn-texto: #16181d;
+    --jn-texto-2: #4a4f59;
+    --jn-texto-3: #7a808b;
+    --jn-linha: #e6e8ec;
+    --jn-fundo-suave: #f5f6f8;
+    --jn-raio: 6px;
+    --jn-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --jn-titulo: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --jn-marca: color-mix(in srgb, var(--primary, #0f766e) 90%, #000);
+    --jn-cor: var(--primary, #0f766e);
+    --jn-cor-texto: color-mix(in srgb, var(--primary, #0f766e) 82%, #000);
+}
+
+body[class*="tema-"] {
+    background: #fff;
+    color: var(--jn-texto);
+    font-family: var(--jn-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+body[class*="tema-"] a { text-underline-offset: 3px; }
+
+/* Uma única largura para tudo (cabeçalho, editorias, faixa, conteúdo e
+   rodapé). Antes o conteúdo tinha 1140px e o topo 1320px: era a origem
+   do "site desalinhado". Abaixo de 1200px valem as larguras do Bootstrap. */
+@media (min-width: 1200px) {
+    body[class*="tema-"] .container,
+    body[class*="tema-"] .site-main > .container,
+    body[class*="tema-"] .faixa > .container { max-width: 1200px; }
+}
+
+.jn-skip {
+    position: absolute; left: 1rem; top: -60px; z-index: 2000;
+    background: #fff; color: var(--jn-texto); padding: 0.5rem 0.9rem; border-radius: var(--jn-raio);
+    font-weight: 600; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.jn-skip:focus { top: 0.75rem; }
+
+/* ------------------------------------------------------------ Cabeçalho */
+.jn-header { background: var(--jn-marca); color: #fff; }
+.jn-header__bar {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem;
+    min-height: 68px;
+}
+.jn-header__menu {
+    justify-self: start; display: inline-flex; align-items: center; gap: 0.6rem;
+    background: transparent; border: 0; color: #fff; padding: 0.4rem 0.2rem; cursor: pointer;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.jn-header__menu:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+.jn-burger { display: inline-flex; flex-direction: column; gap: 4px; width: 22px; }
+.jn-burger span { display: block; height: 2px; border-radius: 2px; background: currentColor; }
+.jn-brand {
+    justify-self: center; display: inline-flex; align-items: center; gap: 0.7rem;
+    color: #fff; text-decoration: none; min-width: 0;
+}
+.jn-brand:hover { color: #fff; }
+.jn-brand__logo { height: 42px; width: auto; max-width: 140px; object-fit: contain; border-radius: 6px; background: #fff; padding: 2px; }
+.jn-brand__name {
+    font-family: var(--jn-titulo); font-weight: 800; font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+    letter-spacing: -0.03em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.jn-header__tools { justify-self: end; display: flex; align-items: center; gap: 0.5rem; }
+.jn-search {
+    display: flex; align-items: center; height: 38px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22);
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.jn-search:focus-within { background: #fff; border-color: #fff; }
+.jn-search input {
+    width: 150px; border: 0; outline: 0; background: transparent; color: #fff;
+    padding: 0 0.25rem 0 0.95rem; font-size: 0.88rem;
+}
+.jn-search input::placeholder { color: rgba(255, 255, 255, 0.78); }
+.jn-search:focus-within input { color: var(--jn-texto); }
+.jn-search:focus-within input::placeholder { color: var(--jn-texto-3); }
+.jn-search button { border: 0; background: transparent; color: inherit; width: 38px; height: 38px; color: #fff; }
+.jn-search:focus-within button { color: var(--jn-texto-2); }
+.jn-icon-btn {
+    display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px;
+    border-radius: 50%; color: #fff; text-decoration: none; transition: background 0.15s ease;
+}
+.jn-icon-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.jn-icon-btn .badge-painel { position: absolute; top: 2px; right: 0; }
+.jn-btn-envio {
+    align-items: center; height: 38px; padding: 0 1rem; border-radius: 999px;
+    background: #fff; color: var(--jn-cor-texto); font-size: 0.84rem; font-weight: 700; text-decoration: none;
+    white-space: nowrap;
+}
+.jn-btn-envio:hover { background: rgba(255, 255, 255, 0.9); color: var(--jn-cor-texto); }
+
+/* ------------------------------------------------------------ Editorias */
+.jn-editorias {
+    position: sticky; top: 0; z-index: 1020;
+    background: rgba(255, 255, 255, 0.97); backdrop-filter: saturate(1.4) blur(8px);
+    border-bottom: 1px solid var(--jn-linha);
+}
+.jn-editorias__row { display: flex; align-items: center; gap: 1.25rem; min-height: 50px; }
+.jn-editorias__list {
+    display: flex; align-items: stretch; gap: 0.15rem; margin: 0; padding: 0; list-style: none;
+    flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+            mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+}
+.jn-editorias__list::-webkit-scrollbar { display: none; }
+.jn-editorias__list > li { flex-shrink: 0; }
+.jn-editorias__link {
+    position: relative; display: flex; align-items: center; height: 50px; padding: 0 0.75rem;
+    color: #2b2f36; font-size: 0.9rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.jn-editorias__list > li:first-child .jn-editorias__link { padding-left: 0; }
+.jn-editorias__link:hover { color: var(--jn-cor-texto); }
+.jn-editorias__link.is-active { color: var(--jn-cor-texto); }
+.jn-editorias__link.is-active::after {
+    content: ''; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0; height: 3px;
+    border-radius: 3px 3px 0 0; background: var(--jn-cor);
+}
+.jn-editorias__list > li:first-child .jn-editorias__link.is-active::after { left: 0; }
+.jn-editorias__info { flex-shrink: 0; display: flex; align-items: center; gap: 1rem; font-size: 0.8rem; color: var(--jn-texto-3); }
+.jn-editorias .jn-date { display: inline; white-space: nowrap; text-transform: none; }
+.jn-clima { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--jn-texto-2); text-decoration: none; white-space: nowrap; }
+.jn-clima i { color: var(--jn-cor); }
+.jn-clima strong { color: var(--jn-texto); }
+.jn-clima:hover { color: var(--jn-cor-texto); }
+
+/* Menu lateral (todas as telas) */
+.jn-menu { width: min(340px, 88vw) !important; border-right: 0 !important; }
+.jn-menu__head { background: var(--jn-marca); color: #fff; }
+.jn-menu__titulo { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+.jn-menu__busca { display: flex; border: 1px solid var(--jn-linha); border-radius: 999px; overflow: hidden; margin-bottom: 1.25rem; }
+.jn-menu__busca input { flex: 1; border: 0; outline: 0; padding: 0.6rem 1rem; font-size: 0.95rem; min-width: 0; }
+.jn-menu__busca button { border: 0; background: var(--jn-cor); color: #fff; width: 46px; }
+.jn-menu__rotulo { margin: 0 0 0.4rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--jn-texto-3); }
+.jn-menu__lista { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+.jn-menu__lista a {
+    display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0; border-bottom: 1px solid var(--jn-linha);
+    color: var(--jn-texto); font-weight: 600; text-decoration: none;
+}
+.jn-menu__lista a:hover { color: var(--jn-cor-texto); }
+.jn-menu__lista--sec a { font-weight: 500; color: var(--jn-texto-2); }
+.jn-menu__lista--sec i { width: 18px; text-align: center; color: var(--jn-cor); }
+
+/* ------------------------------------------------------------ Estrutura */
+.jn-main { padding-top: 1.75rem; padding-bottom: 3rem; }
+body[class*="tema-"] .site-main { min-height: 50vh; background: transparent; }
+
+.jn-chapeu {
+    display: block; margin-bottom: 0.3rem; color: var(--jn-cor-texto); text-decoration: none;
+    font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.3;
+}
+a.jn-chapeu:hover { text-decoration: underline; }
+.jn-meta { display: block; font-size: 0.8rem; color: var(--jn-texto-3); font-variant-numeric: tabular-nums; }
+
+/* Imagem com proporção fixa; sem foto, um bloco com a marca do portal */
+.jn-thumb {
+    position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden;
+    border-radius: var(--jn-raio); background: var(--jn-fundo-suave);
+}
+.jn-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+a:hover .jn-thumb img { transform: scale(1.03); }
+.jn-thumb--vazia { background: linear-gradient(135deg, var(--jn-marca) 0%, color-mix(in srgb, var(--navy, #0f172a) 85%, #000) 100%); }
+.jn-thumb__marca {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.45rem;
+    color: #fff; text-align: center; padding: 0.75rem;
+}
+.jn-thumb__sigla {
+    display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.55); font-weight: 800; font-size: clamp(0.9rem, 2vw, 1.25rem);
+}
+.jn-thumb__cat { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
+.jn-thumb__play {
+    position: absolute; left: 0.6rem; bottom: 0.6rem; width: 2.2rem; height: 2.2rem; display: grid; place-items: center;
+    border-radius: 50%; background: rgba(0, 0, 0, 0.62); color: #fff; font-size: 0.8rem;
+}
+
+/* ------------------------------------------------------------ Manchetes */
+.jn-manchetes {
+    display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2rem;
+    padding-bottom: 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--jn-linha);
+}
+.jn-lead__link, .jn-sec__link, .jn-chamadas a, .jn-card { color: inherit; text-decoration: none; }
+.jn-lead__body { padding-top: 1rem; }
+.jn-lead__titulo {
+    margin: 0 0 0.6rem; font-family: var(--jn-titulo); font-weight: 800; color: var(--jn-texto);
+    font-size: clamp(1.6rem, 2.9vw, 2.35rem); line-height: 1.1; letter-spacing: -0.025em;
+}
+.jn-lead__resumo { margin: 0 0 0.6rem; color: var(--jn-texto-2); font-size: 1.05rem; line-height: 1.5; }
+.jn-lead__link:hover .jn-lead__titulo,
+.jn-sec__link:hover .jn-sec__titulo,
+.jn-chamadas a:hover .jn-chamadas__titulo,
+.jn-card:hover .jn-card__titulo,
+.jn-item__titulo a:hover { color: var(--jn-cor-texto); }
+.jn-manchetes__lado { display: flex; flex-direction: column; gap: 1.25rem; }
+.jn-sec + .jn-sec { padding-top: 1.25rem; border-top: 1px solid var(--jn-linha); }
+.jn-sec__link { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.jn-sec__titulo { margin: 0; font-family: var(--jn-titulo); font-weight: 700; font-size: 1.15rem; line-height: 1.25; letter-spacing: -0.01em; color: var(--jn-texto); }
+.jn-chamadas { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--jn-linha); }
+.jn-chamadas li { border-bottom: 1px solid var(--jn-linha); }
+.jn-chamadas a { display: block; padding: 0.85rem 0; }
+.jn-chamadas__titulo { display: block; font-weight: 700; font-size: 1rem; line-height: 1.3; color: var(--jn-texto); }
+@media (min-width: 1200px) {
+    .jn-sec__link { grid-template-columns: 160px minmax(0, 1fr); align-items: start; }
+    .jn-sec__titulo { font-size: 1.05rem; }
+}
+
+/* Cabeçalho de seção (editoria, busca, vídeos) */
+.jn-pagina { padding: 0.5rem 0 1.25rem; margin-bottom: 1.75rem; border-bottom: 1px solid var(--jn-linha); }
+.jn-pagina__kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--jn-texto-3); }
+.jn-pagina__titulo { margin: 0.2rem 0 0.3rem; font-family: var(--jn-titulo); font-weight: 800; font-size: clamp(1.9rem, 3.4vw, 2.6rem); letter-spacing: -0.03em; color: var(--jn-cor-texto); }
+.jn-pagina__sub { margin: 0; color: var(--jn-texto-2); }
+
+.jn-secao-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
+    border-bottom: 1px solid var(--jn-linha); margin-bottom: 0.25rem;
+}
+.jn-secao-head__titulo {
+    position: relative; margin: 0; padding-bottom: 0.7rem; font-family: var(--jn-titulo);
+    font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; color: var(--jn-texto);
+}
+.jn-secao-head__titulo::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 44px; height: 3px; background: var(--jn-cor); }
+.jn-ordem { display: inline-flex; gap: 0.25rem; padding-bottom: 0.55rem; }
+.jn-ordem__btn {
+    padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+    color: var(--jn-texto-2); text-decoration: none; border: 1px solid transparent;
+}
+.jn-ordem__btn:hover { color: var(--jn-cor-texto); }
+.jn-ordem__btn.is-active { color: var(--jn-cor-texto); border-color: color-mix(in srgb, var(--jn-cor) 35%, #fff); background: color-mix(in srgb, var(--jn-cor) 7%, #fff); }
+
+/* ------------------------------------------------------------ Feed em lista */
+.jn-feed { display: block; }
+.jn-item {
+    display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: 1.4rem; align-items: start;
+    padding: 1.4rem 0; border-bottom: 1px solid var(--jn-linha);
+}
+.jn-item__midia { display: block; }
+.jn-item__titulo { margin: 0 0 0.45rem; font-family: var(--jn-titulo); font-weight: 800; font-size: 1.32rem; line-height: 1.2; letter-spacing: -0.018em; }
+.jn-item__titulo a { color: var(--jn-texto); text-decoration: none; }
+.jn-item__resumo { margin: 0 0 0.55rem; color: var(--jn-texto-2); font-size: 0.97rem; line-height: 1.5; }
+.jn-feed .ad-slot { margin: 1.25rem 0; }
+.jn-vazio { padding: 3rem 1rem; text-align: center; color: var(--jn-texto-2); }
+.jn-vazio i { font-size: 2rem; color: var(--jn-texto-3); margin-bottom: 0.75rem; }
+.jn-vazio h3 { font-size: 1.2rem; font-weight: 800; color: var(--jn-texto); }
+
+.jn-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    padding: 0.6rem 1.15rem; border-radius: 999px; border: 0;
+    background: var(--jn-cor); color: #fff; font-weight: 700; font-size: 0.9rem; text-decoration: none;
+}
+.jn-btn:hover { background: var(--jn-cor-texto); color: #fff; }
+.jn-btn--bloco { width: 100%; }
+
+/* Paginação */
+body[class*="tema-"] .pagination-modern { margin-top: 1.75rem; }
+
+/* ------------------------------------------------------------ Lateral */
+.jn-lateral { position: sticky; top: 70px; }
+.jn-box { margin-bottom: 2rem; padding-top: 0.85rem; border-top: 3px solid var(--jn-texto); }
+.jn-box__titulo { margin: 0 0 0.75rem; font-family: var(--jn-titulo); font-size: 1.1rem; font-weight: 800; letter-spacing: -0.015em; color: var(--jn-texto); }
+.jn-maislidas { border-top-color: var(--jn-cor); }
+.jn-maislidas__lista { list-style: none; margin: 0; padding: 0; counter-reset: jn-ml; }
+.jn-maislidas__lista li { counter-increment: jn-ml; border-bottom: 1px solid var(--jn-linha); }
+.jn-maislidas__lista li:last-child { border-bottom: 0; }
+.jn-maislidas__lista a {
+    display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); column-gap: 0.4rem; align-items: start;
+    padding: 0.8rem 0; color: var(--jn-texto); text-decoration: none;
+}
+.jn-maislidas__lista a::before {
+    content: counter(jn-ml); grid-row: span 2; font-size: 1.9rem; font-weight: 800; line-height: 1;
+    color: var(--jn-cor); font-variant-numeric: tabular-nums;
+}
+.jn-maislidas__titulo { font-weight: 700; font-size: 0.95rem; line-height: 1.3; }
+.jn-maislidas__cat { margin-top: 0.25rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--jn-texto-3); }
+.jn-maislidas__lista a:hover .jn-maislidas__titulo { color: var(--jn-cor-texto); }
+.jn-tags { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.jn-tag {
+    display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; border-radius: 999px;
+    border: 1px solid var(--jn-linha); color: var(--jn-texto); font-size: 0.84rem; font-weight: 600; text-decoration: none;
+}
+.jn-tag span { font-size: 0.72rem; font-weight: 600; color: var(--jn-texto-3); }
+.jn-tag:hover { border-color: var(--jn-cor); color: var(--jn-cor-texto); }
+.jn-tag.is-active { background: var(--jn-cor); border-color: var(--jn-cor); color: #fff; }
+.jn-tag.is-active span { color: rgba(255, 255, 255, 0.8); }
+.jn-box--cta {
+    border-top: 0; padding: 1.4rem; border-radius: 10px;
+    background: color-mix(in srgb, var(--jn-cor) 7%, #fff); border: 1px solid color-mix(in srgb, var(--jn-cor) 18%, #fff);
+}
+.jn-box--cta p { color: var(--jn-texto-2); font-size: 0.92rem; margin-bottom: 1rem; }
+.jn-box--cta__icone {
+    display: inline-grid; place-items: center; width: 40px; height: 40px; margin-bottom: 0.75rem;
+    border-radius: 50%; background: var(--jn-cor); color: #fff;
+}
+.jn-lateral .ad-slot { margin-bottom: 2rem; }
+
+/* ------------------------------------------------------------ Blocos por editoria */
+.jn-bloco { margin-top: 2.75rem; }
+.jn-bloco__head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
+    border-bottom: 1px solid var(--jn-linha); margin-bottom: 1.25rem;
+}
+.jn-bloco__titulo {
+    position: relative; margin: 0; padding-bottom: 0.65rem; font-family: var(--jn-titulo);
+    font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; color: var(--jn-cor-texto);
+}
+.jn-bloco__titulo a { color: inherit; text-decoration: none; }
+.jn-bloco__titulo::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 44px; height: 3px; background: var(--jn-cor); }
+.jn-bloco__mais { padding-bottom: 0.7rem; font-size: 0.84rem; font-weight: 700; color: var(--jn-cor-texto); text-decoration: none; white-space: nowrap; }
+.jn-bloco__mais i { font-size: 0.7rem; margin-left: 0.2rem; }
+.jn-bloco__mais:hover { text-decoration: underline; }
+.jn-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+.jn-grade--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.jn-card { display: flex; flex-direction: column; gap: 0.35rem; }
+.jn-card .jn-thumb { margin-bottom: 0.4rem; }
+.jn-card__titulo {
+    margin: 0; font-family: var(--jn-titulo); font-weight: 700; font-size: 1.02rem; line-height: 1.3; color: var(--jn-texto);
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.jn-bloco--video {
+    margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
+    padding: 2.25rem calc(50vw - 50%) 2.5rem; background: #111317;
+}
+.jn-bloco--video .jn-bloco__head { border-bottom-color: rgba(255, 255, 255, 0.14); }
+.jn-bloco--video .jn-bloco__titulo, .jn-bloco--video .jn-card__titulo { color: #fff; }
+.jn-bloco--video .jn-bloco__mais { color: rgba(255, 255, 255, 0.85); }
+.jn-bloco--video .jn-card:hover .jn-card__titulo { color: color-mix(in srgb, var(--jn-cor) 45%, #fff); }
+
+/* ------------------------------------------------------------ Matéria */
+.jn-artigo__head { max-width: 880px; margin-bottom: 1.75rem; }
+.jn-trilha { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.8rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+.jn-trilha a { color: var(--jn-cor-texto); text-decoration: none; }
+.jn-trilha a:first-child { color: var(--jn-texto-3); }
+.jn-trilha a:hover { text-decoration: underline; }
+.jn-trilha span { color: var(--jn-texto-3); }
+.jn-artigo__titulo {
+    margin: 0 0 0.85rem; font-family: var(--jn-titulo); font-weight: 800; color: var(--jn-texto);
+    font-size: clamp(1.85rem, 3.8vw, 2.85rem); line-height: 1.1; letter-spacing: -0.03em;
+}
+.jn-artigo__linha-fina { margin: 0 0 1.25rem; color: var(--jn-texto-2); font-size: clamp(1.05rem, 1.6vw, 1.28rem); line-height: 1.45; }
+.jn-artigo__meta {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.5rem;
+    padding: 0.9rem 0; border-top: 1px solid var(--jn-linha); border-bottom: 1px solid var(--jn-linha);
+}
+.jn-autor { display: flex; align-items: center; gap: 0.75rem; }
+.jn-autor__avatar {
+    flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--jn-marca); color: #fff; font-weight: 800;
+}
+.jn-autor__nome { display: block; font-weight: 700; font-size: 0.9rem; color: var(--jn-texto); }
+.jn-autor__data { display: block; font-size: 0.8rem; color: var(--jn-texto-3); }
+.jn-artigo .share-box { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0; background: none; border: 0; }
+.jn-artigo .share-label { font-size: 0.78rem; color: var(--jn-texto-3); font-weight: 600; }
+.jn-artigo .share-buttons { display: flex; gap: 0.4rem; }
+.jn-artigo .share-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 36px; min-width: 36px; padding: 0 0.75rem;
+    border-radius: 999px; border: 1px solid var(--jn-linha); background: #fff; color: var(--jn-texto); font-size: 0.82rem; font-weight: 600; text-decoration: none;
+}
+.jn-artigo .share-btn:hover { border-color: var(--jn-cor); color: var(--jn-cor-texto); }
+.jn-artigo .share-btn--whatsapp { background: #1fa855; border-color: #1fa855; color: #fff; }
+.jn-artigo .share-btn--whatsapp:hover { background: #178a45; color: #fff; }
+
+.jn-artigo__corpo.article-shell { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; overflow: visible; }
+.jn-figura { margin: 0 0 1.5rem; }
+.jn-figura img { display: block; width: 100%; height: auto; max-height: 620px; object-fit: cover; border-radius: var(--jn-raio); }
+.jn-figura figcaption { margin-top: 0.5rem; font-size: 0.82rem; color: var(--jn-texto-3); }
+.jn-artigo__texto { max-width: 740px; }
+.jn-artigo .article-body { font-size: 1.14rem; line-height: 1.75; color: #24272d; }
+.jn-artigo .article-body p { margin: 0 0 1.3rem; }
+.jn-artigo .article-fonte { border-left: 3px solid var(--jn-cor); background: var(--jn-fundo-suave); border-radius: 0 var(--jn-raio) var(--jn-raio) 0; padding: 0.85rem 1rem; }
+.jn-engaja { margin-bottom: 1.5rem; }
+.jn-engaja__leituras { font-size: 0.85rem; color: var(--jn-texto-3); margin-left: 0.4rem; }
+.jn-bloco--rel { margin-top: 2.5rem; }
+
+/* ------------------------------------------------------------ Rodapé */
+.jn-footer.site-footer {
+    background: color-mix(in srgb, var(--navy, #0f172a) 88%, #000) !important;
+    border-top: 4px solid var(--jn-cor); padding-top: 2.75rem;
+}
+.jn-footer .footer-brand, .jn-footer h4 { font-family: var(--jn-titulo) !important; font-weight: 800; letter-spacing: -0.01em; }
+@media (min-width: 992px) { body.has-mobile-nav { padding-bottom: 0 !important; } }
+.jn-footer h4 { font-family: var(--jn-sans) !important; font-size: 0.78rem !important; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.6) !important; }
+.jn-footer .footer-links a { color: rgba(255, 255, 255, 0.85); text-decoration: none; }
+.jn-footer .footer-links a:hover { color: #fff; text-decoration: underline; }
+
+/* Editorias com poucas notícias: uma grade só, uma chamada por editoria */
+.jn-grade .jn-card .jn-chapeu { margin-bottom: 0; }
+
+/* ------------------------------------------------------------ Telas menores */
+@media (max-width: 1199px) {
+    .jn-editorias .jn-date { display: none; }
+}
+@media (max-width: 991px) {
+    .jn-header__bar { min-height: 58px; gap: 0.5rem; }
+    .jn-search { display: none; }
+    .jn-editorias__info { display: none; }
+    .jn-manchetes { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .jn-manchetes__lado { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .jn-sec + .jn-sec { padding-top: 0; border-top: 0; }
+    .jn-chamadas { grid-column: 1 / -1; }
+    .jn-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .jn-lateral { position: static; margin-top: 1rem; }
+}
+@media (max-width: 767px) {
+    .jn-header__menu-txt { display: none; }
+    .jn-brand__logo { height: 34px; }
+    .jn-main { padding-top: 1.1rem; }
+    .jn-item { grid-template-columns: minmax(0, 1fr) 116px; gap: 0.9rem; padding: 1.05rem 0; }
+    .jn-item__midia { order: 2; }
+    .jn-item__titulo { font-size: 1.08rem; }
+    .jn-item__resumo { display: none; }
+    .jn-item .jn-thumb { aspect-ratio: 1 / 1; }
+    .jn-grade--3 { grid-template-columns: minmax(0, 1fr); }
+    .jn-artigo .share-label { display: none; }
+}
+@media (max-width: 575px) {
+    .jn-manchetes__lado { grid-template-columns: minmax(0, 1fr); }
+    .jn-sec__link { grid-template-columns: minmax(0, 1fr) 116px; }
+    .jn-sec__link > .jn-thumb { order: 2; aspect-ratio: 1 / 1; }
+    .jn-sec + .jn-sec { padding-top: 1.1rem; border-top: 1px solid var(--jn-linha); }
+    .jn-lead { margin-left: calc(var(--bs-gutter-x, 1.5rem) * -0.5); margin-right: calc(var(--bs-gutter-x, 1.5rem) * -0.5); }
+    .jn-lead .jn-thumb { border-radius: 0; }
+    .jn-lead__body { padding: 0.9rem calc(var(--bs-gutter-x, 1.5rem) * 0.5) 0; }
+    .jn-grade { gap: 1rem; }
+    .jn-card__titulo { font-size: 0.95rem; }
+}
+
+/* =====================================================================
+   Temas: só acabamento. Estrutura e alinhamento iguais em todos.
+   ===================================================================== */
+/* Clássico: barra na cor secundária (navy) */
+body.tema-classico { --jn-marca: color-mix(in srgb, var(--navy, #0f172a) 92%, #000); }
+
+/* Editorial: jornal impresso — cabeçalho claro, títulos com serifa */
+body.tema-editorial { --jn-titulo: 'Source Serif 4', Georgia, 'Times New Roman', serif; }
+.tema-editorial .jn-header { background: #fff; color: var(--jn-texto); border-bottom: 3px double #1a1a1a; }
+.tema-editorial .jn-header__bar { min-height: 84px; }
+.tema-editorial .jn-header__menu, .tema-editorial .jn-brand, .tema-editorial .jn-brand:hover,
+.tema-editorial .jn-icon-btn, .tema-editorial .jn-icon-btn:hover, .tema-editorial .jn-search button { color: var(--jn-texto); }
+.tema-editorial .jn-brand__name { font-size: clamp(1.6rem, 3.2vw, 2.5rem); }
+.tema-editorial .jn-search { background: var(--jn-fundo-suave); border-color: var(--jn-linha); }
+.tema-editorial .jn-search input { color: var(--jn-texto); }
+.tema-editorial .jn-search input::placeholder { color: var(--jn-texto-3); }
+.tema-editorial .jn-icon-btn:hover { background: var(--jn-fundo-suave); }
+.tema-editorial .jn-btn-envio { background: var(--jn-texto); color: #fff; }
+.tema-editorial .jn-editorias__link { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.76rem; font-weight: 700; }
+.tema-editorial .jn-thumb { border-radius: 2px; }
+.tema-editorial .jn-chapeu { color: var(--accent, #b91c1c); }
+
+/* Revista: visual amplo, fotos com cantos suaves e títulos display */
+body.tema-revista { --jn-titulo: 'Playfair Display', Georgia, serif; --jn-raio: 14px; }
+.tema-revista .jn-lead__titulo { font-size: clamp(1.8rem, 3.2vw, 2.7rem); font-weight: 700; }
+.tema-revista .jn-item__titulo, .tema-revista .jn-artigo__titulo, .tema-revista .jn-sec__titulo { font-weight: 700; letter-spacing: -0.01em; }
+.tema-revista .jn-box--cta { border-radius: 18px; }
+
+/* Ágil: lista compacta, horário em destaque */
+.tema-agil .jn-header__bar { min-height: 56px; }
+.tema-agil .jn-item { grid-template-columns: 180px minmax(0, 1fr); gap: 1rem; padding: 1rem 0; }
+.tema-agil .jn-item__titulo { font-size: 1.12rem; }
+.tema-agil .jn-item__resumo { display: none; }
+.tema-agil .jn-item .jn-meta { color: var(--accent, #dc2626); font-weight: 700; }
+@media (max-width: 767px) {
+    .tema-agil .jn-item { grid-template-columns: minmax(0, 1fr) 96px; }
+}

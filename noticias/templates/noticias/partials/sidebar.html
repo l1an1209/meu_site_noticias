@@ -1,45 +1,39 @@
 {% load portal_extras %}
-<div class="sidebar-box">
-    <h3 class="sidebar-box__title"><i class="fas fa-folder-open text-primary"></i> Categorias</h3>
-    <div class="sidebar-cats">
-        <a href="{% url 'index' %}" class="sidebar-cats__item {% if not categoria_selecionada %}is-active{% endif %}">
-            <span>Todas</span>
-        </a>
-        {% for cat in categorias %}
-        <a href="{% url 'noticias_por_categoria' cat.slug %}"
-           class="sidebar-cats__item {% if categoria_selecionada == cat.id %}is-active{% endif %}">
-            <span>{{ cat.nome }}</span>
-            <span class="sidebar-cats__count">{{ cat.num_noticias }}</span>
-        </a>
+<section class="jn-box jn-maislidas" aria-labelledby="jnMaisLidas">
+    <h2 class="jn-box__titulo" id="jnMaisLidas">Mais lidas</h2>
+    {% if noticias_populares %}
+    <ol class="jn-maislidas__lista">
+        {% for popular in noticias_populares %}
+        <li>
+            <a href="{{ popular.get_absolute_url }}">
+                <span class="jn-maislidas__titulo">{{ popular.titulo|truncatechars:90 }}</span>
+                {% if popular.categoria %}<span class="jn-maislidas__cat">{{ popular.categoria.nome }}</span>{% endif %}
+            </a>
+        </li>
         {% endfor %}
-    </div>
-</div>
+    </ol>
+    {% else %}
+    <p class="text-muted small mb-0">Ainda não há notícias lidas neste portal.</p>
+    {% endif %}
+</section>
 
 {% ad_slot 'sidebar' %}
 
-<div class="sidebar-box">
-    <h3 class="sidebar-box__title"><i class="fas fa-fire text-danger"></i> Mais lidas</h3>
-    <div class="sidebar-popular">
-        {% for popular in noticias_populares %}
-        <a href="{{ popular.get_absolute_url }}" class="sidebar-popular__item">
-            <img src="{% noticia_capa popular %}" alt="" loading="lazy">
-            <div>
-                <h4>{{ popular.titulo|truncatechars:58 }}</h4>
-                <span><i class="far fa-eye"></i> {{ popular.visualizacoes }}</span>
-            </div>
-        </a>
-        {% empty %}
-        <p class="text-muted small mb-0">Ainda não há notícias lidas neste portal.</p>
-        {% endfor %}
+<section class="jn-box" aria-labelledby="jnEditorias">
+    <h2 class="jn-box__titulo" id="jnEditorias">Editorias</h2>
+    <div class="jn-tags">
+        <a href="{% url 'index' %}" class="jn-tag{% if not categoria_selecionada and not categoria %} is-active{% endif %}">Todas</a>
+        {% for cat in categorias %}{% if cat.num_noticias %}
+        <a href="{% url 'noticias_por_categoria' cat.slug %}" class="jn-tag{% if categoria_selecionada == cat.id or categoria.id == cat.id %} is-active{% endif %}">{{ cat.nome }} <span>{{ cat.num_noticias }}</span></a>
+        {% endif %}{% endfor %}
     </div>
-</div>
+</section>
 
 {% if 'envios_leitores' in portal_recursos %}
-<div class="sidebar-box sidebar-box--cta">
-    <h3 class="sidebar-box__title"><i class="fas fa-bullhorn text-primary"></i> Sua voz em {{ site_city }}</h3>
-    <p>Lojas e moradores enviam aqui. Cada publicação passa por revisão editorial.</p>
-    <a href="{% url 'contribuir' %}" class="btn btn-contribuir w-100">
-        <i class="fas fa-plus me-2"></i>Enviar notícia ou vídeo
-    </a>
-</div>
+<section class="jn-box jn-box--cta">
+    <span class="jn-box--cta__icone" aria-hidden="true"><i class="fas fa-bullhorn"></i></span>
+    <h2 class="jn-box__titulo">Viu algo em {{ site_city }}?</h2>
+    <p>Envie sua notícia, foto ou vídeo. Toda publicação passa pela revisão da redação.</p>
+    <a href="{% url 'contribuir' %}" class="jn-btn jn-btn--bloco"><i class="fas fa-plus"></i> Enviar para a redação</a>
+</section>
 {% endif %}

@@ -46,6 +46,7 @@
     <link rel="stylesheet" href="{% static_v 'css/portal.css' %}">
     <link rel="stylesheet" href="{% static_v 'css/public.css' %}">
     <link rel="stylesheet" href="{% static_v 'css/temas.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/jornal.css' %}">
     <style>
         :root {
             --primary: {{ site_cor_primaria }};
@@ -74,89 +75,90 @@
 <body class="tema-{{ portal_tema|default:'classico' }} {% block body_class %}{% endblock %}{% block body_nav_class %} has-mobile-nav{% endblock %}">
     <div id="scrollProgress"></div>
 
-    {% block top_strip %}
-    <div class="top-strip">
-        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span class="top-strip__loc"><i class="fas fa-map-marker-alt me-1"></i>{% if site_region %}{{ site_region }}{% else %}{{ site_city }}{% endif %}{% if site_state %}, {{ site_state }}{% endif %}</span>
-            <span class="top-strip__clock" id="navClock" aria-live="polite"></span>
-            <span class="top-strip__live"><span class="live-dot" aria-hidden="true"></span>{{ site_slogan }}</span>
-        </div>
-    </div>
-    {% endblock %}
+    <a class="jn-skip" href="#conteudo">Pular para o conteúdo</a>
+    {% block top_strip %}{% endblock %}
 
     {% block masthead %}
-    <header class="masthead">
-        <div class="container">
-            {% now "l, j \d\e F" as hoje %}<span class="masthead__date">{{ hoje|lower }}</span>
-            <a href="{% url 'index' %}" class="masthead__brand">
-                {% if site_logo_url %}
-                <img src="{{ site_logo_url }}" alt="{{ site_name }}" class="masthead__logo">
-                {% endif %}
-                <div class="masthead__text">
-                    <span class="masthead__name display-font">{{ site_name }}</span>
-                    <span class="masthead__tagline">{% if site_region %}{{ site_region }}{% else %}{{ site_city }}{% endif %}{% if site_slogan %} · {{ site_slogan }}{% endif %}</span>
-                </div>
+    <header class="jn-header">
+        <div class="container jn-header__bar">
+            <button class="jn-header__menu" type="button" data-bs-toggle="offcanvas" data-bs-target="#jnMenu" aria-controls="jnMenu" aria-label="Abrir menu">
+                <span class="jn-burger" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="jn-header__menu-txt">Menu</span>
+            </button>
+            <a href="{% url 'index' %}" class="jn-brand">
+                {% if site_logo_url %}<img src="{{ site_logo_url }}" alt="" class="jn-brand__logo">{% endif %}
+                <span class="jn-brand__name">{{ site_name }}</span>
             </a>
-            <div class="masthead__aside d-none d-lg-flex">
-                <a href="{% url 'experiencia' %}" class="btn-ds-ghost btn btn-sm">Clima ao vivo</a>
-                {% if 'envios_leitores' in portal_recursos %}<a href="{% url 'contribuir' %}" class="btn btn-contribuir btn-sm">Enviar notícia</a>{% endif %}
+            <div class="jn-header__tools">
+                <form class="jn-search" method="get" action="{% url 'index' %}" role="search">
+                    <input type="search" name="q" placeholder="Buscar" value="{{ request.GET.q }}" aria-label="Buscar notícias">
+                    <button type="submit" aria-label="Buscar"><i class="fas fa-search"></i></button>
+                </form>
+                {% if request.membership or request.is_platform_master %}
+                <a href="{% url 'app_home' %}" class="jn-icon-btn position-relative" title="Painel" aria-label="Painel">
+                    <i class="fas fa-grip-horizontal"></i>
+                    {% if envios_pendentes %}<span class="badge-painel">{{ envios_pendentes }}</span>{% endif %}
+                </a>
+                {% endif %}
+                {% if request.is_platform_master %}
+                <a href="{% url 'master_home' %}" class="jn-icon-btn d-none d-md-inline-flex" title="Plataforma" aria-label="Plataforma"><i class="fas fa-layer-group"></i></a>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <a href="{% url 'conta' %}" class="jn-icon-btn d-none d-md-inline-flex" title="Minha conta" aria-label="Minha conta"><i class="far fa-user"></i></a>
+                {% else %}
+                <a href="{% url 'entrar' %}" class="jn-icon-btn d-none d-md-inline-flex" title="Entrar" aria-label="Entrar"><i class="far fa-user"></i></a>
+                {% endif %}
+                {% if 'envios_leitores' in portal_recursos %}<a href="{% url 'contribuir' %}" class="jn-btn-envio d-none d-lg-inline-flex">Enviar notícia</a>{% endif %}
             </div>
         </div>
     </header>
     {% endblock %}
 
     {% block cat_nav %}
-    <nav class="cat-nav sticky-top" aria-label="Categorias">
-        <div class="container-fluid px-lg-4">
-            <div class="cat-nav__row">
-                <button class="cat-nav__toggle d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#catNavMenu" aria-label="Menu">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <div class="collapse cat-nav__collapse" id="catNavMenu">
-                    <ul class="cat-nav__list">
-                        <li>
-                            <a href="{% url 'index' %}" class="cat-nav__link {% if request.resolver_match.url_name == 'index' and not request.GET.q %}is-active{% endif %}">Início</a>
-                        </li>
-                        {% for cat in nav_categorias %}
-                        <li>
-                            <a href="{% url 'noticias_por_categoria' cat.slug %}" class="cat-nav__link{% if categoria.slug == cat.slug %} is-active{% endif %}"{% if categoria.slug == cat.slug %} aria-current="page"{% endif %}>{{ cat.nome }}</a>
-                        </li>
-                        {% endfor %}
-                        <li><a href="{% url 'videos' %}" class="cat-nav__link {% if request.resolver_match.url_name == 'videos' %}is-active{% endif %}">Vídeos</a></li>
-                        {% if 'envios_leitores' in portal_recursos %}<li><a href="{% url 'contribuir' %}" class="cat-nav__link cat-nav__link--cta">Publicar</a></li>{% endif %}
-                        {% if user_is_assinante and 'conteudo_exclusivo' in portal_recursos %}
-                        <li><a href="{% url 'exclusivo' %}" class="cat-nav__link"><i class="fas fa-star me-1"></i>Exclusivo</a></li>
-                        {% endif %}
-                    </ul>
-                </div>
-                <div class="cat-nav__tools">
-                    <a href="{% url 'experiencia' %}" class="nav-weather" id="navWeather" title="Clima ao vivo">
-                        <i class="fas fa-cloud-sun"></i>
-                        <span>{{ site_city }}</span>
-                        <strong id="navWeatherTemp">—°</strong>
-                    </a>
-                    <form class="nav-search-form" method="get" action="{% url 'index' %}">
-                        <input type="search" name="q" placeholder="Buscar notícias..." value="{{ request.GET.q }}" aria-label="Buscar">
-                        <button type="submit" aria-label="Buscar"><i class="fas fa-search"></i></button>
-                    </form>
-                    {% if user.is_authenticated %}
-                    <a href="{% url 'conta' %}" class="cat-nav__user d-none d-md-inline-flex"><i class="fas fa-user-circle"></i></a>
-                    {% else %}
-                    <a href="{% url 'entrar' %}" class="cat-nav__user d-none d-md-inline-flex"><i class="fas fa-sign-in-alt"></i></a>
-                    {% endif %}
-                    {% if request.membership or request.is_platform_master %}
-                    <a href="{% url 'app_home' %}" class="cat-nav__user position-relative" title="Painel">
-                        <i class="fas fa-grip-horizontal"></i>
-                        {% if envios_pendentes %}<span class="badge-painel">{{ envios_pendentes }}</span>{% endif %}
-                    </a>
-                    {% endif %}
-                    {% if request.is_platform_master %}
-                    <a href="{% url 'master_home' %}" class="cat-nav__user" title="Plataforma"><i class="fas fa-layer-group"></i></a>
-                    {% endif %}
-                </div>
+    <nav class="jn-editorias" aria-label="Editorias">
+        <div class="container jn-editorias__row">
+            <ul class="jn-editorias__list">
+                <li><a href="{% url 'index' %}" class="jn-editorias__link{% if request.resolver_match.url_name == 'index' and not request.GET.q and not categoria %} is-active{% endif %}">Início</a></li>
+                {% for cat in nav_categorias %}
+                <li><a href="{% url 'noticias_por_categoria' cat.slug %}" class="jn-editorias__link{% if categoria.slug == cat.slug %} is-active{% endif %}"{% if categoria.slug == cat.slug %} aria-current="page"{% endif %}>{{ cat.nome }}</a></li>
+                {% endfor %}
+                <li><a href="{% url 'videos' %}" class="jn-editorias__link{% if request.resolver_match.url_name == 'videos' %} is-active{% endif %}">Vídeos</a></li>
+                {% if user_is_assinante and 'conteudo_exclusivo' in portal_recursos %}
+                <li><a href="{% url 'exclusivo' %}" class="jn-editorias__link"><i class="fas fa-star me-1"></i>Exclusivo</a></li>
+                {% endif %}
+            </ul>
+            <div class="jn-editorias__info">
+                {% now "l, j \d\e F" as hoje %}<span class="masthead__date jn-date">{{ hoje|capfirst }}</span>
+                <a href="{% url 'experiencia' %}" class="jn-clima" id="navWeather" title="Clima ao vivo"><i class="fas fa-cloud-sun"></i> {{ site_city }} <strong id="navWeatherTemp">—°</strong></a>
             </div>
         </div>
     </nav>
+
+    <div class="offcanvas offcanvas-start jn-menu" tabindex="-1" id="jnMenu" aria-labelledby="jnMenuTitulo">
+        <div class="offcanvas-header jn-menu__head">
+            <span class="jn-menu__titulo" id="jnMenuTitulo">{{ site_name }}</span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+        </div>
+        <div class="offcanvas-body">
+            <form class="jn-menu__busca" method="get" action="{% url 'index' %}" role="search">
+                <input type="search" name="q" placeholder="O que você procura?" value="{{ request.GET.q }}" aria-label="Buscar notícias">
+                <button type="submit" aria-label="Buscar"><i class="fas fa-search"></i></button>
+            </form>
+            <p class="jn-menu__rotulo">Editorias</p>
+            <ul class="jn-menu__lista">
+                <li><a href="{% url 'index' %}">Início</a></li>
+                {% for cat in nav_categorias %}<li><a href="{% url 'noticias_por_categoria' cat.slug %}">{{ cat.nome }}</a></li>{% endfor %}
+                <li><a href="{% url 'videos' %}">Vídeos</a></li>
+            </ul>
+            <p class="jn-menu__rotulo">Serviços</p>
+            <ul class="jn-menu__lista jn-menu__lista--sec">
+                <li><a href="{% url 'experiencia' %}"><i class="fas fa-cloud-sun"></i> Clima ao vivo</a></li>
+                {% if 'envios_leitores' in portal_recursos %}<li><a href="{% url 'contribuir' %}"><i class="fas fa-pen"></i> Enviar notícia</a></li>{% endif %}
+                <li><a href="{% url 'parceria' %}"><i class="fas fa-handshake"></i> Anuncie / parceria</a></li>
+                {% if user.is_authenticated %}<li><a href="{% url 'conta' %}"><i class="far fa-user"></i> Minha conta</a></li>{% else %}<li><a href="{% url 'entrar' %}"><i class="far fa-user"></i> Entrar</a></li>{% endif %}
+            </ul>
+        </div>
+    </div>
     {% endblock %}
 
     {% block faixa %}{% faixa_noticias %}{% endblock %}
@@ -174,14 +176,14 @@
     </div>
     {% endif %}
 
-    <main class="site-main">
-        <div class="container my-4 my-lg-5">
+    <main class="site-main" id="conteudo">
+        <div class="container jn-main">
             {% block content %}{% endblock %}
         </div>
     </main>
 
     {% block site_footer %}
-    <footer class="site-footer">
+    <footer class="site-footer jn-footer">
         <div class="container">
             <div class="row g-4">
                 <div class="col-lg-4">

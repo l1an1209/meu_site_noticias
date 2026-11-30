@@ -3,142 +3,158 @@
 
 {% block title %}{% if pagina_videos %}Vídeos — {{ site_name }}{% elif categoria %}{{ categoria.nome }} — {{ site_name }}{% else %}{{ site_seo_title }}{% endif %}{% endblock %}
 {% block meta_description %}{% if categoria %}{{ categoria.nome }}: últimas notícias de {{ site_region|default:site_city }}{% if site_state %} ({{ site_state }}){% endif %} no {{ site_name }}.{% else %}{{ site_description }}{% endif %}{% endblock %}
+{% block body_class %}page-capa{% endblock %}
 
 {% block content %}
 {% if not categoria and not busca and not pagina_videos and noticias_destaques and page_obj.number == 1 %}
-<section class="mosaic-hero" aria-label="Destaques">
+<h1 class="visually-hidden">{{ site_name }} — notícias de {{ site_region|default:site_city }}</h1>
+<section class="jn-manchetes" aria-label="Destaques">
     {% with principal=noticias_destaques.0 %}
-    <a href="{{ principal.get_absolute_url }}" class="mosaic-hero__main">
-        <img src="{% noticia_capa principal %}" alt="{{ principal.titulo }}" loading="eager" fetchpriority="high" decoding="async">
-        <div class="mosaic-hero__overlay">
-            {% if principal.categoria %}<span class="mosaic-hero__cat">{{ principal.categoria.nome }}</span>{% endif %}
-            <h2 class="mosaic-hero__title display-font">{{ principal.titulo }}</h2>
-            <p class="mosaic-hero__resumo">{{ principal.resumo_curto|truncatechars:140 }}</p>
-            <span class="mosaic-hero__meta">{{ principal.data_publicacao|date:"d/m/Y" }} · {{ principal.visualizacoes }} leituras</span>
-        </div>
-    </a>
-    {% endwith %}
-    <div class="mosaic-hero__side">
-        {% for destaque in noticias_destaques|slice:"1:5" %}
-        <a href="{{ destaque.get_absolute_url }}" class="mosaic-hero__item">
-            <img src="{% noticia_capa destaque %}" alt="{{ destaque.titulo }}" loading="lazy">
-            <div class="mosaic-hero__item-body">
-                {% if destaque.categoria %}<span class="mosaic-hero__item-cat">{{ destaque.categoria.nome }}</span>{% endif %}
-                <span class="mosaic-hero__item-date">{{ destaque.data_publicacao|date:"d/m/Y" }}</span>
-                <h3 class="mosaic-hero__item-title">{{ destaque.titulo|truncatechars:72 }}</h3>
+    <article class="jn-lead">
+        <a href="{{ principal.get_absolute_url }}" class="jn-lead__link">
+            {% include "noticias/partials/jn_thumb.html" with n=principal eager=True extra="jn-lead__img" %}
+            <div class="jn-lead__body">
+                {% if principal.categoria %}<span class="jn-chapeu">{{ principal.categoria.nome }}</span>{% endif %}
+                <h2 class="jn-lead__titulo">{{ principal.titulo }}</h2>
+                {% if principal.resumo_curto %}<p class="jn-lead__resumo">{{ principal.resumo_curto|truncatechars:180 }}</p>{% endif %}
+                <span class="jn-meta">{{ principal.data_publicacao|ha_quanto }}</span>
             </div>
         </a>
+    </article>
+    {% endwith %}
+    <div class="jn-manchetes__lado">
+        {% for destaque in noticias_destaques|slice:"1:3" %}
+        <article class="jn-sec">
+            <a href="{{ destaque.get_absolute_url }}" class="jn-sec__link">
+                {% include "noticias/partials/jn_thumb.html" with n=destaque %}
+                <div>
+                    {% if destaque.categoria %}<span class="jn-chapeu">{{ destaque.categoria.nome }}</span>{% endif %}
+                    <h3 class="jn-sec__titulo">{{ destaque.titulo }}</h3>
+                </div>
+            </a>
+        </article>
         {% endfor %}
+        {% if noticias_destaques|length > 3 %}
+        <ul class="jn-chamadas">
+            {% for destaque in noticias_destaques|slice:"3:5" %}
+            <li>
+                <a href="{{ destaque.get_absolute_url }}">
+                    {% if destaque.categoria %}<span class="jn-chapeu">{{ destaque.categoria.nome }}</span>{% endif %}
+                    <span class="jn-chamadas__titulo">{{ destaque.titulo }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
     </div>
 </section>
 {% elif categoria or busca or pagina_videos %}
-<div class="page-head mb-4">
-    <h1 class="page-head__title display-font">
-        {% if pagina_videos %}Vídeos{% elif busca %}Busca: {{ busca }}{% else %}{{ categoria.nome }}{% endif %}
-    </h1>
-    <p class="page-head__sub text-muted mb-0">{% if site_tagline %}{{ site_tagline }}{% else %}{{ site_region }}{% if site_slogan %} — {{ site_slogan }}{% endif %}{% endif %}</p>
-</div>
+<header class="jn-pagina">
+    <span class="jn-pagina__kicker">{{ site_name }}</span>
+    <h1 class="jn-pagina__titulo">{% if pagina_videos %}Vídeos{% elif busca %}Resultados para “{{ busca }}”{% else %}{{ categoria.nome }}{% endif %}</h1>
+    <p class="jn-pagina__sub">{% if busca %}{{ page_obj.paginator.count }} notícia{{ page_obj.paginator.count|pluralize }} encontrada{{ page_obj.paginator.count|pluralize }}{% elif categoria %}Últimas notícias de {{ categoria.nome|lower }} em {{ site_region|default:site_city }}{% else %}{{ site_tagline|default:site_region }}{% endif %}</p>
+</header>
 {% endif %}
 
-<div class="row g-4">
+<div class="row g-4 g-xl-5">
     <div class="col-lg-8">
-        <div class="feed-head">
-            <h2 class="feed-head__title display-font">
-                {% if busca %}Resultados{% elif categoria %}Mais de {{ categoria.nome }}{% else %}Últimas notícias{% endif %}
-            </h2>
-            <div class="feed-head__sort">
-                <a href="{% query_string ordenacao='-data_publicacao' page=1 %}"
-                   class="feed-sort-btn {% if ordenacao_atual == '-data_publicacao' %}is-active{% endif %}">Recentes</a>
-                <a href="{% query_string ordenacao='-visualizacoes' page=1 %}"
-                   class="feed-sort-btn {% if ordenacao_atual == '-visualizacoes' %}is-active{% endif %}">Mais lidas</a>
+        <div class="jn-secao-head">
+            <h2 class="jn-secao-head__titulo">{% if busca %}Resultados{% elif categoria %}Mais de {{ categoria.nome }}{% elif pagina_videos %}Todos os vídeos{% else %}Últimas notícias{% endif %}</h2>
+            <div class="jn-ordem" role="group" aria-label="Ordenar">
+                <a href="{% query_string ordenacao='-data_publicacao' page=1 %}" class="jn-ordem__btn{% if ordenacao_atual == '-data_publicacao' %} is-active{% endif %}">Recentes</a>
+                <a href="{% query_string ordenacao='-visualizacoes' page=1 %}" class="jn-ordem__btn{% if ordenacao_atual == '-visualizacoes' %} is-active{% endif %}">Mais lidas</a>
             </div>
         </div>
 
-        <div class="news-feed">
+        <div class="jn-feed">
             {% for noticia in noticias %}
-            <article class="feed-card">
-                <a href="{{ noticia.get_absolute_url }}" class="feed-card__image">
-                    <img src="{% noticia_capa noticia %}" alt="{{ noticia.titulo }}" loading="lazy">
+            <article class="jn-item">
+                <a href="{{ noticia.get_absolute_url }}" class="jn-item__midia" tabindex="-1" aria-hidden="true">
+                    {% include "noticias/partials/jn_thumb.html" with n=noticia %}
                 </a>
-                <div class="feed-card__body">
-                    <div class="feed-card__top">
-                        <span class="feed-card__time">{{ noticia.data_publicacao|ha_quanto }}</span>
-                        {% if noticia.categoria %}
-                        <a href="{% url 'noticias_por_categoria' noticia.categoria.slug %}" class="feed-card__cat">{{ noticia.categoria.nome }}</a>
-                        {% endif %}
-                    </div>
-                    <h3 class="feed-card__title display-font">
-                        <a href="{{ noticia.get_absolute_url }}">{{ noticia.titulo }}</a>
-                    </h3>
-                    <p class="feed-card__excerpt">{{ noticia.resumo_curto|truncatechars:160 }}</p>
-                    <div class="feed-card__foot">
-                        <span><i class="far fa-eye"></i> {{ noticia.visualizacoes }}</span>
-                        <span><i class="far fa-heart"></i> {{ noticia.total_curtidas }}</span>
-                        <span><i class="far fa-comment"></i> {{ noticia.total_comentarios }}</span>
-                    </div>
+                <div class="jn-item__corpo">
+                    {% if noticia.categoria %}<a href="{% url 'noticias_por_categoria' noticia.categoria.slug %}" class="jn-chapeu">{{ noticia.categoria.nome }}</a>{% endif %}
+                    <h3 class="jn-item__titulo"><a href="{{ noticia.get_absolute_url }}">{{ noticia.titulo }}</a></h3>
+                    {% if noticia.resumo_curto %}<p class="jn-item__resumo">{{ noticia.resumo_curto|truncatechars:170 }}</p>{% endif %}
+                    <span class="jn-meta">{{ noticia.data_publicacao|ha_quanto }}{% if noticia.categoria %} — Em {{ noticia.categoria.nome }}{% endif %}</span>
                 </div>
             </article>
-            {% if forloop.counter|divisibleby:3 %}{% ad_slot 'feed' %}{% endif %}
+            {% if forloop.counter|divisibleby:3 and not forloop.last %}{% ad_slot 'feed' %}{% endif %}
             {% empty %}
-            <div class="empty-state">
+            <div class="empty-state jn-vazio">
                 <i class="far fa-newspaper"></i>
                 {% if busca %}
-                <h3 class="display-font empty-title">Nenhuma notícia para “{{ busca }}”</h3>
+                <h3>Nenhuma notícia para “{{ busca }}”</h3>
                 <p>Tente outro termo ou volte às últimas publicações.</p>
-                <a href="{% url 'index' %}" class="btn btn-contribuir">Ver todas</a>
+                <a href="{% url 'index' %}" class="jn-btn">Ver todas</a>
                 {% else %}
-                <h3 class="display-font empty-title">Ainda não há notícias nesta seção</h3>
-                <p>Publique a primeira matéria ou peça à comunidade para enviar.</p>
-                {% if 'envios_leitores' in portal_recursos %}<a href="{% url 'contribuir' %}" class="btn btn-contribuir">Enviar notícia</a>{% endif %}
+                <h3>Ainda não há notícias nesta seção</h3>
+                <p>Volte em breve: novas publicações aparecem aqui.</p>
+                {% if 'envios_leitores' in portal_recursos %}<a href="{% url 'contribuir' %}" class="jn-btn">Enviar notícia</a>{% endif %}
                 {% endif %}
             </div>
             {% endfor %}
         </div>
 
         {% include "noticias/partials/pagination.html" %}
-
-        {% if not categoria and not busca and page_obj.number == 1 %}
-            {% if noticias_com_video %}
-            <section class="video-rail" aria-label="Vídeos">
-                <div class="feed-head">
-                    <h2 class="feed-head__title display-font">Vídeos</h2>
-                    <a href="{% url 'videos' %}" class="btn-ds-ghost btn btn-sm">Ver todos</a>
-                </div>
-                <div class="video-rail__grid">
-                    {% for v in noticias_com_video %}
-                    <a href="{{ v.get_absolute_url }}" class="media-tile">
-                        <img src="{% noticia_capa v %}" alt="">
-                        <div class="media-tile__body">
-                            <span class="ds-badge mb-2" style="width:fit-content;background:#fff;color:#0f172a"><i class="fas fa-play"></i> Vídeo</span>
-                            <h3>{{ v.titulo|truncatechars:70 }}</h3>
-                        </div>
-                    </a>
-                    {% endfor %}
-                </div>
-            </section>
-            {% endif %}
-            {% for bloco in blocos_categoria %}
-            <section class="cat-rail">
-                <div class="feed-head">
-                    <h2 class="feed-head__title display-font">{{ bloco.categoria.nome }}</h2>
-                    <a href="{% url 'noticias_por_categoria' bloco.categoria.slug %}" class="btn-ds-ghost btn btn-sm">Ver seção</a>
-                </div>
-                <div class="cat-rail__grid">
-                    {% for n in bloco.noticias %}
-                    <a href="{{ n.get_absolute_url }}" class="media-tile">
-                        <img src="{% noticia_capa n %}" alt="">
-                        <div class="media-tile__body">
-                            <h3>{{ n.titulo|truncatechars:70 }}</h3>
-                        </div>
-                    </a>
-                    {% endfor %}
-                </div>
-            </section>
-            {% endfor %}
-        {% endif %}
     </div>
-    <div class="col-lg-4">
-        {% include "noticias/partials/sidebar.html" %}
-    </div>
+    <aside class="col-lg-4" aria-label="Mais do portal">
+        <div class="jn-lateral">
+            {% include "noticias/partials/sidebar.html" %}
+        </div>
+    </aside>
 </div>
+
+{% if not categoria and not busca and page_obj.number == 1 %}
+    {% if noticias_com_video %}
+    <section class="jn-bloco jn-bloco--video" aria-label="Vídeos">
+        <div class="jn-bloco__head">
+            <h2 class="jn-bloco__titulo">Vídeos</h2>
+            <a href="{% url 'videos' %}" class="jn-bloco__mais">Ver todos <i class="fas fa-chevron-right"></i></a>
+        </div>
+        <div class="jn-grade">
+            {% for v in noticias_com_video|slice:":4" %}
+            <a href="{{ v.get_absolute_url }}" class="jn-card">
+                {% include "noticias/partials/jn_thumb.html" with n=v %}
+                <h3 class="jn-card__titulo">{{ v.titulo|truncatechars:90 }}</h3>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    {% for bloco in blocos_categoria %}{% if bloco.noticias|length >= 3 %}
+    <section class="jn-bloco" aria-label="{{ bloco.categoria.nome }}">
+        <div class="jn-bloco__head">
+            <h2 class="jn-bloco__titulo"><a href="{% url 'noticias_por_categoria' bloco.categoria.slug %}">{{ bloco.categoria.nome }}</a></h2>
+            <a href="{% url 'noticias_por_categoria' bloco.categoria.slug %}" class="jn-bloco__mais">Mais de {{ bloco.categoria.nome|lower }} <i class="fas fa-chevron-right"></i></a>
+        </div>
+        <div class="jn-grade">
+            {% for n in bloco.noticias %}
+            <a href="{{ n.get_absolute_url }}" class="jn-card">
+                {% include "noticias/partials/jn_thumb.html" with n=n %}
+                <span class="jn-meta">{{ n.data_publicacao|ha_quanto }}</span>
+                <h3 class="jn-card__titulo">{{ n.titulo|truncatechars:100 }}</h3>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}{% endfor %}
+    {% with poucas=blocos_categoria|blocos_pequenos %}{% if poucas %}
+    <section class="jn-bloco" aria-label="Por editoria">
+        <div class="jn-bloco__head">
+            <h2 class="jn-bloco__titulo">Por editoria</h2>
+        </div>
+        <div class="jn-grade">
+            {% for bloco in poucas %}{% with n=bloco.noticias.0 %}
+            <a href="{{ n.get_absolute_url }}" class="jn-card">
+                {% include "noticias/partials/jn_thumb.html" with n=n %}
+                <span class="jn-chapeu">{{ bloco.categoria.nome }}</span>
+                <h3 class="jn-card__titulo">{{ n.titulo|truncatechars:100 }}</h3>
+                <span class="jn-meta">{{ n.data_publicacao|ha_quanto }}</span>
+            </a>
+            {% endwith %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}{% endwith %}
+{% endif %}
 {% endblock %}

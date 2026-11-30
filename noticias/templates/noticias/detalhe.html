@@ -25,32 +25,44 @@
 {% block body_class %}page-detalhe{% endblock %}
 
 {% block content %}
-<div class="row g-4">
-    <div class="col-lg-8">
-        <article class="article-shell">
-            <div class="article-hero-img">
-                {% if noticia.imagem %}
-                <img src="{{ noticia.imagem.url }}" alt="{{ seo_imagem_alt }}" fetchpriority="high" decoding="async">
-                {% else %}
-                <img src="{% noticia_capa noticia %}" alt="{{ noticia.titulo }}" decoding="async">
-                {% endif %}
-            </div>
-            <div class="p-3 p-md-4 p-lg-5">
-                {% if noticia.categoria %}
-                <a class="article-kicker text-decoration-none" href="{% url 'noticias_por_categoria' noticia.categoria.slug %}">{{ noticia.categoria.nome }}</a>
-                {% endif %}
-                <h1 class="article-title display-font">{{ noticia.titulo }}</h1>
-                <div class="article-meta d-flex flex-wrap gap-2 gap-md-3 text-muted small mb-3 pb-3 border-bottom">
-                    {% if noticia.exclusivo_assinantes %}<span class="ds-badge ds-badge--warn">Exclusivo assinantes</span>{% endif %}
-                    <span>{{ site_city }}</span>
-                    <span>{{ noticia.autor|default:"Redação" }}</span>
-                    <time datetime="{{ seo_publicado }}">{{ noticia.data_publicacao|date:"d/m/Y H:i" }}</time>
-                    {% if noticia.atualizado_em %}<span>Atualizada em <time datetime="{{ seo_modificado }}">{{ noticia.atualizado_em|date:"d/m/Y H:i" }}</time></span>{% endif %}
-                    <span>{{ noticia.visualizacoes }} leituras</span>
+<article class="jn-artigo">
+    <header class="jn-artigo__head">
+        <nav class="jn-trilha" aria-label="Você está em">
+            <a href="{% url 'index' %}">{{ site_name }}</a>
+            {% if noticia.categoria %}<span aria-hidden="true">›</span><a href="{% url 'noticias_por_categoria' noticia.categoria.slug %}">{{ noticia.categoria.nome }}</a>{% endif %}
+        </nav>
+        <h1 class="jn-artigo__titulo">{{ noticia.titulo }}</h1>
+        {% if noticia.resumo %}<p class="jn-artigo__linha-fina">{{ noticia.resumo }}</p>{% endif %}
+        <div class="jn-artigo__meta">
+            <div class="jn-autor">
+                <span class="jn-autor__avatar" aria-hidden="true">{{ site_state|default:site_name|slice:":2" }}</span>
+                <div>
+                    <span class="jn-autor__nome">Por {{ noticia.autor|default:"Redação" }}{% if site_city %}, {{ site_city }}{% endif %}</span>
+                    <span class="jn-autor__data">
+                        <time datetime="{{ seo_publicado }}">{{ noticia.data_publicacao|date:"d/m/Y H\hi" }}</time>
+                        {% if noticia.atualizado_em %} · Atualizado {{ noticia.atualizado_em|ha_quanto }}{% endif %}
+                        {% if noticia.exclusivo_assinantes %} · <span class="ds-badge ds-badge--warn">Exclusivo assinantes</span>{% endif %}
+                    </span>
                 </div>
+            </div>
+            {% if pode_ver_exclusivo %}{% include "noticias/partials/share_buttons.html" %}{% endif %}
+        </div>
+    </header>
+
+<div class="row g-4 g-xl-5">
+    <div class="col-lg-8">
+        <div class="article-shell jn-artigo__corpo">
+            {% capa_real noticia as capa_artigo %}
+            {% if capa_artigo %}
+            <figure class="jn-figura">
+                <img src="{{ capa_artigo }}" alt="{{ seo_imagem_alt|default:noticia.titulo }}" fetchpriority="high" decoding="async">
+                {% if seo_imagem_alt and seo_imagem_alt != noticia.titulo %}<figcaption>{{ seo_imagem_alt }}</figcaption>{% endif %}
+            </figure>
+            {% endif %}
+            <div class="jn-artigo__texto">
 
                 {% if pode_ver_exclusivo %}
-                <div class="engagement-actions mb-4">
+                <div class="engagement-actions jn-engaja">
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         {% if user.is_authenticated %}
                         <form method="post" action="{% url 'curtir' noticia.id %}" class="d-inline" id="formCurtir">
@@ -68,9 +80,7 @@
                         <a href="#comentarios" class="btn btn-engagement">
                             <i class="far fa-comment"></i> {{ comentarios|length }}
                         </a>
-                    </div>
-                    <div class="mt-3">
-                        {% include "noticias/partials/share_buttons.html" %}
+                        <span class="jn-engaja__leituras"><i class="far fa-eye"></i> {{ noticia.visualizacoes }} leitura{{ noticia.visualizacoes|pluralize }}</span>
                     </div>
                 </div>
                 {% endif %}
@@ -151,26 +161,29 @@
                 <a href="{% url 'index' %}" class="btn btn-ds-ghost btn-sm mt-4">Voltar às notícias</a>
 
                 {% if noticias_relacionadas %}
-                <hr class="my-5">
-                <h2 class="display-font h5 mb-3">Leia também</h2>
-                <div class="row g-3">
-                    {% for rel in noticias_relacionadas %}
-                    <div class="col-12 col-sm-6 col-md-4">
-                        <a href="{{ rel.get_absolute_url }}" class="media-card h-100">
-                            <img src="{% noticia_capa rel %}" class="related-thumb" alt="" loading="lazy" decoding="async">
-                            <div class="media-card__cap">{{ rel.titulo|truncatechars:48 }}</div>
+                <section class="jn-bloco jn-bloco--rel" aria-label="Veja também">
+                    <div class="jn-bloco__head"><h2 class="jn-bloco__titulo">Veja também</h2></div>
+                    <div class="jn-grade jn-grade--3">
+                        {% for rel in noticias_relacionadas %}
+                        <a href="{{ rel.get_absolute_url }}" class="jn-card">
+                            {% include "noticias/partials/jn_thumb.html" with n=rel %}
+                            {% if rel.categoria %}<span class="jn-chapeu">{{ rel.categoria.nome }}</span>{% endif %}
+                            <h3 class="jn-card__titulo">{{ rel.titulo|truncatechars:90 }}</h3>
                         </a>
+                        {% endfor %}
                     </div>
-                    {% endfor %}
-                </div>
+                </section>
                 {% endif %}
             </div>
-        </article>
+        </div>
     </div>
-    <div class="col-lg-4 d-none d-lg-block">
-        {% include "noticias/partials/sidebar.html" %}
-    </div>
+    <aside class="col-lg-4 d-none d-lg-block" aria-label="Mais do portal">
+        <div class="jn-lateral">
+            {% include "noticias/partials/sidebar.html" %}
+        </div>
+    </aside>
 </div>
+</article>
 {% endblock %}
 
 {% block mobile_engagement %}
