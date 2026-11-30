@@ -78,6 +78,45 @@ class LandingTests(TestCase):
 
 
 @override_settings(**CONFIG)
+class ManchetesDaRedeTests(TestCase):
+    """Bloco "Agora na rede": só portais da própria PortalUP, nada de cliente."""
+
+    def _portal(self, slug, uf, dono):
+        return Portal.objects.create(
+            nome=f'Portal {uf}', slug=slug, estado=uf, status=Portal.STATUS_ATIVO,
+            setup_concluido=True, cliente_nome=dono,
+        )
+
+    def test_so_portais_da_marca_sem_exclusivo_e_um_por_portal(self):
+        from plataforma.rede_estadual import MARCA
+        from plataforma.services.vitrine import manchetes_da_rede
+
+        rede = self._portal('portal-ba-t', 'BA', MARCA)
+        cliente = self._portal('jornal-cliente', 'SP', 'Cliente Real Ltda')
+        Noticia.all_objects.create(portal=rede, titulo='Manchete da rede A', conteudo='x', publicada=True)
+        Noticia.all_objects.create(portal=rede, titulo='Manchete da rede B', conteudo='x', publicada=True)
+        Noticia.all_objects.create(portal=rede, titulo='So assinantes', conteudo='x', publicada=True, exclusivo_assinantes=True)
+        Noticia.all_objects.create(portal=cliente, titulo='Noticia do cliente', conteudo='x', publicada=True)
+
+        itens = manchetes_da_rede()
+        titulos = [i['titulo'] for i in itens]
+        self.assertEqual(len(itens), 1)
+        self.assertNotIn('Noticia do cliente', titulos)
+        self.assertNotIn('So assinantes', titulos)
+        self.assertEqual(itens[0]['uf'], 'BA')
+        self.assertTrue(itens[0]['url'].startswith('https://portal-ba-t.'))
+
+        html = self.client.get('/', HTTP_HOST='localhost').content.decode()
+        self.assertIn('Agora na rede', html)
+        self.assertNotIn('Noticia do cliente', html)
+
+    def test_sem_noticias_a_home_nao_mostra_o_bloco(self):
+        html = self.client.get('/', HTTP_HOST='localhost').content.decode()
+        self.assertNotIn('Agora na rede', html)
+        self.assertIn('Escolher meu plano', html)
+
+
+@override_settings(**CONFIG)
 class FaixaForaDasTelasDeContaTests(TestCase):
     def test_login_e_cadastro_sem_faixa(self):
         portal = Portal.objects.create(nome='Portal F', slug='portal-f', status=Portal.STATUS_ATIVO, setup_concluido=True)

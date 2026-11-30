@@ -1,14 +1,21 @@
 {# Cabeçalho comercial único (home, /comece/, contratação). `na_home` troca âncoras por links locais. #}
 {% url 'index' as url_home %}
-<header class="up-nav" data-lp-nav>
+<header class="up-nav ed-nav" data-lp-nav>
+    <div class="ed-dateline">
+        <div class="up-wrap ed-dateline__inner">
+            {% now "l, j \d\e F \d\e Y" as hoje %}<span class="ed-dateline__data">{{ hoje|capfirst }}</span>
+            {% if numeros.portais_no_ar %}<span class="ed-dateline__rede"><span class="ed-ao-vivo" aria-hidden="true"></span> {{ numeros.portais_no_ar }} portais no ar{% if numeros.noticias_publicadas %} · {{ numeros.noticias_publicadas }} notícias publicadas{% endif %}</span>{% endif %}
+            <a class="ed-dateline__entrar" href="{% url 'entrar' %}">Entrar no painel</a>
+        </div>
+    </div>
     <div class="up-wrap up-nav__inner">
-        <a class="up-logo" href="{{ url_home }}" aria-label="PortalUP, página inicial">
+        <a class="up-logo ed-logo" href="{{ url_home }}" aria-label="PortalUP, página inicial">
             <span class="up-logo__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9a4 4 0 0 1 4-4h6"/><path d="M12 9l4-4 4 4"/><path d="M16 5v9"/></svg></span>
             <span>PortalUP</span>
         </a>
         <nav class="up-nav__links" aria-label="Principal">
+            <a href="{% if not na_home %}{{ url_home }}{% endif %}#rede">A rede</a>
             <a href="{% if not na_home %}{{ url_home }}{% endif %}#produto">Produto</a>
-            <a href="{% if not na_home %}{{ url_home }}{% endif %}#layouts">Layouts</a>
             <a href="{% if not na_home %}{{ url_home }}{% endif %}#recursos">Recursos</a>
             <a href="{% if not na_home %}{{ url_home }}{% endif %}#planos">Planos</a>
             <a href="{% if not na_home %}{{ url_home }}{% endif %}#duvidas">Dúvidas</a>
@@ -26,8 +33,8 @@
         </div>
     </div>
     <nav class="up-menu" id="lpMenu" aria-label="Menu" hidden>
+        <a href="{% if not na_home %}{{ url_home }}{% endif %}#rede">A rede</a>
         <a href="{% if not na_home %}{{ url_home }}{% endif %}#produto">Produto</a>
-        <a href="{% if not na_home %}{{ url_home }}{% endif %}#layouts">Layouts</a>
         <a href="{% if not na_home %}{{ url_home }}{% endif %}#recursos">Recursos</a>
         <a href="{% if not na_home %}{{ url_home }}{% endif %}#planos">Planos</a>
         <a href="{% if not na_home %}{{ url_home }}{% endif %}#duvidas">Dúvidas</a>

@@ -54,7 +54,24 @@ class PaginaHomeSaaSView(CommercialAnalyticsMixin, TemplateView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx.update(contexto_vitrine())
+        ctx['manchetes_rede'] = manchetes_da_rede_em_cache()
         return ctx
+
+
+def manchetes_da_rede_em_cache():
+    """Manchetes reais da rede para a home (cache curto: a página é pública)."""
+    from django.core.cache import cache
+    from plataforma.services.vitrine import manchetes_da_rede
+
+    chave = 'vitrine:manchetes_da_rede:v1'
+    itens = cache.get(chave)
+    if itens is None:
+        try:
+            itens = manchetes_da_rede(limite=4)
+        except Exception:  # a vitrine nunca cai por causa desse bloco
+            itens = []
+        cache.set(chave, itens, 120)
+    return itens
 
 
 def _subdominio_sem_portal(request):

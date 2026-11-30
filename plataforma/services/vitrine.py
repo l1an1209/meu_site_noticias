@@ -121,6 +121,51 @@ def numeros_da_plataforma():
     }
 
 
+def manchetes_da_rede(limite=6):
+    """Últimas notícias reais publicadas nos portais da própria PortalUP.
+
+    Só portais da marca (Rede Estadual e rede de demonstração), ativos, e
+    nunca conteúdo exclusivo de assinantes: portal de cliente não aparece na
+    vitrine sem autorização. Uma notícia por portal, para mostrar a rede.
+    """
+    from noticias.models import Noticia
+    from plataforma.demo_rede import MARCA_DEMO
+    from plataforma.models import Portal
+    from plataforma.rede_estadual import MARCA
+    from plataforma.urls_portal import url_publica_portal
+
+    candidatas = (
+        Noticia.all_objects
+        .filter(
+            publicada=True, exclusivo_assinantes=False,
+            portal__status=Portal.STATUS_ATIVO,
+            portal__cliente_nome__in=[MARCA, MARCA_DEMO],
+        )
+        .select_related('portal', 'categoria')
+        .order_by('-data_publicacao')[:limite * 8]
+    )
+    itens, vistos = [], set()
+    for noticia in candidatas:
+        if noticia.portal_id in vistos:
+            continue
+        base = url_publica_portal(noticia.portal)
+        if not base:
+            continue
+        vistos.add(noticia.portal_id)
+        itens.append({
+            'titulo': noticia.titulo,
+            'categoria': noticia.categoria.nome if noticia.categoria else '',
+            'uf': noticia.portal.estado,
+            'portal': noticia.portal.nome,
+            'portal_url': base,
+            'url': base.rstrip('/') + noticia.get_absolute_url(),
+            'publicada': noticia.data_publicacao,
+        })
+        if len(itens) >= limite:
+            break
+    return itens
+
+
 def prontidao_kiwify():
     """O que falta configurar para vender cada plano pago pela Kiwify (para o Master)."""
     from django.conf import settings

@@ -7,7 +7,7 @@
     <title>{% block title %}Planos — PortalUP{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}Compare os planos do PortalUP e crie o seu portal de notícias.{% endblock %}">
     {% block meta_extra %}{% endblock %}
-    <meta name="theme-color" content="#06121a">
+    <meta name="theme-color" content="#f6f3ec">
     {% include "noticias/partials/portalup_favicon.html" %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,10 +15,11 @@
     <link rel="stylesheet" href="{% static_v 'css/landing.css' %}">
     <link rel="stylesheet" href="{% static_v 'css/planos.css' %}">
     <link rel="stylesheet" href="{% static_v 'css/site.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/vitrine.css' %}">
     {% include "noticias/partials/meta_pixel.html" %}
     {% block extra_head %}{% endblock %}
 </head>
-<body class="lp pl up {% block body_class %}{% endblock %}">
+<body class="lp pl up ed {% block body_class %}{% endblock %}">
 <a class="lp-skip" href="#conteudo">Pular para o conteúdo</a>
 
 {% include "plataforma/partials/site_nav.html" %}

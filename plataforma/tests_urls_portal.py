@@ -149,7 +149,7 @@ class HostsPlataformaProducaoTests(TestCase):
     def test_home_do_apex_e_landing_saas(self):
         resp = self.client.get('/', HTTP_HOST='portalnoticias.com.br')
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'up-hero')
+        self.assertContains(resp, 'class="home-saas')
         self.assertContains(resp, 'Escolha o plano da sua redação.')
         self.assertNotContains(resp, 'Notícias Ji-Paraná')
 
