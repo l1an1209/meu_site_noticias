@@ -2,6 +2,7 @@ from django import forms
 from django.utils import timezone
 
 from noticias.image_utils import optimize_image_field, validate_image_file, validate_video_file
+from noticias.video_links import confirmar_disponivel, url_canonica
 from plataforma.models_rede import NoticiaCentral, UFS_REDE
 from plataforma.services.rede import portais_elegiveis
 
@@ -19,7 +20,7 @@ class NoticiaRedeForm(forms.ModelForm):
     class Meta:
         model = NoticiaCentral
         fields = [
-            'titulo', 'resumo', 'conteudo', 'imagem', 'imagem_alt', 'video',
+            'titulo', 'resumo', 'conteudo', 'imagem', 'imagem_alt', 'video', 'video_url',
             'categoria_nome', 'cidade', 'estado', 'tags', 'fonte',
             'autoria', 'credito_imagem', 'alcance',
         ]
@@ -30,6 +31,7 @@ class NoticiaRedeForm(forms.ModelForm):
             'imagem': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/jpeg,image/png,image/webp,image/gif'}),
             'imagem_alt': forms.TextInput(attrs={'class': 'form-control'}),
             'video': forms.FileInput(attrs={'class': 'form-control', 'accept': 'video/mp4,video/webm'}),
+            'video_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://www.youtube.com/watch?v=...'}),
             'categoria_nome': forms.TextInput(attrs={'class': 'form-control'}),
             'cidade': forms.TextInput(attrs={'class': 'form-control'}),
             'estado': forms.Select(attrs={'class': 'form-select'}),
@@ -56,8 +58,26 @@ class NoticiaRedeForm(forms.ModelForm):
     def clean_video(self):
         return validate_video_file(self.cleaned_data.get('video'))
 
+    def clean_video_url(self):
+        url = (self.cleaned_data.get('video_url') or '').strip()
+        if not url:
+            return ''
+        if url == (self.instance.video_url or ''):
+            return url
+        canonica = url_canonica(url)
+        if not canonica:
+            raise forms.ValidationError('Use um link do YouTube ou do Vimeo (youtube.com, youtu.be ou vimeo.com).')
+        if not confirmar_disponivel(canonica):
+            raise forms.ValidationError(
+                'Não consegui confirmar este vídeo: ele pode estar apagado, privado ou com a incorporação bloqueada. '
+                'Abra o link, teste e use outro vídeo.'
+            )
+        return canonica
+
     def clean(self):
         cleaned = super().clean()
+        if cleaned.get('video_url') and cleaned.get('video'):
+            self.add_error('video_url', 'Use o arquivo de vídeo ou o link, não os dois.')
         alcance = cleaned.get('alcance')
         cidade = (cleaned.get('cidade') or '').strip()
         estado = (cleaned.get('estado') or '').strip()

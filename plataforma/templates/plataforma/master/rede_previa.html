@@ -24,6 +24,8 @@
     {% endif %}
     {% if noticia.video %}
     <video src="{{ noticia.video.url }}" controls playsinline preload="metadata" class="w-100" style="max-height:480px;background:#000"></video>
+    {% elif noticia.video_url %}
+    <p><a href="{{ noticia.video_url }}" target="_blank" rel="noopener">Vídeo: {{ noticia.video_url }}</a></p>
     {% endif %}
     <div class="rede-previa__corpo">{{ noticia.conteudo|linebreaks }}</div>
     <ul class="rede-creditos">

@@ -1,4 +1,4 @@
-"""Rede de notícias: criação, permissão, distribuição e isolamento."""
+﻿"""Rede de notícias: criação, permissão, distribuição e isolamento."""
 from datetime import timedelta
 from io import BytesIO
 from unittest.mock import patch
@@ -394,6 +394,49 @@ class RedeNoticiasTests(TestCase):
         self.assertContains(pagina, copia.video.url)
         previa = self.client.get(reverse('master_rede_previa', args=[central.pk]), HTTP_HOST='localhost')
         self.assertContains(previa, '<video')
+
+    def test_link_de_video_vai_da_rede_para_o_portal_como_player(self):
+        with patch('plataforma.forms_rede.confirmar_disponivel', return_value=True):
+            resp = self.client.post(
+                reverse('master_rede_nova'),
+                self._dados_video('Com link', video_url='https://youtu.be/dQw4w9WgXcQ?si=x'),
+                HTTP_HOST='localhost',
+            )
+        self.assertEqual(resp.status_code, 302)
+        central = NoticiaCentral.objects.get(titulo='Com link')
+        self.assertEqual(central.video_url, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+        self._post_publicar(central, portais=[self.vilhena.pk])
+        copia = Noticia.all_objects.get(origem_central=central)
+        self.assertEqual(copia.video_url, central.video_url)
+        pagina = self.client.get(copia.get_absolute_url(), HTTP_HOST='noticias-vilhena.test')
+        self.assertContains(pagina, 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
+        self.assertContains(pagina, 'referrerpolicy="strict-origin-when-cross-origin"')
+
+    def test_link_de_video_ruim_e_recusado(self):
+        casos = [
+            ('https://example.com/filme.mp4', True, 'YouTube ou do Vimeo'),
+            ('https://youtu.be/dQw4w9WgXcQ', False, 'Não consegui confirmar'),
+        ]
+        for url, existe, texto in casos:
+            with self.subTest(url=url):
+                with patch('plataforma.forms_rede.confirmar_disponivel', return_value=existe):
+                    resp = self.client.post(
+                        reverse('master_rede_nova'),
+                        self._dados_video('Link ruim', video_url=url),
+                        HTTP_HOST='localhost',
+                    )
+                self.assertContains(resp, texto)
+                self.assertFalse(NoticiaCentral.objects.filter(titulo='Link ruim').exists())
+
+    def test_arquivo_e_link_juntos_sao_recusados(self):
+        with patch('plataforma.forms_rede.confirmar_disponivel', return_value=True):
+            resp = self.client.post(
+                reverse('master_rede_nova'),
+                self._dados_video('Os dois', video=self._mp4(), video_url='https://youtu.be/dQw4w9WgXcQ'),
+                HTTP_HOST='localhost',
+            )
+        self.assertContains(resp, 'não os dois')
+        self.assertFalse(NoticiaCentral.objects.filter(titulo='Os dois').exists())
 
     def test_video_invalido_e_rejeitado(self):
         falso = SimpleUploadedFile('falso.mp4', b'isto nao e um mp4', content_type='video/mp4')

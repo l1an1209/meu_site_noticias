@@ -539,6 +539,7 @@ def _aplicar_conteudo(copia, central, dist):
     copia.categoria = _categoria_do_portal(copia.portal, central.categoria_nome)
     _copiar_capa(central, copia, dist)
     _copiar_video(central, copia, dist)
+    copia.video_url = central.video_url or ''
     copia.save()
     return copia
 

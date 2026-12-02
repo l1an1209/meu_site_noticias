@@ -83,6 +83,13 @@ class NoticiaCentral(models.Model):
         null=True,
         help_text='MP4 ou WebM, até 50 MB. Vai junto com a notícia para cada portal.',
     )
+    video_url = models.URLField(
+        'link do vídeo',
+        max_length=300,
+        blank=True,
+        default='',
+        help_text='Link do YouTube ou Vimeo. Alternativa ao arquivo de vídeo.',
+    )
     categoria_nome = models.CharField(max_length=100)
     cidade = models.CharField(max_length=80, blank=True)
     estado = models.CharField(max_length=2, blank=True, choices=[(uf, uf) for uf in UFS_REDE])

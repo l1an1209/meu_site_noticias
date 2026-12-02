@@ -74,6 +74,13 @@ class Noticia(models.Model):
         null=True,
         help_text='Vídeo da notícia (MP4, WebM).',
     )
+    video_url = models.URLField(
+        'link do vídeo',
+        max_length=300,
+        blank=True,
+        default='',
+        help_text='Link do YouTube ou Vimeo. Usado quando não há arquivo de vídeo.',
+    )
     exclusivo_assinantes = models.BooleanField(
         default=False,
         help_text='Somente usuários assinantes / parceiros podem ver o conteúdo completo.',
@@ -174,6 +181,14 @@ class Noticia(models.Model):
     @property
     def tem_video(self):
         return bool(self.video)
+
+    @property
+    def video_embed_url(self):
+        """Player do YouTube/Vimeo quando a notícia usa link em vez de arquivo."""
+        if self.video or not self.video_url:
+            return ''
+        from noticias.video_links import url_incorporada
+        return url_incorporada(self.video_url)
 
     @property
     def imagens_galeria(self):

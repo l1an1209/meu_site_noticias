@@ -100,6 +100,13 @@
                         Seu navegador não suporta vídeo.
                     </video>
                 </div>
+                {% elif noticia.video_embed_url %}
+                <div class="article-video mb-4 rounded-4 overflow-hidden" style="position:relative;aspect-ratio:16/9;background:#000">
+                    <iframe src="{{ noticia.video_embed_url }}" title="Vídeo: {{ noticia.titulo }}" loading="lazy" allowfullscreen
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                            style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
+                </div>
                 {% endif %}
                 <div class="article-body mb-4">{{ noticia.conteudo|linebreaks }}</div>
                 {% if noticia.fonte_nome or noticia.fonte_url %}
