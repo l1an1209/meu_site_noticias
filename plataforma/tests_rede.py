@@ -356,6 +356,89 @@ class RedeNoticiasTests(TestCase):
         outra = self.client.get(copia.get_absolute_url(), HTTP_HOST='noticias-cacoal.test')
         self.assertEqual(outra.status_code, 404)
 
+    def _mp4(self, nome='clipe.mp4', extra=b''):
+        cabecalho = b'\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom'
+        return SimpleUploadedFile(nome, cabecalho + b'\x00' * 2048 + extra, content_type='video/mp4')
+
+    def _dados_video(self, titulo, **extra):
+        dados = {
+            'titulo': titulo,
+            'conteudo': 'Texto com vídeo.',
+            'categoria_nome': 'Cidade',
+            'alcance': NoticiaCentral.ALCANCE_NACIONAL,
+            'situacao': NoticiaCentral.STATUS_REVISAO,
+            'imagem': _png(),
+            'imagem_alt': 'Capa',
+        }
+        dados.update(extra)
+        return dados
+
+    def test_video_vai_da_rede_para_o_portal_e_aparece_na_pagina_publica(self):
+        resp = self.client.post(
+            reverse('master_rede_nova'),
+            self._dados_video('Com vídeo', video=self._mp4()),
+            HTTP_HOST='localhost',
+        )
+        self.assertEqual(resp.status_code, 302)
+        central = NoticiaCentral.objects.get(titulo='Com vídeo')
+        self.assertTrue(central.video)
+        self.assertTrue(central.video.name.startswith('rede/videos/'))
+        self._post_publicar(central, portais=[self.vilhena.pk])
+        copia = Noticia.all_objects.get(origem_central=central)
+        self.assertTrue(copia.tem_video)
+        self.assertTrue(copia.video.name.startswith(f'portais/{self.vilhena.slug}/videos/'))
+        dist = central.distribuicoes.get(portal=self.vilhena)
+        self.assertEqual(dist.video_nome, central.video.name)
+        pagina = self.client.get(copia.get_absolute_url(), HTTP_HOST='noticias-vilhena.test')
+        self.assertContains(pagina, '<video')
+        self.assertContains(pagina, copia.video.url)
+        previa = self.client.get(reverse('master_rede_previa', args=[central.pk]), HTTP_HOST='localhost')
+        self.assertContains(previa, '<video')
+
+    def test_video_invalido_e_rejeitado(self):
+        falso = SimpleUploadedFile('falso.mp4', b'isto nao e um mp4', content_type='video/mp4')
+        resp = self.client.post(
+            reverse('master_rede_nova'),
+            self._dados_video('Video falso', video=falso),
+            HTTP_HOST='localhost',
+        )
+        self.assertContains(resp, 'MP4')
+        self.assertFalse(NoticiaCentral.objects.filter(titulo='Video falso').exists())
+        outro = SimpleUploadedFile('filme.avi', b'RIFF....AVI ', content_type='video/x-msvideo')
+        resp = self.client.post(
+            reverse('master_rede_nova'),
+            self._dados_video('Video avi', video=outro),
+            HTTP_HOST='localhost',
+        )
+        self.assertContains(resp, 'MP4')
+        self.assertFalse(NoticiaCentral.objects.filter(titulo='Video avi').exists())
+
+    def test_atualizar_copias_leva_o_video_novo_e_preserva_a_copia_editada(self):
+        central = self._central()
+        self._post_publicar(central, portais=[self.vilhena.pk, self.cacoal.pk])
+        self.assertFalse(Noticia.all_objects.get(origem_central=central, portal=self.vilhena).tem_video)
+        editar = reverse('master_rede_editar', args=[central.pk])
+        dados = self._dados_video(central.titulo, video=self._mp4('novo.mp4'))
+        dados.update({
+            'conteudo': central.conteudo,
+            'categoria_nome': central.categoria_nome,
+            'alcance': central.alcance,
+        })
+        dados.pop('imagem')
+        dados.pop('imagem_alt')
+        resp = self.client.post(editar, dados, HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 302)
+        cacoal = Noticia.all_objects.get(origem_central=central, portal=self.cacoal)
+        cacoal.editada_localmente = True
+        cacoal.save(update_fields=['editada_localmente'])
+        self.client.post(
+            reverse('master_rede_detalhe', args=[central.pk]),
+            {'acao': 'atualizar'},
+            HTTP_HOST='localhost',
+        )
+        self.assertTrue(Noticia.all_objects.get(origem_central=central, portal=self.vilhena).tem_video)
+        self.assertFalse(Noticia.all_objects.get(origem_central=central, portal=self.cacoal).tem_video)
+
     def test_retirar_remove_somente_copia_nao_editada(self):
         central = self._central()
         self._post_publicar(central, portais=[self.vilhena.pk, self.cacoal.pk])

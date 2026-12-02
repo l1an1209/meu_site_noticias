@@ -17,6 +17,13 @@ def upload_capa_rede(instance, filename):
     return f'rede/capas/{uuid4().hex}{ext}'
 
 
+def upload_video_rede(instance, filename):
+    ext = Path(filename or '').suffix.lower() or '.mp4'
+    if ext not in {'.mp4', '.webm'}:
+        ext = '.mp4'
+    return f'rede/videos/{uuid4().hex}{ext}'
+
+
 UFS_REDE = (
     'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS',
     'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC',
@@ -69,6 +76,13 @@ class NoticiaCentral(models.Model):
     conteudo = models.TextField()
     imagem = models.ImageField(upload_to=upload_capa_rede, blank=True, null=True)
     imagem_alt = models.CharField('texto alternativo da imagem', max_length=180, blank=True)
+    video = models.FileField(
+        'vídeo',
+        upload_to=upload_video_rede,
+        blank=True,
+        null=True,
+        help_text='MP4 ou WebM, até 50 MB. Vai junto com a notícia para cada portal.',
+    )
     categoria_nome = models.CharField(max_length=100)
     cidade = models.CharField(max_length=80, blank=True)
     estado = models.CharField(max_length=2, blank=True, choices=[(uf, uf) for uf in UFS_REDE])
@@ -170,6 +184,7 @@ class DistribuicaoNoticia(models.Model):
     erro = models.TextField(blank=True)
     tentativas = models.PositiveIntegerField(default=0)
     capa_nome = models.CharField(max_length=255, blank=True)
+    video_nome = models.CharField(max_length=255, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
     publicado_em = models.DateTimeField(null=True, blank=True)

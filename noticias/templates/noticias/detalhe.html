@@ -96,7 +96,7 @@
                 {% else %}
                 {% if noticia.tem_video %}
                 <div class="article-video mb-4 rounded-4 overflow-hidden">
-                    <video src="{{ noticia.video.url }}" controls playsinline class="w-100" style="max-height:480px;background:#000">
+                    <video src="{{ noticia.video.url }}" controls playsinline preload="metadata"{% if noticia.imagem %} poster="{{ noticia.imagem.url }}"{% endif %} class="w-100" style="max-height:480px;background:#000">
                         Seu navegador não suporta vídeo.
                     </video>
                 </div>

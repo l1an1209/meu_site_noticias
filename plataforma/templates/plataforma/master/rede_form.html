@@ -42,9 +42,15 @@
                     <div class="form-text">JPG, PNG, WEBP ou GIF, até 8 MB.</div>
                     {% if form.imagem.errors %}<div class="text-danger small">{{ form.imagem.errors }}</div>{% endif %}
                 </div>
-                <div>
+                <div class="mb-3">
                     <label class="form-label" for="{{ form.imagem_alt.id_for_label }}">Texto alternativo</label>
                     {{ form.imagem_alt }}
+                </div>
+                <div>
+                    <label class="form-label" for="{{ form.video.id_for_label }}">Vídeo (opcional)</label>
+                    {{ form.video }}
+                    <div class="form-text">MP4 ou WebM, até 50 MB. Aparece na página da matéria em cada portal; a imagem continua como capa da listagem.{% if form.instance.video %} Vídeo atual: {{ form.instance.video.name }}. Envie outro arquivo para substituir.{% endif %}</div>
+                    {% if form.video.errors %}<div class="text-danger small">{{ form.video.errors }}</div>{% endif %}
                 </div>
             </div>
         </div>

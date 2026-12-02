@@ -22,6 +22,9 @@
     {% if noticia.imagem %}
     <img src="{{ noticia.imagem.url }}" alt="{{ noticia.imagem_alt|default:noticia.titulo }}">
     {% endif %}
+    {% if noticia.video %}
+    <video src="{{ noticia.video.url }}" controls playsinline preload="metadata" class="w-100" style="max-height:480px;background:#000"></video>
+    {% endif %}
     <div class="rede-previa__corpo">{{ noticia.conteudo|linebreaks }}</div>
     <ul class="rede-creditos">
         {% if noticia.fonte %}<li>Fonte: {{ noticia.fonte }}</li>{% endif %}

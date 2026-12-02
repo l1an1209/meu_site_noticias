@@ -1,7 +1,7 @@
 from django import forms
 from django.utils import timezone
 
-from noticias.image_utils import optimize_image_field, validate_image_file
+from noticias.image_utils import optimize_image_field, validate_image_file, validate_video_file
 from plataforma.models_rede import NoticiaCentral, UFS_REDE
 from plataforma.services.rede import portais_elegiveis
 
@@ -19,7 +19,7 @@ class NoticiaRedeForm(forms.ModelForm):
     class Meta:
         model = NoticiaCentral
         fields = [
-            'titulo', 'resumo', 'conteudo', 'imagem', 'imagem_alt',
+            'titulo', 'resumo', 'conteudo', 'imagem', 'imagem_alt', 'video',
             'categoria_nome', 'cidade', 'estado', 'tags', 'fonte',
             'autoria', 'credito_imagem', 'alcance',
         ]
@@ -29,6 +29,7 @@ class NoticiaRedeForm(forms.ModelForm):
             'conteudo': forms.Textarea(attrs={'class': 'form-control cms-body', 'rows': 14}),
             'imagem': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/jpeg,image/png,image/webp,image/gif'}),
             'imagem_alt': forms.TextInput(attrs={'class': 'form-control'}),
+            'video': forms.FileInput(attrs={'class': 'form-control', 'accept': 'video/mp4,video/webm'}),
             'categoria_nome': forms.TextInput(attrs={'class': 'form-control'}),
             'cidade': forms.TextInput(attrs={'class': 'form-control'}),
             'estado': forms.Select(attrs={'class': 'form-select'}),
@@ -51,6 +52,9 @@ class NoticiaRedeForm(forms.ModelForm):
 
     def clean_imagem(self):
         return validate_image_file(self.cleaned_data.get('imagem'))
+
+    def clean_video(self):
+        return validate_video_file(self.cleaned_data.get('video'))
 
     def clean(self):
         cleaned = super().clean()

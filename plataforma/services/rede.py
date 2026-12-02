@@ -21,7 +21,7 @@ from plataforma.services.geografia import mesmo_lugar, mesmo_uf
 logger = logging.getLogger(__name__)
 
 MARCA_CREDITOS = '\n\n— Créditos —\n'
-CAMPOS_EDICAO_LOCAL = {'titulo', 'resumo', 'conteudo', 'autor', 'imagem', 'categoria'}
+CAMPOS_EDICAO_LOCAL = {'titulo', 'resumo', 'conteudo', 'autor', 'imagem', 'video', 'categoria'}
 # Cada portal é uma transação curta. Acima disto a página só registra pendência.
 LIMITE_DISTRIBUICAO_WEB = 40
 _SEM_RECRIAR = (
@@ -240,6 +240,7 @@ def distribuir_para_portal(central, portal, forcar=False):
             dist.erro = ''
             dist.publicado_em = timezone.now()
             dist.capa_nome = getattr(central.imagem, 'name', '') or ''
+            dist.video_nome = getattr(central.video, 'name', '') or ''
             dist.save()
     except Exception as exc:
         logger.warning(
@@ -309,7 +310,8 @@ def atualizar_copias_nao_editadas(central):
         with transaction.atomic():
             _aplicar_conteudo(copia, central, dist)
             dist.capa_nome = getattr(central.imagem, 'name', '') or ''
-            dist.save(update_fields=['capa_nome', 'atualizado_em'])
+            dist.video_nome = getattr(central.video, 'name', '') or ''
+            dist.save(update_fields=['capa_nome', 'video_nome', 'atualizado_em'])
         try:
             limpar_cache_portal(dist.portal)
         except Exception:
@@ -536,6 +538,7 @@ def _aplicar_conteudo(copia, central, dist):
     copia.origem_central = central
     copia.categoria = _categoria_do_portal(copia.portal, central.categoria_nome)
     _copiar_capa(central, copia, dist)
+    _copiar_video(central, copia, dist)
     copia.save()
     return copia
 
@@ -563,6 +566,20 @@ def _copiar_capa(central, copia, dist):
     finally:
         central.imagem.close()
     copia.imagem.save(Path(nome_central).name, ContentFile(dados), save=False)
+
+
+def _copiar_video(central, copia, dist):
+    """Leva o vídeo da notícia central para a cópia do portal (arquivo próprio do portal)."""
+    nome_central = getattr(central.video, 'name', '') or ''
+    if not nome_central:
+        return
+    if dist is not None and dist.video_nome == nome_central and copia.video:
+        return
+    central.video.open('rb')
+    try:
+        copia.video.save(Path(nome_central).name, ContentFile(central.video.read()), save=False)
+    finally:
+        central.video.close()
 
 
 def _registrar_falha(central, portal, mensagem):
