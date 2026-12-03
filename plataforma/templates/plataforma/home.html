@@ -77,13 +77,20 @@
                 <p class="ed-agora__sub">Notícias reais, publicadas nos portais da PortalUP.</p>
             </header>
             <ol class="ed-agora__lista">
-                {% for m in manchetes_rede %}
-                <li>
+                {% for m in manchetes_rede|slice:":4" %}
+                <li{% if forloop.first %} class="ed-agora__destaque"{% endif %}>
                     <a href="{{ m.url }}" target="_blank" rel="noopener">
+                        {% if forloop.first and m.imagem %}
+                        <span class="ed-agora__foto"><img src="{{ m.imagem }}" alt="" loading="eager" decoding="async"><span class="ed-uf ed-uf--foto">{{ m.uf|default:"BR" }}</span></span>
+                        {% elif m.imagem %}
+                        <span class="ed-agora__mini"><img src="{{ m.imagem }}" alt="" loading="lazy" decoding="async"></span>
+                        {% else %}
                         <span class="ed-uf" title="{{ m.portal }}">{{ m.uf|default:"BR" }}</span>
+                        {% endif %}
                         <span class="ed-agora__corpo">
                             <span class="ed-agora__meta">{% if m.categoria %}{{ m.categoria }} · {% endif %}{{ m.portal }}</span>
                             <span class="ed-agora__manchete">{{ m.titulo }}</span>
+                            {% if forloop.first and m.resumo %}<span class="ed-agora__resumo">{{ m.resumo }}</span>{% endif %}
                             <span class="ed-agora__quando">{{ m.publicada|ha_quanto }}</span>
                         </span>
                     </a>

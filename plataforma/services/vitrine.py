@@ -152,7 +152,13 @@ def manchetes_da_rede(limite=6):
         if not base:
             continue
         vistos.add(noticia.portal_id)
+        try:
+            imagem = noticia.imagem.url if noticia.imagem else ''
+        except Exception:
+            imagem = ''
         itens.append({
+            'imagem': imagem,
+            'resumo': (getattr(noticia, 'resumo_curto', '') or '')[:150],
             'titulo': noticia.titulo,
             'categoria': noticia.categoria.nome if noticia.categoria else '',
             'uf': noticia.portal.estado,

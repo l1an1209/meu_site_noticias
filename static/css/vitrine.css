@@ -422,3 +422,55 @@ body.ed { --azul-vivo: #1236a8; --azul-vivo-2: #0a2275; --azul-vivo-3: #1d4ed8; 
 .ed-numeros { background: transparent; }
 .ed-colunas { gap: 1.25rem; }
 .ed-colunas article { border-left: 1px solid rgba(255,255,255,0.12) !important; }
+
+/* ------------------------------------------------------------ Seções escuras: azul-tinta profundo
+   (o azul vibrante fica na capa; o resto respira em claro e em tinta) */
+.ed-secao--tinta, .ed-fecho {
+    background:
+        radial-gradient(50% 70% at 100% 0%, rgba(196, 32, 47, 0.20) 0%, transparent 60%),
+        linear-gradient(180deg, #0f1d36 0%, #0a1527 100%);
+}
+.ed-colunas article { background: rgba(255, 255, 255, 0.05); }
+
+/* ------------------------------------------------------------ Cabeçalho moderno */
+.ed-dateline { background: #0a1527; border-bottom: 0; color: rgba(255, 255, 255, 0.62); font-size: 0.76rem; letter-spacing: 0.01em; }
+.ed-dateline__inner { min-height: 36px; }
+.ed-dateline__data { color: rgba(255, 255, 255, 0.86); font-size: 0.82rem; }
+.ed-dateline__rede {
+    padding: 0.18rem 0.7rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.85); font-weight: 600;
+}
+.ed-dateline__entrar { color: rgba(255, 255, 255, 0.86); font-weight: 600; padding: 0.2rem 0.2rem; }
+.ed-dateline__entrar:hover { color: #fff; text-decoration: none; }
+.ed-dateline__entrar::after { content: ' →'; opacity: 0.7; }
+
+body.ed .up-nav { background: rgba(251, 249, 244, 0.92); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid rgba(14, 26, 46, 0.1); box-shadow: 0 8px 24px -18px rgba(14, 26, 46, 0.35); }
+body.ed .up-nav.is-scrolled { background: rgba(251, 249, 244, 0.94); }
+body.ed .up-nav__inner { height: 68px; }
+body.ed .up-logo { font-size: 1.5rem; letter-spacing: -0.03em; }
+body.ed .up-logo__mark { width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(135deg, #1d4ed8, #0a2275); box-shadow: 0 6px 14px -6px rgba(18, 54, 168, 0.7); }
+body.ed .up-nav__links { gap: 0.15rem; padding: 0.25rem; border-radius: 999px; background: rgba(14, 26, 46, 0.045); border: 1px solid rgba(14, 26, 46, 0.06); }
+body.ed .up-nav__links a { padding: 0.45rem 0.95rem; border-radius: 999px; font-size: 0.9rem; font-weight: 600; color: var(--tinta-2); text-decoration: none; transition: background 0.15s ease, color 0.15s ease; }
+body.ed .up-nav__links a:hover { background: #fff; color: var(--tinta); text-decoration: none; box-shadow: 0 1px 3px rgba(14, 26, 46, 0.12); }
+body.ed .up-nav__links a[aria-current="page"] { background: var(--tinta); color: #fff; }
+body.ed .up-nav__entrar { font-weight: 600; }
+body.ed .up-btn--sm { padding: 0.55rem 1.15rem; }
+
+/* ------------------------------------------------------------ "Agora na rede": notícia em destaque */
+.ed-agora__lista li + li { border-top: 1px solid var(--papel-2); }
+.ed-agora__destaque a { display: block; padding: 0; }
+.ed-agora__foto { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--papel-2); }
+.ed-agora__foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+.ed-agora__destaque a:hover .ed-agora__foto img { transform: scale(1.04); }
+.ed-uf--foto { position: absolute; left: 0.8rem; top: 0.8rem; width: auto; height: auto; padding: 0.3rem 0.6rem; border-radius: 999px; background: rgba(10, 21, 39, 0.82); backdrop-filter: blur(4px); font-size: 0.72rem; }
+.ed-agora__destaque .ed-agora__corpo { padding: 1rem 1.35rem 1.15rem; gap: 0.35rem; }
+.ed-agora__destaque .ed-agora__manchete { font-size: 1.28rem; line-height: 1.2; }
+.ed-agora__resumo { font-size: 0.9rem; line-height: 1.5; color: var(--tinta-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ed-agora__mini { display: block; width: 4.6rem; height: 3.6rem; border-radius: 10px; overflow: hidden; background: var(--papel-2); }
+.ed-agora__mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ed-agora__lista li:not(.ed-agora__destaque) a:has(.ed-agora__mini) { grid-template-columns: 4.6rem minmax(0, 1fr); align-items: center; }
+.ed-agora__meta { color: var(--marca); }
+.ed-agora__quando { font-variant-numeric: tabular-nums; }
+@media (max-width: 880px) {
+    body.ed .up-nav__links { display: none; }
+}
