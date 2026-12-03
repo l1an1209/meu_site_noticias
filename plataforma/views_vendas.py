@@ -127,21 +127,31 @@ class PaginaCheckoutPlanoView(CommercialAnalyticsMixin, DetailView):
 
 
 class PaginaInstitucionalView(CommercialAnalyticsMixin, TemplateView):
-    """Páginas legais do SaaS. Somente no host da plataforma."""
+    """Páginas legais do SaaS no host da plataforma.
+
+    Em host de portal, a mesma URL serve a página institucional do próprio portal
+    (noticias.views_institucional), nunca a da plataforma."""
+    slug_portal = ''
 
     def dispatch(self, request, *args, **kwargs):
         if resolve_portal_from_host(request.get_host()) is not None:
-            raise Http404()
+            from noticias.views_institucional import portal_institucional
+            if not self.slug_portal:
+                raise Http404()
+            return portal_institucional(request, self.slug_portal)
         return super().dispatch(request, *args, **kwargs)
 
 
 class PaginaPrivacidadeView(PaginaInstitucionalView):
     template_name = 'plataforma/privacidade.html'
+    slug_portal = 'privacidade'
 
 
 class PaginaTermosView(PaginaInstitucionalView):
     template_name = 'plataforma/termos.html'
+    slug_portal = 'termos'
 
 
 class PaginaContatoView(PaginaInstitucionalView):
     template_name = 'plataforma/contato.html'
+    slug_portal = 'contato'

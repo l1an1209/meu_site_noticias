@@ -22,6 +22,8 @@ from .views_auth import (
     SairView,
 )
 from .views_engagement import toggle_curtida, adicionar_comentario, denunciar_comentario
+from .feeds import UltimasNoticiasFeed
+from .views_institucional import InstitucionalPortalView
 from .views_exclusivo import ExclusivoListView, ExclusivoDetailView
 from .views_experiencia import ExperienciaView, ClimaApiView
 from .views_pwa import ManifestView, PwaIconView, ServiceWorkerView, BrowserFaviconView
@@ -61,6 +63,9 @@ urlpatterns = [
     path('senha/alterar/', AlterarSenhaView.as_view(), name='password_change'),
     path('senha/alterada/', AlterarSenhaConcluidoView.as_view(), name='password_change_done'),
     path('parceria/', ParceriaView.as_view(), name='parceria'),
+    path('expediente/', InstitucionalPortalView.as_view(slug='expediente'), name='portal_expediente'),
+    path('politica-editorial/', InstitucionalPortalView.as_view(slug='politica-editorial'), name='portal_politica_editorial'),
+    path('feed/', UltimasNoticiasFeed(), name='feed_rss'),
     path('painel/', AppEnviosView.as_view(), name='painel'),
     path('painel/aprovar/<int:pk>/', AppAprovarEnvioView.as_view(), name='aprovar_envio'),
     path('painel/rejeitar/<int:pk>/', AppRejeitarEnvioView.as_view(), name='rejeitar_envio'),

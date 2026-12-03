@@ -96,6 +96,15 @@ def identidade_do_portal(portal, request=None):
     same = [u for u in (portal.facebook, portal.instagram, portal.youtube, portal.twitter, portal.tiktok) if u]
     if same:
         org['sameAs'] = same
+    if origin:
+        # Sinais de transparência editorial que o Google News e o Discover valorizam.
+        org['publishingPrinciples'] = origin + '/politica-editorial/'
+        org['ethicsPolicy'] = origin + '/politica-editorial/'
+        org['masthead'] = origin + '/expediente/'
+        org['contactPoint'] = {
+            '@type': 'ContactPoint', 'contactType': 'customer service',
+            'url': origin + '/contato/', 'availableLanguage': 'pt-BR',
+        }
 
     def _clean(obj):
         if isinstance(obj, dict):

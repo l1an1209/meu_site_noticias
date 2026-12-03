@@ -69,7 +69,11 @@ class BlogTests(TestCase):
         host = {'HTTP_HOST': 'diario-teste.test'}
         self.assertEqual(self.client.get('/blog/', **host).status_code, 404)
         self.assertEqual(self.client.get(blog.ARTIGOS[0].url, **host).status_code, 404)
-        self.assertEqual(self.client.get('/sobre/', **host).status_code, 404)
+        # /sobre/ em portal serve a página do próprio portal, nunca a da plataforma.
+        resp = self.client.get('/sobre/', **host)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('Diário Teste', resp.content.decode())
+        self.assertNotIn('PortalUP — Portal de notícias profissional', resp.content.decode())
 
     def test_sitemap_do_dominio_principal_inclui_blog(self):
         xml = self.client.get('/sitemap.xml', **HOST).content.decode()
@@ -81,7 +85,7 @@ class BlogTests(TestCase):
         Portal.objects.create(nome='Diário Teste', slug='diario-teste', status=Portal.STATUS_ATIVO, setup_concluido=True)
         xml = self.client.get('/sitemap.xml', HTTP_HOST='diario-teste.test').content.decode()
         self.assertNotIn('/blog/', xml)
-        self.assertNotIn('/privacidade/', xml)
+        self.assertIn('/privacidade/', xml)  # página institucional do próprio portal
 
     def test_menu_e_rodape_levam_ao_blog(self):
         html = self.client.get(reverse('pagina_contato'), **HOST).content.decode()

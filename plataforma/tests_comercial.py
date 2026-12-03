@@ -519,7 +519,10 @@ class ComercialKiwifyTests(MockResendMixin, TestCase):
             self.assertEqual(pagina.status_code, 200, nome)
             self.assertContains(pagina, 'Lup4357@gmail.com')
         tenant_legal = self.client.get(reverse('pagina_privacidade'), HTTP_HOST=f'{Portal.SLUG_LEGADO}.test')
-        self.assertEqual(tenant_legal.status_code, 404)
+        # Em host de portal a URL serve a política do próprio portal, nunca a da plataforma.
+        self.assertEqual(tenant_legal.status_code, 200)
+        self.assertNotContains(tenant_legal, 'Lup4357@gmail.com')
+        self.assertNotContains(tenant_legal, 'Kiwify')
 
 
 @override_settings(

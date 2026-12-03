@@ -69,6 +69,26 @@ class _SoDominioPrincipal(Sitemap):
         return super().get_urls(page=page, site=site, protocol=protocol)
 
 
+class InstitucionalPortalSitemap(Sitemap):
+    """Páginas institucionais de portal (sobre, contato, expediente...). Só em portal."""
+    changefreq = 'monthly'
+    priority = 0.4
+
+    def get_urls(self, page=1, site=None, protocol=None):
+        from plataforma.resolvers import resolve_portal_from_host
+
+        if site is None or resolve_portal_from_host(getattr(site, 'domain', '')) is None:
+            return []
+        return super().get_urls(page=page, site=site, protocol=protocol)
+
+    def items(self):
+        return ['pagina_sobre', 'pagina_contato', 'portal_expediente',
+                'portal_politica_editorial', 'pagina_privacidade', 'pagina_termos']
+
+    def location(self, item):
+        return reverse(item)
+
+
 class BlogSitemap(_SoDominioPrincipal):
     changefreq = 'weekly'
     priority = 0.7
@@ -105,4 +125,5 @@ sitemaps = {
     'paginas': PaginasSitemap,
     'blog': BlogSitemap,
     'institucional': InstitucionalSitemap,
+    'institucional_portal': InstitucionalPortalSitemap,
 }

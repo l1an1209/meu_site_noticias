@@ -6,6 +6,9 @@
 {% block body_class %}page-capa{% endblock %}
 
 {% block content %}
+{% if not categoria and not busca and not pagina_videos and page_obj.number == 1 %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"{{ site_name|escapejs }}","url":"{{ request.scheme }}://{{ request.get_host }}/","inLanguage":"pt-BR","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"{{ request.scheme }}://{{ request.get_host }}/?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script>
+{% endif %}
 {% if not categoria and not busca and not pagina_videos and noticias_destaques and page_obj.number == 1 %}
 <h1 class="visually-hidden">{{ site_name }} — notícias de {{ site_region|default:site_city }}</h1>
 <section class="jn-manchetes" aria-label="Destaques">

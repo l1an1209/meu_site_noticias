@@ -1,0 +1,111 @@
+{% extends "noticias/base.html" %}
+{% block title %}{{ pagina_seo_titulo }}{% endblock %}
+{% block meta_description %}{{ pagina_resumo }} {{ site_name }}{% if site_city %}, {{ site_city }}{% endif %}{% if site_state %} ({{ site_state }}){% endif %}.{% endblock %}
+{% block og_title %}{{ pagina_seo_titulo }}{% endblock %}
+{% block tw_title %}{{ pagina_seo_titulo }}{% endblock %}
+{% block og_description %}{{ pagina_resumo }}{% endblock %}
+{% block tw_description %}{{ pagina_resumo }}{% endblock %}
+
+{% block content %}
+<div class="row g-4 g-xl-5 jn-institucional">
+    <article class="col-lg-8">
+        <header class="jn-pagina">
+            <span class="jn-pagina__kicker">{{ site_name }}</span>
+            <h1 class="jn-pagina__titulo">{{ pagina_titulo }}</h1>
+            <p class="jn-pagina__sub">{{ pagina_resumo }}</p>
+        </header>
+
+        <div class="jn-prosa">
+        {% if pagina == 'sobre' %}
+            <p>O <strong>{{ site_name }}</strong> é um portal de notícias de {{ site_region|default:site_city }}{% if site_state %} ({{ site_state }}){% endif %}. {{ site_description }}</p>
+            <p>Nossa proposta é simples: informação local clara e útil, com a fonte indicada, o crédito das imagens e a correção de qualquer erro com transparência.</p>
+            {% if nav_categorias %}
+            <h2>O que cobrimos</h2>
+            <p>{% for cat in nav_categorias %}<a href="{% url 'noticias_por_categoria' cat.slug %}">{{ cat.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+            {% endif %}
+            <h2>Como trabalhamos</h2>
+            <p>Os princípios de apuração, fontes, correções e publicidade estão na nossa <a href="{% url 'portal_politica_editorial' %}">política editorial</a>. A identificação do veículo está no <a href="{% url 'portal_expediente' %}">expediente</a>.</p>
+            <h2>Fale com a redação</h2>
+            <p>Sugestões de pauta, correções, dúvidas e propostas de parceria: veja a página de <a href="{% url 'pagina_contato' %}">contato</a>.</p>
+
+        {% elif pagina == 'contato' %}
+            <p>Use os canais abaixo para falar com a redação do {{ site_name }}.</p>
+            <ul class="jn-contatos">
+                {% if site_email %}<li><strong>E-mail:</strong> <a href="mailto:{{ site_email }}">{{ site_email }}</a></li>{% endif %}
+                {% if site_telefone %}<li><strong>Telefone:</strong> {{ site_telefone }}</li>{% endif %}
+                {% if site_whatsapp_link %}<li><strong>WhatsApp:</strong> <a href="{{ site_whatsapp_link }}" rel="noopener" target="_blank">{{ site_whatsapp }}</a></li>{% endif %}
+                {% if site_endereco %}<li><strong>Endereço:</strong> {{ site_endereco }}</li>{% endif %}
+                {% if 'envios_leitores' in portal_recursos %}<li><strong>Enviar notícia ou foto:</strong> <a href="{% url 'contribuir' %}">formulário de envio de conteúdo</a></li>{% endif %}
+            </ul>
+            {% if not site_email and not site_telefone and not site_whatsapp_link and not site_endereco and 'envios_leitores' not in portal_recursos %}
+            <p>Os canais de atendimento deste portal estão sendo configurados. Enquanto isso, você pode participar comentando nas matérias.</p>
+            {% endif %}
+            <h2>Correções</h2>
+            <p>Encontrou um erro? Avise pelos canais acima, informando o endereço da matéria. Corrigimos e, quando a mudança for relevante, deixamos a nota de correção.</p>
+            <h2>Anúncios e parcerias</h2>
+            <p>Interessados em anunciar ou firmar parceria podem usar os mesmos canais ou a página de <a href="{% url 'parceria' %}">parceria</a>.</p>
+
+        {% elif pagina == 'expediente' %}
+            <dl class="jn-expediente">
+                <dt>Veículo</dt><dd>{{ site_name }}</dd>
+                {% if site_city or site_state %}<dt>Sede / cobertura</dt><dd>{{ site_city }}{% if site_state %}{% if site_city %} · {% endif %}{{ site_state }}{% endif %}{% if site_region and site_region != site_city %} · {{ site_region }}{% endif %}</dd>{% endif %}
+                <dt>Responsável editorial</dt><dd>Redação {{ site_name }}</dd>
+                {% if site_email %}<dt>E-mail</dt><dd><a href="mailto:{{ site_email }}">{{ site_email }}</a></dd>{% endif %}
+                {% if site_telefone %}<dt>Telefone</dt><dd>{{ site_telefone }}</dd>{% endif %}
+                {% if site_endereco %}<dt>Endereço</dt><dd>{{ site_endereco }}</dd>{% endif %}
+                <dt>Tecnologia</dt><dd>PortalUP — plataforma de portais de notícias</dd>
+            </dl>
+            <p>Princípios de apuração e correção: <a href="{% url 'portal_politica_editorial' %}">política editorial</a>.</p>
+
+        {% elif pagina == 'politica-editorial' %}
+            <p>Estes são os compromissos do {{ site_name }} com o leitor.</p>
+            <h2>Apuração e fontes</h2>
+            <p>Publicamos informações com fonte identificável. Quando o conteúdo parte de comunicado, agência pública ou órgão oficial, indicamos a fonte original na própria matéria.</p>
+            <h2>Imagens</h2>
+            <p>Sempre que possível, creditamos a autoria da foto e a licença de uso. Imagens identificadas como “ilustrativas” não retratam o fato noticiado.</p>
+            <h2>Correções</h2>
+            <p>Erros são corrigidos assim que identificados. Alterações relevantes são sinalizadas, e o horário de atualização da matéria é registrado. Para pedir uma correção, use a página de <a href="{% url 'pagina_contato' %}">contato</a>.</p>
+            <h2>Publicidade</h2>
+            <p>Anúncios e conteúdos patrocinados são separados do conteúdo editorial e não influenciam a cobertura.</p>
+            <h2>Participação dos leitores</h2>
+            <p>Comentários são abertos a qualquer pessoa, sem cadastro, e moderados: ofensas, spam e links suspeitos podem ser ocultados. Qualquer leitor pode denunciar um comentário.{% if 'envios_leitores' in portal_recursos %} Notícias e fotos enviadas por leitores passam por revisão antes da publicação.{% endif %}</p>
+
+        {% elif pagina == 'privacidade' %}
+            <p>Atualizada em dezembro de 2026. Esta política explica como o {{ site_name }} trata dados e cookies, em linha com a Lei Geral de Proteção de Dados (LGPD).</p>
+            <h2>O que coletamos</h2>
+            <ul>
+                <li><strong>Audiência:</strong> páginas visitadas, origem do acesso e tipo de dispositivo, de forma estatística. Nossa medição própria não armazena o seu endereço IP.</li>
+                <li><strong>Comentários:</strong> o nome que você informar e o texto, que ficam públicos na matéria. Não pedimos e-mail nem cadastro.</li>
+                <li><strong>Curtidas e comentários:</strong> usamos um identificador aleatório (cookie <code>pu_vis</code>, até 1 ano) para impedir curtidas repetidas; guardamos apenas um código derivado dele.</li>
+                <li><strong>Contato e envios:</strong> os dados que você mandar voluntariamente por e-mail, WhatsApp ou formulário.</li>
+            </ul>
+            <h2>Cookies e terceiros</h2>
+            <p>Usamos cookies essenciais (segurança e login de equipe), o Google Analytics para medir audiência e, quando ativado, o Google AdSense para exibir anúncios. O Google pode usar cookies para personalizar anúncios; você pode gerenciar isso em <a href="https://adssettings.google.com/" rel="noopener" target="_blank">adssettings.google.com</a> ou em <a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">aboutads.info</a>. Também carregamos fontes e bibliotecas de redes de distribuição de conteúdo.</p>
+            <h2>Seus direitos</h2>
+            <p>Você pode pedir acesso, correção ou remoção de dados pessoais — por exemplo, a exclusão de um comentário seu — pelos canais da página de <a href="{% url 'pagina_contato' %}">contato</a>. Também é possível bloquear ou apagar cookies nas configurações do navegador.</p>
+
+        {% elif pagina == 'termos' %}
+            <p>Ao usar o {{ site_name }}, você concorda com estas regras.</p>
+            <h2>Conteúdo</h2>
+            <p>Textos, fotos e vídeos do portal são protegidos por direitos autorais. É permitido compartilhar links e citar trechos com crédito e link para a matéria. Reprodução integral depende de autorização.</p>
+            <h2>Comentários</h2>
+            <p>Cada pessoa responde pelo que escreve. Não é permitido publicar ofensas, discriminação, ameaças, conteúdo ilegal, spam ou propaganda. Comentários podem ser ocultados ou removidos sem aviso.</p>
+            <h2>Links e serviços de terceiros</h2>
+            <p>Podemos linkar para sites externos, sobre os quais não temos controle. A informação é fornecida “como está”, com o cuidado de apuração descrito na <a href="{% url 'portal_politica_editorial' %}">política editorial</a>.</p>
+            <h2>Alterações</h2>
+            <p>Estes termos podem ser atualizados a qualquer momento; a versão em vigor é a publicada nesta página.</p>
+        {% endif %}
+        </div>
+    </article>
+    <aside class="col-lg-4" aria-label="Páginas do portal">
+        <nav class="jn-box" aria-label="Institucional">
+            <h2 class="jn-box__titulo">Institucional</h2>
+            <ul class="jn-menu__lista">
+                {% for slug, nome in paginas_institucionais %}
+                <li><a href="{% if slug == 'sobre' %}{% url 'pagina_sobre' %}{% elif slug == 'contato' %}{% url 'pagina_contato' %}{% elif slug == 'privacidade' %}{% url 'pagina_privacidade' %}{% elif slug == 'termos' %}{% url 'pagina_termos' %}{% elif slug == 'expediente' %}{% url 'portal_expediente' %}{% else %}{% url 'portal_politica_editorial' %}{% endif %}"{% if slug == pagina %} aria-current="page"{% endif %}>{{ nome }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+    </aside>
+</div>
+{% endblock %}

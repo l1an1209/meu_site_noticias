@@ -109,6 +109,7 @@ class BlogArtigoView(PaginaInstitucionalView):
 
 class PaginaSobreView(PaginaInstitucionalView):
     template_name = 'plataforma/sobre.html'
+    slug_portal = 'sobre'
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
