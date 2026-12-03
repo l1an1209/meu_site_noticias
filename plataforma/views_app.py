@@ -5,6 +5,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q, Sum
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -169,6 +170,8 @@ class AppAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
         ctx = super().get_context_data(**kwargs)
         ctx['app_active'] = getattr(self, 'app_active', '')
         ctx['envios_pendentes_app'] = Contribuicao.objects.filter(status='pendente').count()
+        if getattr(self.request, 'portal', None) is not None:
+            ctx['comentarios_pendentes_app'] = _comentarios_do_portal(self.request).filter(ativo=False).count()
         ctx['ajuda_nao_lidas'] = (
             ConversaAjuda.objects.aggregate(n=Sum('nao_lidas_cliente'))['n'] or 0
         )
@@ -650,6 +653,58 @@ class AppRejeitarEnvioView(AppAccessMixin, View):
         log_audit(request, 'envio_rejeitar', objeto='Contribuicao', objeto_id=pk)
         messages.warning(request, f'Envio "{contrib.titulo}" não publicado.')
         return redirect('app_envios')
+
+
+def _comentarios_do_portal(request):
+    from noticias.models import Comentario
+    return Comentario.objects.filter(noticia__portal=request.portal)
+
+
+class AppComentariosView(AppAccessMixin, ListView):
+    """Moderação de comentários do próprio portal (inclui os de visitantes)."""
+    template_name = 'plataforma/app/comentarios.html'
+    paginate_by = 20
+    papeis_permitidos = tuple(PAPEIS_MODERACAO)
+    app_active = 'comentarios'
+    context_object_name = 'comentarios'
+
+    def _filtro(self):
+        f = self.request.GET.get('status', 'pendente')
+        return f if f in ('pendente', 'publicado') else 'pendente'
+
+    def get_queryset(self):
+        qs = _comentarios_do_portal(self.request).select_related('noticia', 'usuario')
+        return qs.filter(ativo=(self._filtro() == 'publicado')).order_by('-data_criacao')
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        base = _comentarios_do_portal(self.request)
+        ctx['filtro_status'] = self._filtro()
+        ctx['contagem_pendente'] = base.filter(ativo=False).count()
+        ctx['contagem_publicado'] = base.filter(ativo=True).count()
+        return ctx
+
+
+class AppComentarioAcaoView(AppAccessMixin, View):
+    papeis_permitidos = tuple(PAPEIS_MODERACAO)
+
+    def post(self, request, pk, acao):
+        comentario = get_object_or_404(_comentarios_do_portal(request), pk=pk)
+        if acao == 'aprovar':
+            comentario.ativo = True
+            comentario.save(update_fields=['ativo'])
+            messages.success(request, 'Comentário publicado.')
+        elif acao == 'ocultar':
+            comentario.ativo = False
+            comentario.save(update_fields=['ativo'])
+            messages.warning(request, 'Comentário ocultado.')
+        elif acao == 'excluir':
+            comentario.delete()
+            messages.warning(request, 'Comentário excluído.')
+        else:
+            raise Http404
+        log_audit(request, f'comentario_{acao}', objeto='Comentario', objeto_id=pk)
+        return safe_redirect(request, request.POST.get('next'), 'app_comentarios')
 
 
 class AppAutoresView(AppAccessMixin, TemplateView):

@@ -61,6 +61,10 @@
             <i data-lucide="inbox"></i> <span>Envios de leitores</span>{% if 'envios_leitores' not in portal_recursos %}<i data-lucide="lock" class="app-nav__lock" aria-label="Recurso de plano superior"></i>{% endif %}
             {% if envios_pendentes_app %}<span class="ds-badge ms-auto">{{ envios_pendentes_app }}</span>{% endif %}
         </a>
+        <a href="{% url 'app_comentarios' %}" class="{% if app_active == 'comentarios' %}is-active{% endif %}">
+            <i data-lucide="message-circle"></i> <span>Comentários</span>
+            {% if comentarios_pendentes_app %}<span class="ds-badge ms-auto">{{ comentarios_pendentes_app }}</span>{% endif %}
+        </a>
         <div class="nav-label">Biblioteca de mídia</div>
         <a href="{% url 'app_fotos' %}" class="{% if app_active == 'fotos' %}is-active{% endif %}"><i data-lucide="image"></i> <span>Fotos</span></a>
         <a href="{% url 'app_videos' %}" class="{% if app_active == 'videos' %}is-active{% endif %}"><i data-lucide="video"></i> <span>Vídeos</span></a>

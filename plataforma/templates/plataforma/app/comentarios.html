@@ -1,0 +1,37 @@
+{% extends "plataforma/app/base.html" %}
+{% block title %}Comentários{% endblock %}
+{% block heading %}Comentários dos leitores{% endblock %}
+{% block content %}
+<div class="app-toolbar">
+    <a class="btn btn-sm {% if filtro_status == 'pendente' %}btn-contribuir{% else %}btn-ds-ghost{% endif %}" href="?status=pendente">Aguardando / ocultos ({{ contagem_pendente }})</a>
+    <a class="btn btn-sm {% if filtro_status == 'publicado' %}btn-contribuir{% else %}btn-ds-ghost{% endif %}" href="?status=publicado">Publicados ({{ contagem_publicado }})</a>
+</div>
+{% for c in comentarios %}
+<div class="ds-card p-3 p-md-4 mb-3">
+    <div class="d-flex justify-content-between gap-3 flex-wrap">
+        <div>
+            <p class="mb-1"><strong>{{ c.autor_nome }}</strong>
+                <span class="text-muted small">· {% if c.usuario_id %}conta{% else %}visitante{% endif %} · {{ c.data_criacao|date:"d/m/Y H:i" }}</span></p>
+            <p class="text-muted small mb-2">Em: <a href="{% url 'detalhe' c.noticia_id %}" target="_blank" rel="noopener">{{ c.noticia.titulo|truncatechars:80 }}</a></p>
+            <p class="mb-0" style="white-space:pre-line">{{ c.texto }}</p>
+        </div>
+        <span class="ds-badge {% if c.ativo %}ds-badge--ok{% else %}ds-badge--warn{% endif %}">{% if c.ativo %}Publicado{% else %}Retido{% endif %}</span>
+    </div>
+    <div class="d-flex gap-2 mt-3">
+        {% if not c.ativo %}
+        <form method="post" action="{% url 'app_comentario_acao' c.pk 'aprovar' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-contribuir btn-sm" type="submit">Publicar</button></form>
+        {% else %}
+        <form method="post" action="{% url 'app_comentario_acao' c.pk 'ocultar' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-ds-ghost btn-sm" type="submit">Ocultar</button></form>
+        {% endif %}
+        <form method="post" action="{% url 'app_comentario_acao' c.pk 'excluir' %}" onsubmit="return confirm('Excluir este comentário definitivamente?')">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-outline-danger btn-sm" type="submit">Excluir</button></form>
+    </div>
+</div>
+{% empty %}
+<div class="empty-state">
+    <i data-lucide="message-circle"></i>
+    <p class="empty-title">{% if filtro_status == 'pendente' %}Nenhum comentário aguardando moderação.{% else %}Nenhum comentário publicado ainda.{% endif %}</p>
+    <p>Comentários de visitantes com link ficam retidos aqui até você publicar.</p>
+</div>
+{% endfor %}
+{% include "noticias/partials/pagination.html" %}
+{% endblock %}
