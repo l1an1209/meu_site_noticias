@@ -121,6 +121,15 @@ def numeros_da_plataforma():
     }
 
 
+def _resumo_curto(texto, limite=140):
+    """Corta no fim de uma palavra e fecha com reticências (nunca no meio dela)."""
+    texto = ' '.join(str(texto).split())
+    if len(texto) <= limite:
+        return texto
+    corte = texto[:limite].rsplit(' ', 1)[0].rstrip(' ,;:.-')
+    return corte + '…'
+
+
 def manchetes_da_rede(limite=6):
     """Últimas notícias reais publicadas nos portais da própria PortalUP.
 
@@ -158,7 +167,7 @@ def manchetes_da_rede(limite=6):
             imagem = ''
         itens.append({
             'imagem': imagem,
-            'resumo': (getattr(noticia, 'resumo_curto', '') or '')[:150],
+            'resumo': _resumo_curto(getattr(noticia, 'resumo_curto', '') or ''),
             'titulo': noticia.titulo,
             'categoria': noticia.categoria.nome if noticia.categoria else '',
             'uf': noticia.portal.estado,
@@ -168,6 +177,11 @@ def manchetes_da_rede(limite=6):
             'publicada': noticia.data_publicacao,
         })
         if len(itens) >= limite:
+            break
+    # O destaque da vitrine é o primeiro com foto: sem foto, entra como linha comum.
+    for i, item in enumerate(itens):
+        if item['imagem']:
+            itens.insert(0, itens.pop(i))
             break
     return itens
 
