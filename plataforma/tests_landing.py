@@ -113,7 +113,7 @@ class ManchetesDaRedeTests(TestCase):
     def test_sem_noticias_a_home_nao_mostra_o_bloco(self):
         html = self.client.get('/', HTTP_HOST='localhost').content.decode()
         self.assertNotIn('Agora na rede', html)
-        self.assertIn('Escolher meu plano', html)
+        self.assertIn('Conheça os planos', html)
 
 
 @override_settings(**CONFIG)

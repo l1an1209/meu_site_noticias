@@ -474,7 +474,7 @@ class ComercialKiwifyTests(MockResendMixin, TestCase):
         self.assertEqual(resp.status_code, 200)
         html = resp.content.decode()
         self.assertIn('com a sua marca', html)
-        self.assertIn('Escolher meu plano', html)
+        self.assertIn('Conheça os planos', html)
         self.assertIn('href="#planos">Ver planos', html)
         self.assertIn(reverse('pagina_vendas'), html)
         self.assertIn('home-saas', html)

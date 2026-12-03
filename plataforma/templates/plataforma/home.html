@@ -7,7 +7,7 @@
     <title>PortalUP — Portal de notícias profissional com a sua marca</title>
     <meta name="description" content="Tenha um portal de notícias com cara de grande veículo: a sua marca, layout de jornal, painel de publicação, SEO e equipe. Planos a partir de R$ {% with p=vitrine.itens.0 %}{{ p.reais }},{{ p.centavos }}{% endwith %} por mês.">
     <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}/">
-    <meta name="theme-color" content="#f6f3ec">
+    <meta name="theme-color" content="#0e1a2e">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="PortalUP">
     <meta property="og:title" content="PortalUP — Portal de notícias profissional com a sua marca">
@@ -52,10 +52,10 @@
     <div class="up-wrap ed-capa__grade">
         <div class="ed-capa__texto">
             <p class="ed-kicker">Plataforma de portais de notícias</p>
-            <h1 id="ed-capa-titulo" class="ed-capa__titulo">Sua redação no ar com cara de <em>grande portal</em>.</h1>
-            <p class="ed-capa__linha-fina">Layout de jornal, painel de publicação, SEO e equipe editorial prontos, com o nome, o logo e as cores do seu veículo. Você cuida da notícia; o PortalUP cuida do site.</p>
+            <h1 id="ed-capa-titulo" class="ed-capa__titulo">Tecnologia e estrutura para o seu jornalismo <em>crescer</em>.</h1>
+            <p class="ed-capa__linha-fina">Crie o seu portal de notícias com design de jornal, identidade visual própria, painel editorial e SEO técnico prontos. Uma plataforma completa para transformar informação em presença digital.</p>
             <div class="ed-capa__acoes">
-                <a class="up-btn up-btn--primary up-btn--lg" href="#planos" data-pup-event="click_subscribe">Escolher meu plano <i data-lucide="arrow-right"></i></a>
+                <a class="up-btn up-btn--primary up-btn--lg" href="#planos" data-pup-event="click_subscribe">Conheça os planos <i data-lucide="arrow-right"></i></a>
                 {% if manchetes_rede %}
                 <a class="ed-link-seta" href="{{ manchetes_rede.0.portal_url }}" target="_blank" rel="noopener">Abrir um portal que está no ar <i data-lucide="arrow-up-right"></i></a>
                 {% else %}
@@ -63,9 +63,10 @@
                 {% endif %}
             </div>
             <ul class="ed-capa__fatos">
-                {% with p=vitrine.itens.0 %}{% if p %}<li><strong>R$ {{ p.reais }},{{ p.centavos }}</strong> por mês no {{ p.plano.nome }}</li>{% endif %}{% endwith %}
+                {% with p=vitrine.itens.0 %}{% if p %}<li>A partir de <strong>R$ {{ p.reais }},{{ p.centavos }}/mês</strong></li>{% endif %}{% endwith %}
                 <li>Sem fidelidade</li>
-                <li>Pagamento pela Kiwify</li>
+                <li>Marca personalizada</li>
+                <li>SEO pronto para o Google</li>
             </ul>
         </div>
 
