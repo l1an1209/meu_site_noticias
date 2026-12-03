@@ -1,0 +1,119 @@
+/* =====================================================================
+   PortalUP · Sistema tipográfico (portais da rede + vitrine da plataforma)
+   ---------------------------------------------------------------------
+   Duas famílias, papéis fixos:
+   - Source Serif 4 (variável, com tamanho óptico): manchetes, títulos e
+     texto corrido das matérias. É a voz do jornal.
+   - Inter (variável): interface — menus, chapéus, datas, botões, rótulos.
+   Carregado por último; para desligar, remover o <link> dos templates.
+   ===================================================================== */
+
+:root {
+    --tp-serif: 'Source Serif 4', 'Source Serif Pro', Georgia, 'Times New Roman', serif;
+    --tp-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    /* Portais: manchetes em serifa; chapéu, menus e datas em Inter */
+    --jn-titulo: var(--tp-serif);
+    --jn-sans: var(--tp-sans);
+}
+body.tema-agil { --jn-titulo: var(--tp-sans); }
+body.tema-revista { --jn-titulo: 'Playfair Display', var(--tp-serif); }
+
+/* ------------------------------------------------------------ Base */
+html { font-optical-sizing: auto; }
+body {
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures contextual;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4, .jn-lead__titulo, .jn-sec__titulo, .jn-item__titulo, .jn-card__titulo { text-wrap: balance; }
+p, li, .jn-item__resumo, .jn-lead__resumo { text-wrap: pretty; }
+.jn-meta, .jn-autor__data, time, .jn-maislidas__lista a::before, .pl-price, .up-fact, .comecar__preco {
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ------------------------------------------------------------ Portais: manchetes */
+.jn-lead__titulo, .jn-sec__titulo, .jn-item__titulo, .jn-card__titulo, .jn-chamadas a,
+.jn-artigo__titulo, .jn-pagina__titulo, .jn-box__titulo, .jn-bloco__titulo, .jn-secao-head__titulo {
+    font-family: var(--jn-titulo); font-weight: 700; font-optical-sizing: auto;
+}
+.jn-lead__titulo { font-weight: 800; letter-spacing: -0.022em; line-height: 1.07; }
+.jn-sec__titulo { font-size: 1.14rem; line-height: 1.2; letter-spacing: -0.012em; }
+.jn-item__titulo { font-size: 1.42rem; line-height: 1.18; letter-spacing: -0.016em; }
+.jn-card__titulo { line-height: 1.24; letter-spacing: -0.008em; }
+.jn-chamadas a { font-weight: 600; line-height: 1.3; }
+.jn-artigo__titulo { font-weight: 800; font-size: clamp(2rem, 4.2vw, 3.05rem); line-height: 1.07; letter-spacing: -0.028em; }
+.jn-pagina__titulo { font-weight: 800; letter-spacing: -0.025em; }
+.jn-brand__name { font-family: var(--jn-titulo); font-weight: 800; letter-spacing: -0.028em; }
+.tema-agil .jn-lead__titulo, .tema-agil .jn-artigo__titulo { letter-spacing: -0.035em; }
+
+/* Títulos de bloco/lateral: Inter em caixa alta, estilo seção de jornal */
+.jn-box__titulo, .jn-bloco__titulo, .jn-secao-head__titulo {
+    font-family: var(--tp-sans); font-weight: 800; font-size: 0.86rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+}
+
+/* Interface: chapéu, meta, menus, botões */
+.jn-chapeu { font-family: var(--tp-sans); font-weight: 800; font-size: 0.7rem; letter-spacing: 0.09em; text-transform: uppercase; }
+.jn-meta, .jn-autor__nome, .jn-autor__data { font-family: var(--tp-sans); }
+.jn-meta { font-size: 0.78rem; font-weight: 500; }
+.jn-editorias__link { font-family: var(--tp-sans); font-weight: 600; font-size: 0.88rem; letter-spacing: 0; }
+.jn-date { font-family: var(--tp-sans); font-weight: 500; letter-spacing: 0.01em; }
+.jn-ordem__btn, .jn-search input, .share-btn, .jn-box--cta a { font-family: var(--tp-sans); }
+.jn-maislidas__lista a { font-family: var(--jn-titulo); font-weight: 600; line-height: 1.3; }
+.jn-maislidas__lista a::before { font-family: var(--tp-sans); font-weight: 800; letter-spacing: -0.04em; }
+.jn-footer h4 { font-family: var(--tp-sans) !important; }
+.jn-footer .footer-brand { font-family: var(--jn-titulo) !important; letter-spacing: -0.02em; }
+
+/* Resumos e linha fina: serifa leve, leitura confortável */
+.jn-lead__resumo, .jn-item__resumo, .jn-sec__resumo { font-family: var(--tp-serif); font-weight: 400; line-height: 1.5; }
+.jn-lead__resumo { font-size: 1.08rem; }
+
+/* ------------------------------------------------------------ Matéria (leitura) */
+.jn-artigo .article-body {
+    font-family: var(--tp-serif); font-size: 1.22rem; line-height: 1.82; font-weight: 400; color: #1f2328;
+    font-variation-settings: 'opsz' 18;
+}
+.jn-artigo .article-body p { margin-bottom: 1.45rem; }
+.jn-artigo .article-body > p:first-child { font-size: 1.32rem; line-height: 1.7; color: #14171b; }
+.jn-artigo .article-body strong { font-weight: 700; }
+.jn-artigo .article-body blockquote {
+    margin: 1.8rem 0; padding: 0.2rem 0 0.2rem 1.3rem; border-left: 4px solid var(--jn-cor);
+    font-size: 1.35rem; line-height: 1.5; font-style: italic; color: #14171b;
+}
+.jn-artigo .article-body h2, .jn-artigo .article-body h3 { font-family: var(--jn-titulo); font-weight: 700; letter-spacing: -0.015em; margin: 2.2rem 0 0.8rem; }
+.jn-artigo .article-body a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.jn-figura figcaption, .jn-artigo .article-fonte { font-family: var(--tp-sans); font-size: 0.84rem; line-height: 1.5; }
+.jn-prosa { font-family: var(--tp-serif); font-size: 1.14rem; line-height: 1.8; }
+.jn-prosa h2 { font-family: var(--jn-titulo); font-weight: 700; letter-spacing: -0.018em; }
+
+/* Comentários: corpo em Inter, títulos coerentes */
+.comment-body, .comment-text, .jn-comentario__texto { font-family: var(--tp-sans); line-height: 1.6; }
+.display-font { font-family: var(--jn-titulo) !important; font-weight: 700; letter-spacing: -0.015em; }
+
+/* ------------------------------------------------------------ Vitrine e páginas da plataforma */
+body.ed, body.up, body.lp, body.au { font-family: var(--tp-sans); font-feature-settings: 'cv11', 'ss03'; }
+body.ed h1, body.ed h2, body.ed h3, body.up h1, body.up h2, body.up h3 { text-wrap: balance; }
+body.ed .ed-h2, body.ed .ed-h3, .bl-principal__titulo, .bl-secundario__titulo, .bl-card__titulo {
+    font-family: var(--tp-serif); font-optical-sizing: auto;
+}
+body.ed .ed-h2 { font-weight: 750; letter-spacing: -0.026em; line-height: 1.08; }
+.up-hero__title, .up-h2, .up-final__title { font-family: var(--tp-sans); font-weight: 800; letter-spacing: -0.042em; line-height: 1.04; }
+.up-hero__title em, .ed-hero em { font-family: var(--tp-serif); font-style: italic; font-weight: 600; letter-spacing: -0.02em; }
+.up-eyebrow, .ed-kicker, .bl-rotulo { font-family: var(--tp-sans); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.pl-price strong, .pl-price__cents, .pl-price__cur, .lp-plan__price strong { font-family: var(--tp-sans); font-weight: 800; letter-spacing: -0.045em; font-variant-numeric: lining-nums tabular-nums; }
+.bl-texto { font-family: var(--tp-serif); font-size: 1.2rem; line-height: 1.82; font-variation-settings: 'opsz' 18; }
+.bl-texto h2, .bl-sobre h2, .bl-politica h2 { font-family: var(--tp-serif); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.ed-agora__destaque h3, .ed-agora__mini h4, .ed-agora__resumo { font-family: var(--tp-serif); }
+.ed-agora__destaque h3 { font-weight: 700; letter-spacing: -0.018em; line-height: 1.15; }
+.ed-agora__resumo { font-size: 1rem; line-height: 1.55; }
+
+/* Botões e navegação da vitrine: sempre Inter */
+body.ed .btn, body.ed button, body.ed nav a, .up-btn, .lp-btn, .ed-btn { font-family: var(--tp-sans); letter-spacing: -0.005em; }
+
+@media (max-width: 575.98px) {
+    .jn-artigo .article-body { font-size: 1.14rem; line-height: 1.75; }
+    .jn-artigo .article-body > p:first-child { font-size: 1.2rem; }
+    .jn-artigo__titulo { font-size: 1.9rem; }
+}
