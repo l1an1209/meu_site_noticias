@@ -79,6 +79,12 @@ def faixa_noticias(context):
 
 
 @register.filter
+def cor_ed(slug):
+    """Índice 1-8 estável por editoria (mesma editoria, mesma cor em todo o portal)."""
+    return (sum(ord(c) for c in str(slug or '')) % 8) + 1
+
+
+@register.filter
 def ha_quanto(data):
     """'há 5 minutos', 'há 2 horas', 'há 3 dias'. Uma unidade só, como nos portais."""
     from django.utils import timezone

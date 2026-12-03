@@ -1,0 +1,142 @@
+/* =====================================================================
+   PortalUP · Jornal moderno (camada visual sobre jornal.css)
+   ---------------------------------------------------------------------
+   Princípios, inspirados em grandes portais de notícias e reescritos
+   para a rede: manchete imersiva com título sobre a foto, cartões com
+   cantos arredondados e elevação suave, cor por editoria (mesma editoria,
+   mesma cor), tipografia forte e respiro. Tudo herda a cor do portal
+   (--primary) e funciona em qualquer um dos portais da rede.
+   Para desligar: remover o <link> em noticias/base.html.
+   ===================================================================== */
+
+:root {
+    --jm-raio: 16px;
+    --jm-raio-sm: 12px;
+    --jm-sombra: 0 1px 2px rgba(16, 24, 40, 0.06), 0 6px 18px rgba(16, 24, 40, 0.07);
+    --jm-sombra-hover: 0 2px 4px rgba(16, 24, 40, 0.08), 0 14px 32px rgba(16, 24, 40, 0.14);
+    --ed-1: #0f766e; --ed-2: #c2410c; --ed-3: #1d4ed8; --ed-4: #b91c1c;
+    --ed-5: #7e22ce; --ed-6: #15803d; --ed-7: #be185d; --ed-8: #a16207;
+}
+[data-ed="1"] { --ed: var(--ed-1); } [data-ed="2"] { --ed: var(--ed-2); }
+[data-ed="3"] { --ed: var(--ed-3); } [data-ed="4"] { --ed: var(--ed-4); }
+[data-ed="5"] { --ed: var(--ed-5); } [data-ed="6"] { --ed: var(--ed-6); }
+[data-ed="7"] { --ed: var(--ed-7); } [data-ed="8"] { --ed: var(--ed-8); }
+
+/* ------------------------------------------------------------ Chapéu */
+.jn-chapeu[data-ed] { color: var(--ed); }
+.jn-chapeu[data-ed]::before {
+    content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 0.4rem;
+    border-radius: 2px; background: var(--ed); vertical-align: 0.05em;
+}
+
+/* ------------------------------------------------------------ Imagens */
+.jn-thumb { border-radius: var(--jm-raio-sm); }
+
+/* ------------------------------------------------------------ Manchete imersiva */
+.jn-manchetes { gap: 1.5rem; border-bottom: 0; padding-bottom: 0.5rem; }
+.jn-lead { position: relative; }
+.jn-lead__link {
+    position: relative; display: block; overflow: hidden; border-radius: var(--jm-raio);
+    box-shadow: var(--jm-sombra); background: #101318;
+}
+.jn-lead__link .jn-thumb { aspect-ratio: 16 / 11; border-radius: 0; }
+.jn-lead__link::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(8, 10, 14, 0) 38%, rgba(8, 10, 14, 0.55) 62%, rgba(8, 10, 14, 0.92) 100%);
+}
+.jn-lead__body {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(1rem, 3vw, 2rem);
+}
+.jn-lead__body .jn-chapeu {
+    display: inline-block; padding: 0.28rem 0.65rem; border-radius: 999px; margin-bottom: 0.7rem;
+    background: var(--ed, var(--jn-cor)); color: #fff; letter-spacing: 0.06em;
+}
+.jn-lead__body .jn-chapeu::before { display: none; }
+.jn-lead__titulo { color: #fff; font-size: clamp(1.55rem, 3.4vw, 2.6rem); line-height: 1.08; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35); }
+.jn-lead__resumo {
+    color: rgba(255, 255, 255, 0.86); max-width: 62ch; font-size: 1rem;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.jn-lead__body .jn-meta { color: rgba(255, 255, 255, 0.72); }
+.jn-lead__link:hover .jn-lead__titulo { color: #fff; text-decoration: underline; text-decoration-thickness: 2px; }
+@media (min-width: 992px) {
+    .jn-lead, .jn-lead__link { height: 100%; }
+    .jn-lead__link .jn-thumb { aspect-ratio: auto; height: 100%; min-height: 440px; }
+    .jn-sec__link .jn-thumb { aspect-ratio: 16 / 8; }
+}
+@media (max-width: 575.98px) {
+    .jn-lead__link .jn-thumb { aspect-ratio: 4 / 5; }
+    .jn-lead__resumo { display: none; }
+}
+
+/* Cartões laterais: superfície elevada, foto em cima */
+.jn-manchetes__lado { gap: 1rem; }
+.jn-sec {
+    background: #fff; border-radius: var(--jm-raio); box-shadow: var(--jm-sombra); overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.jn-sec + .jn-sec { padding-top: 0; border-top: 0; }
+.jn-sec:hover { transform: translateY(-2px); box-shadow: var(--jm-sombra-hover); }
+.jn-sec__link { grid-template-columns: minmax(0, 1fr) !important; gap: 0; }
+.jn-sec__link .jn-thumb { border-radius: 0; }
+.jn-sec__link > div { padding: 0.85rem 1rem 1rem; }
+.jn-sec__titulo { font-size: 1.1rem; }
+@media (min-width: 1200px) { .jn-sec__titulo { font-size: 1.1rem; } }
+
+.jn-chamadas { border-top: 0; }
+.jn-chamadas li { border-bottom: 1px solid var(--jn-linha); }
+.jn-chamadas a { padding: 0.8rem 0.2rem; transition: padding-left 0.15s ease; }
+.jn-chamadas a:hover { padding-left: 0.5rem; }
+
+/* ------------------------------------------------------------ Títulos de seção */
+.jn-secao-head, .jn-bloco__head { border-bottom: 0; position: relative; }
+.jn-secao-head::after, .jn-bloco__head::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--jn-linha);
+}
+.jn-secao-head__titulo::after, .jn-bloco__titulo::after { height: 4px; width: 56px; border-radius: 4px 4px 0 0; z-index: 1; }
+.jn-bloco[data-ed] .jn-bloco__titulo { color: var(--ed); }
+.jn-bloco[data-ed] .jn-bloco__titulo::after { background: var(--ed); }
+.jn-bloco[data-ed] .jn-bloco__mais { color: var(--ed); }
+
+/* ------------------------------------------------------------ Feed */
+.jn-item { gap: 1.5rem; padding: 1.5rem 0; }
+.jn-item__titulo { font-size: 1.38rem; }
+.jn-item__midia { border-radius: var(--jm-raio-sm); overflow: hidden; }
+.jn-item:hover .jn-item__titulo a { color: var(--jn-cor-texto); }
+
+/* ------------------------------------------------------------ Cartões em grade */
+.jn-card {
+    gap: 0.4rem; padding: 0 0 0.9rem; background: #fff; border-radius: var(--jm-raio);
+    box-shadow: var(--jm-sombra); overflow: hidden; transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.jn-card:hover { transform: translateY(-3px); box-shadow: var(--jm-sombra-hover); }
+.jn-card .jn-thumb { border-radius: 0; margin-bottom: 0.25rem; }
+.jn-card > :not(.jn-thumb) { margin-left: 0.9rem; margin-right: 0.9rem; }
+.jn-card__titulo { font-size: 1.02rem; }
+.jn-bloco--video .jn-card { background: #1a1d24; box-shadow: none; }
+
+/* ------------------------------------------------------------ Lateral */
+.jn-box { border-top: 0; padding: 1.1rem 1.2rem; border-radius: var(--jm-raio); background: var(--jn-fundo-suave); }
+.jn-maislidas { background: #fff; box-shadow: var(--jm-sombra); }
+.jn-box__titulo { display: flex; align-items: center; gap: 0.5rem; }
+.jn-maislidas .jn-box__titulo::before {
+    content: ''; width: 5px; height: 1.1em; border-radius: 3px; background: var(--jn-cor);
+}
+.jn-maislidas__lista a::before { font-size: 1.7rem; opacity: 0.9; }
+.jn-box--cta { border-radius: var(--jm-raio); }
+
+/* ------------------------------------------------------------ Cabeçalho e navegação */
+.jn-editorias { box-shadow: 0 1px 0 var(--jn-linha), 0 6px 16px rgba(16, 24, 40, 0.04); border-bottom: 0; }
+.jn-editorias__link { font-weight: 700; letter-spacing: -0.005em; }
+.jn-ordem__btn.is-active { font-weight: 700; }
+
+/* ------------------------------------------------------------ Movimento acessível */
+@media (prefers-reduced-motion: reduce) {
+    .jn-sec, .jn-card, .jn-chamadas a { transition: none; }
+    .jn-sec:hover, .jn-card:hover { transform: none; }
+}
+@media print {
+    .jn-lead__link::after { display: none; }
+    .jn-lead__body { position: static; }
+    .jn-lead__titulo { color: #000; text-shadow: none; }
+}

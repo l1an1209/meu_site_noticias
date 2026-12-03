@@ -14,7 +14,7 @@
         <a href="{{ principal.get_absolute_url }}" class="jn-lead__link">
             {% include "noticias/partials/jn_thumb.html" with n=principal eager=True extra="jn-lead__img" %}
             <div class="jn-lead__body">
-                {% if principal.categoria %}<span class="jn-chapeu">{{ principal.categoria.nome }}</span>{% endif %}
+                {% if principal.categoria %}<span class="jn-chapeu" data-ed="{{ principal.categoria.slug|cor_ed }}">{{ principal.categoria.nome }}</span>{% endif %}
                 <h2 class="jn-lead__titulo">{{ principal.titulo }}</h2>
                 {% if principal.resumo_curto %}<p class="jn-lead__resumo">{{ principal.resumo_curto|truncatechars:180 }}</p>{% endif %}
                 <span class="jn-meta">{{ principal.data_publicacao|ha_quanto }}</span>
@@ -28,7 +28,7 @@
             <a href="{{ destaque.get_absolute_url }}" class="jn-sec__link">
                 {% include "noticias/partials/jn_thumb.html" with n=destaque %}
                 <div>
-                    {% if destaque.categoria %}<span class="jn-chapeu">{{ destaque.categoria.nome }}</span>{% endif %}
+                    {% if destaque.categoria %}<span class="jn-chapeu" data-ed="{{ destaque.categoria.slug|cor_ed }}">{{ destaque.categoria.nome }}</span>{% endif %}
                     <h3 class="jn-sec__titulo">{{ destaque.titulo }}</h3>
                 </div>
             </a>
@@ -39,7 +39,7 @@
             {% for destaque in noticias_destaques|slice:"3:5" %}
             <li>
                 <a href="{{ destaque.get_absolute_url }}">
-                    {% if destaque.categoria %}<span class="jn-chapeu">{{ destaque.categoria.nome }}</span>{% endif %}
+                    {% if destaque.categoria %}<span class="jn-chapeu" data-ed="{{ destaque.categoria.slug|cor_ed }}">{{ destaque.categoria.nome }}</span>{% endif %}
                     <span class="jn-chamadas__titulo">{{ destaque.titulo }}</span>
                 </a>
             </li>
@@ -73,7 +73,7 @@
                     {% include "noticias/partials/jn_thumb.html" with n=noticia %}
                 </a>
                 <div class="jn-item__corpo">
-                    {% if noticia.categoria %}<a href="{% url 'noticias_por_categoria' noticia.categoria.slug %}" class="jn-chapeu">{{ noticia.categoria.nome }}</a>{% endif %}
+                    {% if noticia.categoria %}<a href="{% url 'noticias_por_categoria' noticia.categoria.slug %}" class="jn-chapeu" data-ed="{{ noticia.categoria.slug|cor_ed }}">{{ noticia.categoria.nome }}</a>{% endif %}
                     <h3 class="jn-item__titulo"><a href="{{ noticia.get_absolute_url }}">{{ noticia.titulo }}</a></h3>
                     {% if noticia.resumo_curto %}<p class="jn-item__resumo">{{ noticia.resumo_curto|truncatechars:170 }}</p>{% endif %}
                     <span class="jn-meta">{{ noticia.data_publicacao|ha_quanto }}{% if noticia.categoria %} — Em {{ noticia.categoria.nome }}{% endif %}</span>
@@ -123,7 +123,7 @@
     </section>
     {% endif %}
     {% for bloco in blocos_categoria %}{% if bloco.noticias|length >= 3 %}
-    <section class="jn-bloco" aria-label="{{ bloco.categoria.nome }}">
+    <section class="jn-bloco" data-ed="{{ bloco.categoria.slug|cor_ed }}" aria-label="{{ bloco.categoria.nome }}">
         <div class="jn-bloco__head">
             <h2 class="jn-bloco__titulo"><a href="{% url 'noticias_por_categoria' bloco.categoria.slug %}">{{ bloco.categoria.nome }}</a></h2>
             <a href="{% url 'noticias_por_categoria' bloco.categoria.slug %}" class="jn-bloco__mais">Mais de {{ bloco.categoria.nome|lower }} <i class="fas fa-chevron-right"></i></a>
@@ -148,7 +148,7 @@
             {% for bloco in poucas %}{% with n=bloco.noticias.0 %}
             <a href="{{ n.get_absolute_url }}" class="jn-card">
                 {% include "noticias/partials/jn_thumb.html" with n=n %}
-                <span class="jn-chapeu">{{ bloco.categoria.nome }}</span>
+                <span class="jn-chapeu" data-ed="{{ bloco.categoria.slug|cor_ed }}">{{ bloco.categoria.nome }}</span>
                 <h3 class="jn-card__titulo">{{ n.titulo|truncatechars:100 }}</h3>
                 <span class="jn-meta">{{ n.data_publicacao|ha_quanto }}</span>
             </a>
