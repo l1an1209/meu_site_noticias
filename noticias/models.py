@@ -426,6 +426,7 @@ class Comentario(models.Model):
     visitante = models.CharField(max_length=40, blank=True, db_index=True, editable=False)
     texto = models.TextField(max_length=1000)
     ativo = models.BooleanField(default=True, help_text='Desmarque para ocultar no site')
+    denuncias = models.PositiveSmallIntegerField('Denúncias', default=0)
     data_criacao = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.db import IntegrityError, transaction
+from django.db.models import F
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -86,6 +87,28 @@ def toggle_curtida(request, noticia_id):
     if token:
         gravar_cookie(response, request, token)
     return response
+
+
+LIMITE_DENUNCIAS = 3
+
+
+@require_POST
+def denunciar_comentario(request, noticia_id, comentario_id):
+    """Qualquer leitor denuncia; uma vez por sessão. 3 denúncias ocultam para revisão."""
+    comentario = get_object_or_404(
+        Comentario, pk=comentario_id, noticia_id=noticia_id, noticia__publicada=True, ativo=True,
+    )
+    if throttle_blocked(request, 'denuncia', 10, 600):
+        return throttle_response()
+    feitas = request.session.get('denuncias', [])
+    if comentario.pk not in feitas:
+        Comentario.objects.filter(pk=comentario.pk).update(denuncias=F('denuncias') + 1)
+        comentario.refresh_from_db(fields=['denuncias'])
+        if comentario.denuncias >= LIMITE_DENUNCIAS:
+            Comentario.objects.filter(pk=comentario.pk).update(ativo=False)
+        request.session['denuncias'] = feitas + [comentario.pk]
+    messages.info(request, 'Obrigado! Sua denúncia foi enviada à moderação.')
+    return _voltar(noticia_id, '#comentarios')
 
 
 @require_POST

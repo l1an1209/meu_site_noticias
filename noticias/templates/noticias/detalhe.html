@@ -163,6 +163,10 @@
                                 <small class="text-muted">{{ c.data_criacao|date:"d/m/Y H:i" }}</small>
                             </div>
                             <p class="mb-0">{{ c.texto|linebreaksbr }}</p>
+                            <form method="post" action="{% url 'denunciar_comentario' noticia.id c.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-link btn-sm p-0 text-muted" style="font-size:.75rem">Denunciar</button>
+                            </form>
                         </div>
                     </div>
                     {% empty %}

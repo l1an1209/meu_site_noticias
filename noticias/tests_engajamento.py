@@ -150,6 +150,21 @@ class EngajamentoPublicoTests(TestCase):
         self.assertEqual(c.usuario, u)
         self.assertEqual(c.autor_nome, 'bia')
 
+    def test_denuncia_conta_uma_vez_por_sessao_e_3_ocultam(self):
+        from django.test import Client
+        c = Comentario.objects.create(noticia=self.n, nome_visitante='Zé', texto='Texto ofensivo aqui')
+        url = reverse('denunciar_comentario', args=[self.n.pk, c.pk])
+        self.client.post(url, **self.host)
+        self.client.post(url, **self.host)  # mesma sessão: não soma
+        c.refresh_from_db()
+        self.assertEqual(c.denuncias, 1)
+        self.assertTrue(c.ativo)
+        for _ in range(2):
+            Client().post(url, **self.host)
+        c.refresh_from_db()
+        self.assertEqual(c.denuncias, 3)
+        self.assertFalse(c.ativo)
+
     def test_conteudo_exclusivo_nao_recebe_comentario_anonimo(self):
         with LIBERA_TEMPO:
             r = self.client.post(

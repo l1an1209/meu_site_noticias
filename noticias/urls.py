@@ -21,7 +21,7 @@ from .views_auth import (
     RedefinirSenhaView,
     SairView,
 )
-from .views_engagement import toggle_curtida, adicionar_comentario
+from .views_engagement import toggle_curtida, adicionar_comentario, denunciar_comentario
 from .views_exclusivo import ExclusivoListView, ExclusivoDetailView
 from .views_experiencia import ExperienciaView, ClimaApiView
 from .views_pwa import ManifestView, PwaIconView, ServiceWorkerView, BrowserFaviconView
@@ -42,6 +42,7 @@ urlpatterns = [
     path('noticia/<int:id>/', NoticiaDetailView.as_view(), name='detalhe'),
     path('noticia/<int:noticia_id>/curtir/', toggle_curtida, name='curtir'),
     path('noticia/<int:noticia_id>/comentar/', adicionar_comentario, name='comentar'),
+    path('noticia/<int:noticia_id>/comentario/<int:comentario_id>/denunciar/', denunciar_comentario, name='denunciar_comentario'),
     # Depois de curtir/comentar: senão o slug "curtir" seria lido como título.
     path('noticia/<int:id>/<slug:slug>/', NoticiaDetailView.as_view(), name='detalhe_slug'),
     path('categoria/<slug:slug>/', NoticiaPorCategoriaListView.as_view(), name='noticias_por_categoria'),

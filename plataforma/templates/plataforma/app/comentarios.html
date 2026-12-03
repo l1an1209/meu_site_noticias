@@ -11,7 +11,7 @@
     <div class="d-flex justify-content-between gap-3 flex-wrap">
         <div>
             <p class="mb-1"><strong>{{ c.autor_nome }}</strong>
-                <span class="text-muted small">· {% if c.usuario_id %}conta{% else %}visitante{% endif %} · {{ c.data_criacao|date:"d/m/Y H:i" }}</span></p>
+                <span class="text-muted small">· {% if c.usuario_id %}conta{% else %}visitante{% endif %} · {{ c.data_criacao|date:"d/m/Y H:i" }}{% if c.denuncias %} · <strong class="text-danger">{{ c.denuncias }} denúncia(s)</strong>{% endif %}</span></p>
             <p class="text-muted small mb-2">Em: <a href="{% url 'detalhe' c.noticia_id %}" target="_blank" rel="noopener">{{ c.noticia.titulo|truncatechars:80 }}</a></p>
             <p class="mb-0" style="white-space:pre-line">{{ c.texto }}</p>
         </div>
