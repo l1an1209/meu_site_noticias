@@ -75,10 +75,19 @@ class NoticiaImagemInline(admin.TabularInline):
 
 @admin.register(Comentario)
 class ComentarioAdmin(TenantAdminMixin, admin.ModelAdmin):
-    list_display = ('noticia', 'usuario', 'texto_resumo', 'ativo', 'data_criacao')
+    list_display = ('noticia', 'autor_nome', 'texto_resumo', 'ativo', 'data_criacao')
     list_filter = ('ativo', 'data_criacao')
-    search_fields = ('texto', 'usuario__username', 'noticia__titulo')
+    search_fields = ('texto', 'nome_visitante', 'usuario__username', 'noticia__titulo')
     list_editable = ('ativo',)
+    actions = ['aprovar', 'ocultar']
+
+    def aprovar(self, request, queryset):
+        self.message_user(request, f'{queryset.update(ativo=True)} comentário(s) aprovado(s).')
+    aprovar.short_description = 'Aprovar comentários selecionados'
+
+    def ocultar(self, request, queryset):
+        self.message_user(request, f'{queryset.update(ativo=False)} comentário(s) ocultado(s).')
+    ocultar.short_description = 'Ocultar comentários selecionados'
 
     def texto_resumo(self, obj):
         return obj.texto[:60] + ('...' if len(obj.texto) > 60 else '')
@@ -87,8 +96,12 @@ class ComentarioAdmin(TenantAdminMixin, admin.ModelAdmin):
 
 @admin.register(Curtida)
 class CurtidaAdmin(TenantAdminMixin, admin.ModelAdmin):
-    list_display = ('noticia', 'usuario', 'data_criacao')
+    list_display = ('noticia', 'quem', 'data_criacao')
     list_filter = ('data_criacao',)
+
+    def quem(self, obj):
+        return obj.usuario or 'Visitante'
+    quem.short_description = 'Quem curtiu'
 
 
 @admin.register(Contribuicao)

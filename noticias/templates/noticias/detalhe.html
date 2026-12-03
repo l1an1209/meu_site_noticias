@@ -64,19 +64,15 @@
                 {% if pode_ver_exclusivo %}
                 <div class="engagement-actions jn-engaja">
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                        {% if user.is_authenticated %}
                         <form method="post" action="{% url 'curtir' noticia.id %}" class="d-inline" id="formCurtir">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-engagement {% if usuario_curtiu %}btn-engagement--active{% endif %}" data-curtir-btn>
+                            <button type="submit" class="btn btn-engagement {% if usuario_curtiu %}btn-engagement--active{% endif %}" data-curtir-btn
+                                    aria-pressed="{% if usuario_curtiu %}true{% else %}false{% endif %}" aria-label="Curtir esta notícia">
                                 <i class="{% if usuario_curtiu %}fas{% else %}far{% endif %} fa-heart"></i>
                                 <span data-curtidas-count>{{ total_curtidas }}</span>
+                                <span class="d-none d-sm-inline">Curtir</span>
                             </button>
                         </form>
-                        {% else %}
-                        <a href="{% url 'entrar' %}?next={{ request.path }}" class="btn btn-engagement">
-                            <i class="far fa-heart"></i> <span>{{ total_curtidas }}</span>
-                        </a>
-                        {% endif %}
                         <a href="#comentarios" class="btn btn-engagement">
                             <i class="far fa-comment"></i> {{ comentarios|length }}
                         </a>
@@ -129,29 +125,39 @@
                 {% ad_slot 'article' %}
 
                 {% if pode_ver_exclusivo %}
+                <div class="jn-compartilhe mt-4 pt-3 border-top">
+                    <p class="fw-semibold mb-2">Gostou? Compartilhe esta notícia</p>
+                    {% include "noticias/partials/share_buttons.html" %}
+                </div>
+                {% endif %}
+
+                {% if pode_ver_exclusivo %}
                 <section id="comentarios" class="comments-section mt-5 pt-4 border-top">
                     <h2 class="display-font h5 mb-4">Comentários ({{ comentarios|length }})</h2>
 
-                    {% if user.is_authenticated %}
-                    <form method="post" action="{% url 'comentar' noticia.id %}" class="mb-4">
+                    <form method="post" action="{% url 'comentar' noticia.id %}" class="mb-4 comment-form">
                         {% csrf_token %}
+                        {{ comentario_form.tempo }}
+                        <div class="comment-hp" aria-hidden="true">{{ comentario_form.website }}</div>
+                        {% if not user.is_authenticated %}
+                        <div class="mb-2">{{ comentario_form.nome_visitante }}</div>
+                        {% endif %}
                         {{ comentario_form.texto }}
-                        <button type="submit" class="btn btn-contribuir mt-2">Comentar</button>
+                        <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
+                            <button type="submit" class="btn btn-contribuir">Comentar</button>
+                            <small class="text-muted">
+                                {% if user.is_authenticated %}Comentando como <strong>{{ user.get_username }}</strong>.{% else %}Não precisa de cadastro. Comentários com links passam por moderação.{% endif %}
+                            </small>
+                        </div>
                     </form>
-                    {% else %}
-                    <div class="alert alert-info mb-4">
-                        <a href="{% url 'entrar' %}?next={{ request.path }}">Entre</a> ou
-                        <a href="{% url 'cadastro' %}">crie uma conta</a> para comentar.
-                    </div>
-                    {% endif %}
 
                     {% for c in comentarios %}
                     <div class="comment-item">
-                        <div class="comment-avatar">{{ c.usuario.username|slice:":1"|upper }}</div>
+                        <div class="comment-avatar">{{ c.autor_nome|slice:":1"|upper }}</div>
                         <div class="comment-body">
                             <div class="comment-header">
-                                <strong>{{ c.usuario.username }}</strong>
-                                {% if c.usuario.perfil.is_assinante %}
+                                <strong>{{ c.autor_nome }}</strong>
+                                {% if c.usuario and c.usuario.perfil.is_assinante %}
                                 <span class="ds-badge ds-badge--warn ms-1">Assinante</span>
                                 {% endif %}
                                 <small class="text-muted">{{ c.data_criacao|date:"d/m/Y H:i" }}</small>

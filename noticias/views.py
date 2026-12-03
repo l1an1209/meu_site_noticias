@@ -216,12 +216,18 @@ class NoticiaDetailView(NoticiasBaseMixin, DetailView):
             Comentario.objects.filter(noticia=noticia, ativo=True)
             .select_related('usuario', 'usuario__perfil')[:50]
         )
-        context['comentario_form'] = ComentarioForm()
+        context['comentario_form'] = ComentarioForm(autenticado=self.request.user.is_authenticated)
         context['total_curtidas'] = noticia.curtidas.count()
-        context['usuario_curtiu'] = (
-            self.request.user.is_authenticated
-            and Curtida.objects.filter(noticia=noticia, usuario=self.request.user).exists()
-        )
+        if self.request.user.is_authenticated:
+            context['usuario_curtiu'] = Curtida.objects.filter(
+                noticia=noticia, usuario=self.request.user,
+            ).exists()
+        else:
+            from .services.engajamento import id_visitante
+            vid = id_visitante(self.request)
+            context['usuario_curtiu'] = bool(vid) and Curtida.objects.filter(
+                noticia=noticia, visitante=vid, usuario__isnull=True,
+            ).exists()
         context['share_url'] = context['seo_url_propria']
         context['share_text'] = noticia.titulo
         return context

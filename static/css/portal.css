@@ -614,8 +614,15 @@ h1, h2, h3, h4, .display-font {
 }
 .share-btn--whatsapp { background: #25d366; }
 .share-btn--facebook { background: #1877f2; }
+.share-btn--x { background: #111827; }
+.share-btn--telegram { background: #229ed9; }
+.share-btn--email { background: #64748b; }
 .share-btn--copy { background: var(--navy); color: #fff; }
 .share-btn--native { background: var(--primary); color: #fff; }
+.share-btn:hover, .share-btn:focus-visible { filter: brightness(1.08); color: #fff; }
+
+/* Campo-armadilha do formulário de comentário: fora da tela, invisível a pessoas. */
+.comment-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 .comments-section .comment-item {
     display: flex;

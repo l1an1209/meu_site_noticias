@@ -1,21 +1,37 @@
 <div class="share-box">
     <span class="share-label d-none d-md-inline">Compartilhar:</span>
-    <div class="share-buttons">
+    <div class="share-buttons" data-share-url="{{ share_url }}" data-share-titulo="{{ share_text }}">
         <a href="https://wa.me/?text={{ share_text|urlencode }}%20{{ share_url|urlencode }}"
-           target="_blank" rel="noopener" class="share-btn share-btn--whatsapp" aria-label="WhatsApp">
+           target="_blank" rel="noopener" class="share-btn share-btn--whatsapp" aria-label="Compartilhar no WhatsApp">
             <i class="fab fa-whatsapp"></i>
             <span class="d-none d-sm-inline">WhatsApp</span>
         </a>
         <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode }}"
-           target="_blank" rel="noopener" class="share-btn share-btn--facebook" aria-label="Facebook">
+           target="_blank" rel="noopener" class="share-btn share-btn--facebook" aria-label="Compartilhar no Facebook">
             <i class="fab fa-facebook-f"></i>
+            <span class="d-none d-sm-inline">Facebook</span>
+        </a>
+        <a href="https://twitter.com/intent/tweet?text={{ share_text|urlencode }}&amp;url={{ share_url|urlencode }}"
+           target="_blank" rel="noopener" class="share-btn share-btn--x" aria-label="Compartilhar no X">
+            <i class="fab fa-twitter"></i>
+            <span class="d-none d-sm-inline">X</span>
+        </a>
+        <a href="https://t.me/share/url?url={{ share_url|urlencode }}&amp;text={{ share_text|urlencode }}"
+           target="_blank" rel="noopener" class="share-btn share-btn--telegram" aria-label="Compartilhar no Telegram">
+            <i class="fab fa-telegram-plane"></i>
+            <span class="d-none d-sm-inline">Telegram</span>
+        </a>
+        <a href="mailto:?subject={{ share_text|urlencode }}&amp;body={{ share_url|urlencode }}"
+           class="share-btn share-btn--email" aria-label="Enviar por e-mail">
+            <i class="far fa-envelope"></i>
+            <span class="d-none d-sm-inline">E-mail</span>
         </a>
         <button type="button" class="share-btn share-btn--copy" data-copy="{{ share_url }}" aria-label="Copiar link">
             <i class="fas fa-link"></i>
             <span class="d-none d-sm-inline">Copiar</span>
         </button>
         <button type="button" class="share-btn share-btn--native"
-                onclick="compartilharNativo('{{ share_text|escapejs }}')" aria-label="Mais opções">
+                onclick="compartilharNativo('{{ share_text|escapejs }}')" aria-label="Mais opções de compartilhamento">
             <i class="fas fa-share-alt"></i>
         </button>
     </div>

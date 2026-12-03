@@ -43,16 +43,21 @@ def enviar_notificacao_admin(assunto, mensagem, portal=None):
 
 def notificar_comentario(comentario):
     noticia = comentario.noticia
-    usuario = comentario.usuario
     portal = getattr(noticia, 'portal', None)
     marca = portal.nome if portal else 'Portal'
-    assunto = f'[{marca}] Novo comentário: {noticia.titulo[:50]}'
+    retido = not comentario.ativo
+    quem = comentario.autor_nome + ('' if comentario.usuario_id else ' (visitante, sem conta)')
+    assunto = (
+        f'[{marca}] {"Comentário aguardando moderação" if retido else "Novo comentário"}: '
+        f'{noticia.titulo[:50]}'
+    )
     mensagem = (
-        f'Novo comentário no portal {marca}\n\n'
+        f'{"Comentário retido para moderação (contém link)" if retido else "Novo comentário"} '
+        f'no portal {marca}\n\n'
         f'Notícia: {noticia.titulo}\n'
-        f'Usuário: {usuario.get_username()}\n'
+        f'Autor: {quem}\n'
         f'Comentário:\n{comentario.texto}\n\n'
-        f'---\nPainel: /painel/ | Admin: comentários'
+        f'---\nPara {"aprovar" if retido else "ocultar"}: Admin → Comentários (campo "Ativo").'
     )
     return enviar_notificacao_admin(assunto, mensagem, portal)
 

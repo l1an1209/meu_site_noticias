@@ -180,10 +180,25 @@ class LoginForm(AuthenticationForm):
 
 
 class ComentarioForm(forms.ModelForm):
+    """Comentário público: visitante informa o nome; quem tem conta usa o usuário."""
+
+    # Campo-armadilha (invisível): robôs preenchem, pessoas não.
+    website = forms.CharField(
+        required=False, label='',
+        widget=forms.TextInput(attrs={'tabindex': '-1', 'autocomplete': 'off'}),
+    )
+    tempo = forms.CharField(required=False, widget=forms.HiddenInput)
+
     class Meta:
         model = Comentario
-        fields = ['texto']
+        fields = ['nome_visitante', 'texto']
         widgets = {
+            'nome_visitante': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Seu nome',
+                'maxlength': '60',
+                'autocomplete': 'name',
+            }),
             'texto': forms.Textarea(attrs={
                 'class': 'form-control',
                 'rows': 3,
@@ -191,7 +206,33 @@ class ComentarioForm(forms.ModelForm):
                 'maxlength': '1000',
             }),
         }
-        labels = {'texto': ''}
+        labels = {'texto': '', 'nome_visitante': ''}
+
+    def __init__(self, *args, autenticado=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.autenticado = autenticado
+        if autenticado:
+            del self.fields['nome_visitante']
+        else:
+            self.fields['nome_visitante'].required = True
+        if not self.is_bound:
+            from .services.engajamento import gerar_marca_tempo
+            self.initial['tempo'] = gerar_marca_tempo()
+
+    def clean_nome_visitante(self):
+        from .services.engajamento import tem_link
+        nome = ' '.join((self.cleaned_data.get('nome_visitante') or '').split())
+        if len(nome) < 2:
+            raise forms.ValidationError('Informe seu nome.')
+        if tem_link(nome):
+            raise forms.ValidationError('Use apenas o seu nome.')
+        return nome
+
+    def clean_texto(self):
+        texto = (self.cleaned_data.get('texto') or '').strip()
+        if len(texto) < 3:
+            raise forms.ValidationError('Escreva um comentário um pouco maior.')
+        return texto
 
 
 class RecuperarSenhaForm(PasswordResetForm):

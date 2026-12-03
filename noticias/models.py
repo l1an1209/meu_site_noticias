@@ -418,7 +418,12 @@ class Comentario(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='comentarios',
+        null=True,
+        blank=True,
+        help_text='Vazio quando o comentário foi feito por visitante sem conta.',
     )
+    nome_visitante = models.CharField('Nome do visitante', max_length=60, blank=True)
+    visitante = models.CharField(max_length=40, blank=True, db_index=True, editable=False)
     texto = models.TextField(max_length=1000)
     ativo = models.BooleanField(default=True, help_text='Desmarque para ocultar no site')
     data_criacao = models.DateTimeField(auto_now_add=True)
@@ -428,8 +433,14 @@ class Comentario(models.Model):
         verbose_name = 'Comentário'
         verbose_name_plural = 'Comentários'
 
+    @property
+    def autor_nome(self):
+        if self.usuario_id:
+            return self.usuario.get_username()
+        return self.nome_visitante or 'Visitante'
+
     def __str__(self):
-        return f'{self.usuario} em {self.noticia.titulo[:30]}'
+        return f'{self.autor_nome} em {self.noticia.titulo[:30]}'
 
 
 class Curtida(models.Model):
@@ -438,16 +449,28 @@ class Curtida(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='curtidas',
+        null=True,
+        blank=True,
     )
+    # Identificador anônimo (hash do cookie funcional do navegador); vazio quando há conta.
+    visitante = models.CharField(max_length=40, blank=True, db_index=True, editable=False)
     data_criacao = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         unique_together = ('noticia', 'usuario')
+        constraints = [
+            models.UniqueConstraint(
+                fields=['noticia', 'visitante'],
+                condition=~models.Q(visitante=''),
+                name='curtida_unica_por_visitante',
+            ),
+        ]
         verbose_name = 'Curtida'
         verbose_name_plural = 'Curtidas'
 
     def __str__(self):
-        return f'{self.usuario} curtiu {self.noticia_id}'
+        quem = self.usuario or 'visitante'
+        return f'{quem} curtiu {self.noticia_id}'
 
 
 class NoticiaImagem(models.Model):

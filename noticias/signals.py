@@ -2,9 +2,9 @@ from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from .models import Anuncio, Contribuicao, Perfil, Comentario, Curtida
+from .models import Anuncio, Contribuicao, Perfil, Comentario
 from .utils import cache_key_portal, limpar_cache_portal
-from .services.email_notify import notificar_comentario, notificar_curtida, notificar_novo_envio
+from .services.email_notify import notificar_comentario, notificar_novo_envio
 
 
 @receiver(post_save, sender=User)
@@ -36,11 +36,10 @@ def limpar_nav_apos_envio(sender, instance, created, **kwargs):
 
 @receiver(post_save, sender=Comentario)
 def email_novo_comentario(sender, instance, created, **kwargs):
-    if created and instance.ativo:
+    # Também avisa quando o comentário ficou retido para moderação (ativo=False).
+    if created:
         notificar_comentario(instance)
 
 
-@receiver(post_save, sender=Curtida)
-def email_nova_curtida(sender, instance, created, **kwargs):
-    if created:
-        notificar_curtida(instance)
+# Curtidas não geram e-mail: com curtir aberto ao público seria uma enxurrada.
+# A contagem aparece no painel e no admin.
