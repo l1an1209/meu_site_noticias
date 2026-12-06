@@ -99,9 +99,9 @@
     </section>
 
     <section class="ds-card mx-panel dash-col-6">
-        <div class="mx-panel__head"><div><h2>Portais: variação</h2><p>Leituras contra os {{ dias }} dias anteriores</p></div></div>
+        <div class="mx-panel__head"><div><h2>Portais: variação</h2><p>{% if analise.comparacao.tem %}Leituras contra os {{ dias }} dias anteriores{% else %}Ainda sem {{ dias }} dias anteriores para comparar (a medição começou em 28/11){% endif %}</p></div></div>
         {% for p in analise.portais_var %}
-        <div class="mx-bar-row mx-bar-row--wide"><span>{{ p.nome }} <span class="mx-uf">{{ p.uf }}</span></span><span>{{ p.anterior }} → {{ p.atual }}</span><b>{% if p.variacao is None %}novo{% else %}{% if p.variacao > 0 %}+{% endif %}{{ p.variacao }}%{% endif %}</b></div>
+        <div class="mx-bar-row mx-bar-row--wide"><span>{{ p.nome }} <span class="mx-uf">{{ p.uf }}</span></span><span>{% if analise.comparacao.tem %}{{ p.anterior }} → {% endif %}{{ p.atual }}</span><b>{% if p.variacao is None %}{% if analise.comparacao.tem %}novo{% else %}—{% endif %}{% else %}{% if p.variacao > 0 %}+{% endif %}{{ p.variacao }}%{% endif %}</b></div>
         {% endfor %}
     </section>
 
