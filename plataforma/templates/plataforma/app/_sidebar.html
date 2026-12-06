@@ -38,6 +38,7 @@
         <a href="{% url 'master_inteligencia' %}" class="{% if app_active == 'inteligencia' %}is-active{% endif %}"><i data-lucide="radar"></i> <span>Intelligence · SEO</span></a>
         <a href="{% url 'master_audiencia' %}" class="{% if app_active == 'audiencia' %}is-active{% endif %}"><i data-lucide="book-open"></i> <span>Audiência</span></a>
         <a href="{% url 'master_geografia' %}" class="{% if app_active == 'geografia' %}is-active{% endif %}"><i data-lucide="map"></i> <span>Geografia</span></a>
+        <a href="{% url 'master_motor' %}" class="{% if app_active == 'motor' %}is-active{% endif %}"><i data-lucide="cpu"></i> <span>Motor nacional</span></a>
         <a href="{% url 'master_experimentos' %}" class="{% if app_active == 'experimentos' %}is-active{% endif %}"><i data-lucide="flask-conical"></i> <span>Experimentos</span></a>
         <div class="nav-label">Plataforma</div>
         <a href="{% url 'master_saude' %}" class="{% if app_active == 'saude' %}is-active{% endif %}"><i data-lucide="activity"></i> <span>Saúde do sistema</span>{% if master_alertas %}<span class="mx-nav-dot" aria-label="Há alertas"></span>{% endif %}</a>

@@ -1,0 +1,74 @@
+{% extends "plataforma/app/base.html" %}
+{% load master_ui %}
+{% block title %}Motor nacional{% endblock %}
+{% block heading %}Motor de Inteligência Nacional{% endblock %}
+{% block subheading %}Radar do dia, aprendizado com resultados reais e relatórios automáticos{% endblock %}
+{% block content %}
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="cpu"></i> Inteligência</p>
+        <h1>Motor de Inteligência Nacional</h1>
+        <p>Une Audiência, Geografia, SEO e Rede. O motor sugere; nada vai ao ar sem aprovação do Master.</p>
+    </div>
+    <div class="mx-head__actions"><a class="btn btn-sm btn-outline-secondary" href="?atualizar=1">Gerar relatório agora</a></div>
+</header>
+<p class="mx-note"><i data-lucide="info"></i>
+    {% if relatorio %}Relatório {{ relatorio.get_tipo_display|lower }} de {{ relatorio.dia|date:"d/m/Y" }}, gerado automaticamente.{% else %}Visão ao vivo.{% endif %}
+    Só dados reais do PortalUP; onde a base é pequena, o motor fica calado.
+</p>
+
+<div class="dash-grid">
+    <section class="ds-card mx-panel dash-col-12">
+        <div class="mx-panel__head"><div><h2>Fluxo de 8 etapas</h2><p>O que já está de pé</p></div></div>
+        <ul class="mx-rank">
+        {% for e in etapas %}
+            <li class="mx-rank--text"><span class="mx-rank__pos">{% if e.ok %}✓{% else %}•{% endif %}</span><span class="mx-rank__name"><strong>{{ e.n }}. {{ e.nome }}</strong> — {{ e.detalhe }}</span></li>
+        {% endfor %}
+        </ul>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-12">
+        <div class="mx-panel__head"><div><h2>Radar do dia</h2><p>Ordenado por urgência; cada item traz o número que o sustenta</p></div></div>
+        <ul class="mx-rank">
+        {% for i in dados.radar %}
+            <li class="mx-rank--text"><span class="mx-rank__pos">{% if i.nivel == 'alerta' %}!{% elif i.nivel == 'atencao' %}•{% elif i.nivel == 'ok' %}✓{% else %}i{% endif %}</span><span class="mx-rank__name"><small class="text-muted">{{ i.area }}</small> · {{ i.texto }}</span></li>
+        {% empty %}
+            <li class="text-muted">Nada a destacar hoje.</li>
+        {% endfor %}
+        </ul>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head"><div><h2>Aprendizado</h2><p>Cada matéria comparada com o esperado do estado e da editoria</p></div></div>
+        {% with a=dados.aprendizado %}
+        {% if a.tem_base %}
+            <p class="small mb-2">{{ a.materias }} matérias com 3+ dias, média da rede {{ a.media_rede }} leituras. <strong>{{ a.acerto }}%</strong> renderam ao menos o esperado.</p>
+            <h3 class="h6">Reforçar</h3>
+            <ul class="mx-rank">{% for c in a.reforcar %}<li class="mx-rank--text"><span class="mx-rank__pos">✓</span><span class="mx-rank__name">{{ c.editoria }} em {{ c.uf }}: {{ c.fator }}x a média ({{ c.media }} leituras, {{ c.materias }} matérias)</span></li>{% empty %}<li class="text-muted">Nenhuma combinação se destaca ainda.</li>{% endfor %}</ul>
+            <h3 class="h6 mt-3">Rever</h3>
+            <ul class="mx-rank">{% for c in a.rever %}<li class="mx-rank--text"><span class="mx-rank__pos">•</span><span class="mx-rank__name">{{ c.editoria }} em {{ c.uf }}: {{ c.fator }}x a média ({{ c.media }} leituras, {{ c.materias }} matérias)</span></li>{% empty %}<li class="text-muted">Nada abaixo do esperado com amostra suficiente.</li>{% endfor %}</ul>
+        {% else %}
+            <p class="text-muted small">Base ainda pequena ({{ a.materias }} matérias com 3+ dias; o aprendizado começa com 20). Sem conclusões por enquanto.</p>
+        {% endif %}
+        {% endwith %}
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head"><div><h2>Distribuição sugerida</h2><p>Matérias nacionais ou regionais que podem circular em mais estados</p></div></div>
+        <ul class="mx-rank">
+        {% for d in dados.distribuicao %}
+            <li class="mx-rank--text"><span class="mx-rank__pos">→</span><span class="mx-rank__name"><a href="{% url 'master_rede_detalhe' d.central_id %}">{{ d.titulo }}</a> — {{ d.ufs|join:", " }}. {{ d.motivo }}</span></li>
+        {% empty %}
+            <li class="text-muted">Nenhuma sugestão agora. Só entram matérias nacionais ou regionais, em estados que ainda não receberam e onde a editoria rende.</li>
+        {% endfor %}
+        </ul>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-12">
+        <div class="mx-panel__head"><div><h2>Relatórios guardados</h2><p>Diário todos os dias e semanal às segundas</p></div></div>
+        <p class="small">
+        {% for r in historico %}<a href="?relatorio={{ r.pk }}" class="me-2{% if relatorio and relatorio.pk == r.pk %} fw-bold{% endif %}">{{ r.dia|date:"d/m" }} ({{ r.get_tipo_display|lower }})</a>{% empty %}Nenhum ainda.{% endfor %}
+        </p>
+    </section>
+</div>
+{% endblock %}

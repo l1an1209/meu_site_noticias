@@ -35,6 +35,12 @@ def _rodar_sincronizacao():
         sincronizar_tudo(dias=7, inspecoes=40)
     except Exception:
         logger.exception('Sincronização com o Google falhou')
+    else:
+        try:
+            from plataforma.services.motor_nacional import gerar_relatorio
+            gerar_relatorio()
+        except Exception:
+            logger.exception('Relatório do motor nacional falhou')
     finally:
         _limpar_cache()
         connection.close()

@@ -2,6 +2,7 @@ from django.urls import path
 
 from plataforma.views_geografia import MasterGeografiaView
 from plataforma.views_inteligencia import MasterInteligenciaView
+from plataforma.views_motor import MasterMotorView
 
 from plataforma.views_master import (
     MasterAssinaturasView,
@@ -83,6 +84,7 @@ urlpatterns = [
     path('audiencia/', MasterAudienciaView.as_view(), name='master_audiencia'),
     path('inteligencia/', MasterInteligenciaView.as_view(), name='master_inteligencia'),
     path('geografia/', MasterGeografiaView.as_view(), name='master_geografia'),
+    path('motor/', MasterMotorView.as_view(), name='master_motor'),
     path('campanhas/', MasterCampanhasView.as_view(), name='master_campanhas'),
     path('rede/', MasterRedeListView.as_view(), name='master_rede'),
     path('rede/nova/', MasterRedeCreateView.as_view(), name='master_rede_nova'),
