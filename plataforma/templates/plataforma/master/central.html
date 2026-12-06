@@ -43,6 +43,14 @@
         {% for a in m.alertas %}<p class="small mb-1 text-warning-emphasis">⚠ {{ a }}</p>{% endfor %}
         {% if m.aprovacao == 'rejeitada' %}<p class="small text-danger mb-2">Rejeitada: {{ m.motivo_rejeicao }}</p>{% endif %}
 
+        <p class="small mb-1">{% if m.central.imagem %}<strong>Imagem:</strong> anexada{% if m.central.credito_imagem %} · crédito: {{ m.central.credito_imagem }}{% endif %}{% else %}<strong class="text-warning-emphasis">⚠ Sem imagem: o portal mostra só o fundo de cor.</strong>{% endif %}</p>
+        <form method="post" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center mb-2">{% csrf_token %}
+            <input type="hidden" name="materia" value="{{ m.pk }}"><input type="hidden" name="ver" value="{{ filtro }}"><input type="hidden" name="acao" value="imagem">
+            <input type="file" name="imagem" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm" style="max-width:240px" required>
+            <input name="credito_imagem" class="form-control form-control-sm" style="max-width:220px" placeholder="Crédito / fonte da imagem" maxlength="160" required>
+            <input name="imagem_alt" class="form-control form-control-sm" style="max-width:220px" placeholder="Descrição (opcional)" maxlength="180">
+            <button class="btn btn-sm btn-outline-primary">{% if m.central.imagem %}Trocar imagem{% else %}Anexar imagem{% endif %}</button>
+        </form>
         <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
             <a class="btn btn-sm btn-outline-secondary" href="{% url 'master_rede_previa' m.central_id %}">Visualizar</a>
             <a class="btn btn-sm btn-outline-secondary" href="{% url 'master_rede_editar' m.central_id %}">Editar</a>

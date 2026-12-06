@@ -134,3 +134,25 @@ class ProducaoEditorialTests(TestCase):
         self.assertEqual(m.aprovacao, 'aprovada')
         aprovadas = self.client.get(reverse('master_central'), {'ver': 'aprovadas'}, HTTP_HOST='localhost')
         self.assertContains(aprovadas, 'Publicar em RO')
+
+    def test_master_anexa_imagem_com_credito_na_central(self):
+        import io
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        self._post([materia()])
+        m = MateriaMotor.objects.get()
+        self.client.force_login(self.master)
+        buf = io.BytesIO()
+        Image.new('RGB', (40, 30), 'red').save(buf, 'PNG')
+
+        def enviar(credito):
+            arq = SimpleUploadedFile('capa.png', buf.getvalue(), content_type='image/png')
+            return self.client.post(reverse('master_central'), {'materia': m.pk, 'acao': 'imagem', 'imagem': arq,
+                                                                'credito_imagem': credito}, HTTP_HOST='localhost')
+        enviar('')
+        m.central.refresh_from_db()
+        self.assertFalse(m.central.imagem)
+        enviar('Agência Pública / divulgação')
+        m.central.refresh_from_db()
+        self.assertTrue(m.central.imagem)
+        self.assertEqual(m.central.credito_imagem, 'Agência Pública / divulgação')

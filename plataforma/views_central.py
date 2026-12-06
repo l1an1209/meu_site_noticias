@@ -29,9 +29,35 @@ class MasterCentralView(MasterRequiredMixin, TemplateView):
             ok, msg = prod.rejeitar(materia, request.user, request.POST.get('motivo', '').strip())
         elif acao == 'publicar':
             ok, msg = prod.publicar(materia, request.user)
+        elif acao == 'imagem':
+            ok, msg = self._anexar_imagem(request, materia)
         else:
             ok, msg = False, 'Ação não reconhecida.'
         (messages.success if ok else messages.error)(request, msg)
-        if acao in ('aprovar', 'rejeitar', 'publicar'):
+        if acao in ('aprovar', 'rejeitar', 'publicar', 'imagem'):
             log_audit(request, f'motor_{acao}', objeto='MateriaMotor', objeto_id=materia.pk)
         return redirect(f"{request.path}?ver={request.POST.get('ver', 'pendentes')}")
+
+    @staticmethod
+    def _anexar_imagem(request, materia):
+        """O Master escolhe a imagem (com crédito e descrição); o motor nunca anexa sozinho."""
+        arquivo = request.FILES.get('imagem')
+        credito = request.POST.get('credito_imagem', '').strip()[:160]
+        alt = request.POST.get('imagem_alt', '').strip()[:180]
+        if not arquivo:
+            return False, 'Escolha um arquivo de imagem.'
+        if arquivo.content_type not in ('image/jpeg', 'image/png', 'image/webp'):
+            return False, 'Use imagem JPG, PNG ou WEBP.'
+        if arquivo.size > 5 * 1024 * 1024:
+            return False, 'A imagem passa de 5 MB.'
+        if not credito:
+            return False, 'Informe o crédito/fonte da imagem (direitos de uso).'
+        central = materia.central
+        central.imagem = arquivo
+        central.credito_imagem = credito
+        central.imagem_alt = alt or central.titulo[:180]
+        central.save()
+        if central.status == 'publicada':
+            from plataforma.services.rede import atualizar_copias_nao_editadas
+            atualizar_copias_nao_editadas(central)
+        return True, 'Imagem anexada' + (' e atualizada no portal.' if central.status == 'publicada' else '.')
