@@ -977,7 +977,7 @@ class AdaptiveExperiment(models.Model):
 
 
 from plataforma.models_campanha import CampanhaLocal, PreferenciaAnuncio  # noqa: E402,F401
-from plataforma.models_leitura import LeituraDiaria  # noqa: E402,F401
+from plataforma.models_leitura import ComportamentoLeitura, LeituraDiaria, LeituraHoraria  # noqa: E402,F401
 from plataforma.models_rede import DistribuicaoNoticia, NoticiaCentral  # noqa: E402,F401
 from plataforma.models_seguranca import SegundoFator  # noqa: E402,F401
 from plataforma.models_seo import (  # noqa: E402,F401

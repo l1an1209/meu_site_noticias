@@ -763,6 +763,8 @@ class AppAudienciaView(AppAccessMixin, TemplateView):
                 item['pct'] = round(100 * (item['visualizacoes'] or 0) / total)
         dados['media_dia'] = round(dados['visualizacoes'] / dias) if dias else 0
         ctx.update(dados)
+        from plataforma.services.inteligencia_audiencia import analisar_audiencia
+        ctx['analise'] = analisar_audiencia(dias=dias, portal_id=self.request.portal.pk)
         return ctx
 
 

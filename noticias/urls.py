@@ -28,9 +28,11 @@ from .views_exclusivo import ExclusivoListView, ExclusivoDetailView
 from .views_experiencia import ExperienciaView, ClimaApiView
 from .views_pwa import ManifestView, PwaIconView, ServiceWorkerView, BrowserFaviconView
 from .views_faixa import faixa_json
+from .views_leitura import sinal_leitura
 
 urlpatterns = [
     path('faixa.json', faixa_json, name='faixa_json'),
+    path('api/leitura/', sinal_leitura, name='sinal_leitura'),
     path('favicon.ico', BrowserFaviconView.as_view(), name='favicon'),
     path('manifest.webmanifest', ManifestView.as_view(), name='pwa_manifest'),
     path('sw.js', ServiceWorkerView.as_view(), name='pwa_sw'),

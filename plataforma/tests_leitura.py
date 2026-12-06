@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from noticias.models import Noticia
 from plataforma.models import Portal
-from plataforma.models_leitura import LeituraDiaria
+from plataforma.models_leitura import ComportamentoLeitura, LeituraDiaria, LeituraHoraria
 from plataforma.services.leitura import registrar_leitura
 
 User = get_user_model()
@@ -81,6 +81,54 @@ class LeituraTests(TestCase):
         self.assertEqual(noticia.visualizacoes, 1)
         gravado = ' '.join(str(v) for v in LeituraDiaria.objects.values_list('referencia', 'origem', 'tipo'))
         self.assertNotIn('203.0.113.9', gravado)
+
+    def test_sinal_de_leitura_e_hora(self):
+        noticia = Noticia.all_objects.create(portal=self.a, titulo='Lida ate o fim', conteudo='Texto.')
+        url = noticia.get_absolute_url()
+        cab = {'HTTP_HOST': 'leitura-a.test', 'HTTP_USER_AGENT': 'Mozilla/5.0', 'REMOTE_ADDR': '198.51.100.7'}
+        pagina = self.client.get(url, **cab)
+        self.assertContains(pagina, 'id="leitura-cfg"')
+        self.assertEqual(LeituraHoraria.objects.filter(portal=self.a).get().visualizacoes, 1)
+
+        sinal = lambda corpo, **extra: self.client.post(
+            '/api/leitura/', data=corpo, content_type='text/plain', **{**cab, **extra})
+        sem_leitura = sinal('{"n": %d, "s": 40, "f": true}' % noticia.pk, REMOTE_ADDR='198.51.100.99')
+        self.assertEqual(sem_leitura.status_code, 204)
+        self.assertFalse(ComportamentoLeitura.objects.exists())
+
+        self.assertEqual(sinal('lixo').status_code, 204)
+        self.assertEqual(sinal('{"n": %d, "s": 1, "f": true}' % noticia.pk).status_code, 204)
+        self.assertFalse(ComportamentoLeitura.objects.exists())
+
+        self.assertEqual(sinal('{"n": %d, "s": 99999, "f": true}' % noticia.pk).status_code, 204)
+        sinal('{"n": %d, "s": 50, "f": false}' % noticia.pk)
+        linha = ComportamentoLeitura.objects.get()
+        self.assertEqual((linha.medidas, linha.segundos, linha.engajadas, linha.ate_fim), (1, 900, 1, 1))
+
+    def test_analise_recomenda_e_paineis_renderizam(self):
+        from plataforma.services.inteligencia_audiencia import analisar_audiencia
+
+        hoje = timezone.localdate()
+        noticia = Noticia.all_objects.create(portal=self.a, titulo='Noticia em alta', conteudo='Texto.')
+        base = dict(portal=self.a, tipo='noticia', origem='direto', dispositivo='mobile', referencia=str(noticia.pk), noticia=noticia)
+        LeituraDiaria.objects.create(dia=hoje, visualizacoes=40, visitas=30, **base)
+        LeituraDiaria.objects.create(dia=hoje - timedelta(days=40), visualizacoes=100, visitas=80, **{**base, 'referencia': 'antiga'})
+        ComportamentoLeitura.objects.create(portal=self.a, noticia=noticia, dia=hoje, medidas=5, segundos=400, engajadas=4, ate_fim=3)
+        LeituraHoraria.objects.create(portal=self.a, dia=hoje, hora=8, visualizacoes=35)
+        dados = analisar_audiencia(dias=30, portal_id=self.a.pk)
+        self.assertFalse(dados['poucos_dados'])
+        self.assertEqual(dados['comportamento']['tempo_medio'], 80)
+        self.assertEqual(dados['comparacao']['var_views'], -60)
+        self.assertTrue(dados['em_alta'])
+        textos = ' '.join(r['texto'] for r in dados['recomendacoes'])
+        self.assertIn('Noticia em alta', textos)
+        self.assertIn('8h', textos)
+        self.assertEqual(analisar_audiencia(dias=7, portal_id=self.b.pk)['recomendacoes'][0]['nivel'], 'info')
+
+        self.client.force_login(self.master)
+        resp = self.client.get(reverse('master_audiencia'), {'portal': self.a.pk}, HTTP_HOST='localhost')
+        self.assertContains(resp, 'O que fazer agora')
+        self.assertContains(resp, 'Como os leitores leem')
 
     def test_limite_e_retencao(self):
         fabrica = RequestFactory()

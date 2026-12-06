@@ -209,4 +209,6 @@
 
 {% block extra_js %}
 <script src="{% static 'js/engagement.js' %}"></script>
+<span id="leitura-cfg" hidden data-url="{% url 'sinal_leitura' %}" data-noticia="{{ noticia.id }}"></span>
+<script src="{% static 'js/leitura.js' %}" defer></script>
 {% endblock %}

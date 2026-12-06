@@ -176,6 +176,67 @@ def _registrar(request, *, tipo, noticia=None, referencia=''):
     cache.set(taxa_chave, taxa + 1, 3600)
     if nova_visita:
         cache.set(visita_chave, 1, 60 * 60 * 26)
+    try:
+        _somar_hora(portal, hoje, timezone.localtime().hour)
+    except Exception:
+        logger.exception('Falha ao registrar leitura por hora do portal %s', portal.pk)
+    return True
+
+
+def _somar_hora(portal, dia, hora):
+    from plataforma.models_leitura import LeituraHoraria
+
+    filtro = {'portal': portal, 'dia': dia, 'hora': hora}
+    if LeituraHoraria.objects.filter(**filtro).update(visualizacoes=F('visualizacoes') + 1):
+        return
+    try:
+        with transaction.atomic():
+            LeituraHoraria.objects.create(visualizacoes=1, **filtro)
+    except IntegrityError:
+        LeituraHoraria.objects.filter(**filtro).update(visualizacoes=F('visualizacoes') + 1)
+
+
+LIMITE_SEGUNDOS = 900
+SEGUNDOS_ENGAJADO = 30
+
+
+def registrar_comportamento(request, *, noticia_id, segundos, ate_fim):
+    """Tempo ativo e leitura até o fim de uma notícia. Só vale para leitor que teve a leitura contada,
+    e uma vez por leitor e notícia. Devolve True quando gravou."""
+    from noticias.models import Noticia
+    from plataforma.models_leitura import ComportamentoLeitura
+
+    portal = getattr(request, 'portal', None)
+    assinatura = assinatura_leitor(request)
+    if portal is None or not assinatura:
+        return False
+    segundos = max(0, min(int(segundos), LIMITE_SEGUNDOS))
+    if segundos < 3:
+        return False
+    if not cache.get(f'leitura:{portal.pk}:noticia:{noticia_id}:{assinatura}'):
+        return False
+    if not Noticia.all_objects.filter(pk=noticia_id, portal=portal).exists():
+        return False
+    if not cache.add(f'sinal:{portal.pk}:{noticia_id}:{assinatura}', 1, 60 * 60 * 6):
+        return False
+    filtro = {'portal': portal, 'noticia_id': noticia_id, 'dia': timezone.localdate()}
+    mudancas = {
+        'medidas': F('medidas') + 1,
+        'segundos': F('segundos') + segundos,
+        'engajadas': F('engajadas') + (1 if segundos >= SEGUNDOS_ENGAJADO else 0),
+        'ate_fim': F('ate_fim') + (1 if ate_fim else 0),
+    }
+    if ComportamentoLeitura.objects.filter(**filtro).update(**mudancas):
+        return True
+    try:
+        with transaction.atomic():
+            ComportamentoLeitura.objects.create(
+                medidas=1, segundos=segundos,
+                engajadas=1 if segundos >= SEGUNDOS_ENGAJADO else 0,
+                ate_fim=1 if ate_fim else 0, **filtro,
+            )
+    except IntegrityError:
+        ComportamentoLeitura.objects.filter(**filtro).update(**mudancas)
     return True
 
 

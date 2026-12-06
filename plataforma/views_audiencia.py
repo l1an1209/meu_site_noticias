@@ -1,6 +1,7 @@
 from django.views.generic import TemplateView
 
 from plataforma.models import Portal
+from plataforma.services.inteligencia_audiencia import analisar_audiencia
 from plataforma.services.leitura import painel_leituras
 from plataforma.views_master import MasterRequiredMixin
 
@@ -24,6 +25,7 @@ class MasterAudienciaView(MasterRequiredMixin, TemplateView):
             cidade=request.GET.get('cidade', ''),
         )
         ctx.update(dados)
+        ctx['analise'] = analisar_audiencia(dias=dias, portal_id=portal_id, cidade=request.GET.get('cidade', ''))
         ctx.update({
             'cidade': request.GET.get('cidade', ''),
             'portal_escolhido': portal,

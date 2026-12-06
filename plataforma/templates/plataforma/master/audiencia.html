@@ -46,13 +46,65 @@
 </div>
 {% else %}
 <section class="mx-kpis mx-kpis--hero" aria-label="Totais">
-    <div class="mx-kpi mx-kpi--hero"><span class="mx-kpi__label"><i data-lucide="eye"></i> Visualizações</span><strong class="mx-kpi__value">{{ visualizacoes|milhar }}</strong><span class="mx-kpi__meta">aberturas de página no período</span></div>
-    <div class="mx-kpi"><span class="mx-kpi__label"><i data-lucide="users"></i> Visitas</span><strong class="mx-kpi__value">{{ visitas|milhar }}</strong><span class="mx-kpi__meta">navegadores únicos por dia</span></div>
+    <div class="mx-kpi mx-kpi--hero"><span class="mx-kpi__label"><i data-lucide="eye"></i> Visualizações</span><strong class="mx-kpi__value">{{ visualizacoes|milhar }}</strong><span class="mx-kpi__meta">{% if analise.comparacao.var_views is not None %}{% if analise.comparacao.var_views > 0 %}+{% endif %}{{ analise.comparacao.var_views }}% sobre os {{ dias }} dias anteriores{% else %}aberturas de página no período (sem período anterior para comparar){% endif %}</span></div>
+    <div class="mx-kpi"><span class="mx-kpi__label"><i data-lucide="users"></i> Visitas</span><strong class="mx-kpi__value">{{ visitas|milhar }}</strong><span class="mx-kpi__meta">{% if analise.comparacao.var_visitas is not None %}{% if analise.comparacao.var_visitas > 0 %}+{% endif %}{{ analise.comparacao.var_visitas }}% sobre o período anterior{% else %}leitores únicos por dia{% endif %}</span></div>
     <div class="mx-kpi"><span class="mx-kpi__label"><i data-lucide="share-2"></i> Entregas da rede</span><strong class="mx-kpi__value">{{ entregas|milhar }}</strong><span class="mx-kpi__meta">cópias publicadas nos portais</span></div>
     <div class="mx-kpi"><span class="mx-kpi__label"><i data-lucide="book-open-check"></i> Leituras dessas cópias</span><strong class="mx-kpi__value">{{ leituras_entregues|milhar }}</strong><span class="mx-kpi__meta">visualizações das cópias da rede</span></div>
 </section>
 
 <div class="dash-grid">
+    <section class="ds-card mx-panel dash-col-12">
+        <div class="mx-panel__head"><div><h2>O que fazer agora</h2><p>Recomendações automáticas, calculadas só com as leituras já registradas</p></div></div>
+        <ul class="mx-rank">
+        {% for r in analise.recomendacoes %}
+            <li class="mx-rank--text"><span class="mx-rank__pos">{% if r.nivel == 'alerta' %}!{% elif r.nivel == 'atencao' %}•{% elif r.nivel == 'ok' %}✓{% else %}i{% endif %}</span><span class="mx-rank__name">{{ r.texto }}</span></li>
+        {% empty %}
+            <li class="text-muted">Nada a destacar neste período.</li>
+        {% endfor %}
+        </ul>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head"><div><h2>Em alta agora</h2><p>Notícias acelerando nos últimos 2 dias</p></div></div>
+        <ol class="mx-rank">
+        {% for n in analise.em_alta %}
+            <li class="mx-rank--text"><span class="mx-rank__pos">{{ forloop.counter }}</span><span class="mx-rank__name">{{ n.titulo }} <small class="text-muted">· {{ n.portal }} · {{ n.score }}x o ritmo</small></span><b>{{ n.recente }}</b></li>
+        {% empty %}
+            <li class="text-muted">Nenhuma notícia acima do ritmo normal.</li>
+        {% endfor %}
+        </ol>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head"><div><h2>Como os leitores leem</h2><p>Tempo ativo e fim do texto, medidos nas notícias</p></div></div>
+        {% if analise.comportamento.medidas %}
+        <div class="mx-bar-row"><span>Tempo médio de leitura</span><span></span><b>{{ analise.comportamento.tempo_medio }}s</b></div>
+        <div class="mx-bar-row"><span>Ficaram 30s ou mais</span><span class="meter"><i style="width:{{ analise.comportamento.pct_engajadas }}%"></i></span><b>{{ analise.comportamento.pct_engajadas }}%</b></div>
+        <div class="mx-bar-row"><span>Chegaram ao fim do texto</span><span class="meter"><i style="width:{{ analise.comportamento.pct_fim }}%"></i></span><b>{{ analise.comportamento.pct_fim }}%</b></div>
+        <p class="text-muted small mb-0">Base: {{ analise.comportamento.medidas|milhar }} leituras medidas{% if analise.comportamento.cobertura %} ({{ analise.comportamento.cobertura }}% das leituras de notícia){% endif %}. Só entra quem passou de 3 segundos na página.</p>
+        {% else %}
+        <p class="text-muted mb-0">A medição começou agora: os números aparecem conforme os leitores terminam de ler.</p>
+        {% endif %}
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head"><div><h2>Horário de leitura</h2><p>Leituras por hora do dia (horário de Rondônia)</p></div></div>
+        {% if analise.melhores_horas %}
+        <div class="aud-chart" role="img" aria-label="Leituras por hora do dia" style="height:110px">
+            {% for h in analise.horas %}<div class="aud-chart__col" title="{{ h.hora }}h: {{ h.v }} leituras"><span class="aud-chart__bar" style="height: {{ h.largura }}%"></span><small>{% if h.hora|divisibleby:3 %}{{ h.hora }}{% endif %}</small></div>{% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">O horário só é registrado a partir de agora; o gráfico aparece com as próximas leituras.</p>
+        {% endif %}
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head"><div><h2>Portais: variação</h2><p>Leituras contra os {{ dias }} dias anteriores</p></div></div>
+        {% for p in analise.portais_var %}
+        <div class="mx-bar-row mx-bar-row--wide"><span>{{ p.nome }} <span class="mx-uf">{{ p.uf }}</span></span><span>{{ p.anterior }} → {{ p.atual }}</span><b>{% if p.variacao is None %}novo{% else %}{% if p.variacao > 0 %}+{% endif %}{{ p.variacao }}%{% endif %}</b></div>
+        {% endfor %}
+    </section>
+
     <section class="ds-card mx-panel dash-col-12">
         <div class="mx-panel__head"><div><h2>Por dia</h2><p>Visualizações e visitas diárias</p></div></div>
         <div class="chart-box"><canvas data-chart="chDia" data-kind="bar" aria-label="Leituras por dia"></canvas></div>

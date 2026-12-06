@@ -50,3 +50,50 @@ class LeituraDiaria(models.Model):
 
     def __str__(self):
         return f'{self.portal_id} {self.dia} {self.tipo}'
+
+
+class LeituraHoraria(models.Model):
+    """Visualizações por portal, dia e hora local. Só totais: sem leitor, IP ou cookie."""
+
+    portal = models.ForeignKey('plataforma.Portal', on_delete=models.CASCADE, related_name='leituras_horarias')
+    dia = models.DateField(db_index=True)
+    hora = models.PositiveSmallIntegerField()
+    visualizacoes = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        app_label = 'plataforma'
+        verbose_name = 'Leitura por hora'
+        verbose_name_plural = 'Leituras por hora'
+        constraints = [
+            models.UniqueConstraint(fields=['portal', 'dia', 'hora'], name='uniq_leitura_horaria'),
+        ]
+
+    def __str__(self):
+        return f'{self.portal_id} {self.dia} {self.hora}h'
+
+
+class ComportamentoLeitura(models.Model):
+    """Como as notícias são lidas: soma de tempo ativo e de quem chegou ao fim do texto.
+
+    Agregado por portal, notícia e dia. Cada leitor contribui no máximo uma vez por
+    notícia; nada que identifique o leitor é guardado.
+    """
+
+    portal = models.ForeignKey('plataforma.Portal', on_delete=models.CASCADE, related_name='comportamentos_leitura')
+    noticia = models.ForeignKey('noticias.Noticia', on_delete=models.CASCADE, related_name='comportamentos_leitura')
+    dia = models.DateField(db_index=True)
+    medidas = models.PositiveIntegerField(default=0)
+    segundos = models.PositiveBigIntegerField(default=0)
+    engajadas = models.PositiveIntegerField(default=0)
+    ate_fim = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        app_label = 'plataforma'
+        verbose_name = 'Comportamento de leitura'
+        verbose_name_plural = 'Comportamento de leitura'
+        constraints = [
+            models.UniqueConstraint(fields=['portal', 'noticia', 'dia'], name='uniq_comportamento_leitura'),
+        ]
+
+    def __str__(self):
+        return f'{self.portal_id} {self.noticia_id} {self.dia}'
