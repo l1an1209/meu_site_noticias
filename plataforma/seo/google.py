@@ -268,10 +268,70 @@ def sincronizar_ga4(dias=7, sessao=None):
                               'sessoes_organicas': org.get((d, h.lower()), 0)},
                 )
                 total += 1
-        return _concluir(reg, True, total, f'Últimos {dias} dias: {total} linhas portal/dia.')
+        # Geografia dos leitores: falha aqui não derruba a sincronização principal do GA4.
+        try:
+            geo_linhas = _ga4_local(sessao, url, periodo, hosts)
+            extra = f' Local dos leitores: {geo_linhas} linhas.'
+        except Exception as exc:
+            logger.warning('GA4 local: %s', exc)
+            extra = f' Local dos leitores falhou: {type(exc).__name__}: {exc}'
+        return _concluir(reg, True, total, f'Últimos {dias} dias: {total} linhas portal/dia.{extra}')
     except Exception as exc:
         logger.warning('GA4: %s', exc)
         return _concluir(reg, False, 0, f'{type(exc).__name__}: {exc}')
+
+
+def _uf_do_ga4(regiao_id, regiao_nome):
+    """UF a partir do regionId ('BR-RO') ou, se faltar, do nome da região."""
+    from plataforma.services.geografia import UFS, normalizar_uf
+
+    sigla = (regiao_id or '').split('-')[-1].upper()
+    if sigla in UFS:
+        return sigla
+    nome = (regiao_nome or '').strip()
+    if nome.casefold().startswith('state of '):
+        nome = nome[9:]
+    return normalizar_uf(nome)
+
+
+def _ga4_local(sessao, url, periodo, hosts):
+    """Usuários, sessões e visualizações por portal, dia, estado e cidade (só totais)."""
+    from plataforma.models_seo import VisitaGA4Local
+
+    acumulado = {}
+    offset = 0
+    while True:
+        resp = _post(sessao, url, {
+            'dateRanges': periodo,
+            'dimensions': [{'name': n} for n in ('date', 'hostName', 'country', 'regionId', 'region', 'city')],
+            'metrics': [{'name': 'activeUsers'}, {'name': 'sessions'}, {'name': 'screenPageViews'}],
+            'limit': 100000, 'offset': offset,
+        })
+        linhas = resp.get('rows') or []
+        for linha in linhas:
+            d, host, pais, regiao_id, regiao, cidade = (v['value'] for v in linha['dimensionValues'])
+            portal = hosts.get(host.lower())
+            if portal is None:
+                continue
+            uf, cid = '', ''
+            if pais == 'Brazil':
+                uf = _uf_do_ga4(regiao_id, regiao)
+                if uf and cidade and cidade != '(not set)':
+                    cid = cidade[:80]
+            m = [int(float(v['value'])) for v in linha['metricValues']]
+            item = acumulado.setdefault((portal.pk, datetime.strptime(d, '%Y%m%d').date(), uf, cid), [0, 0, 0])
+            for i in range(3):
+                item[i] += m[i]
+        if len(linhas) < 100000:
+            break
+        offset += 100000
+    with transaction.atomic():
+        for (portal_id, dia, uf, cid), (u, s, v) in acumulado.items():
+            VisitaGA4Local.objects.update_or_create(
+                portal_id=portal_id, dia=dia, uf=uf, cidade=cid,
+                defaults={'usuarios': u, 'sessoes': s, 'visualizacoes': v},
+            )
+    return len(acumulado)
 
 
 def inspecionar_noticias(limite=LIMITE_INSPECOES_POR_EXECUCAO, sessao=None):

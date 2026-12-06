@@ -1,4 +1,6 @@
 """Kiwify x planos: troca de plano na renovação e compra sem plano identificado."""
+import time
+
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -54,6 +56,9 @@ class KiwifyPlanosTests(TestCase):
         textos = [p['texto'] for p in problemas_operacao()]
         self.assertTrue(any('sem plano identificado' in t for t in textos))
 
+        # O relógio do Windows tem resolução de ~15 ms: sem esta pausa, o alerta e a troca de plano
+        # podem receber o mesmo instante e a resolução ("depois do alerta") não é reconhecida.
+        time.sleep(0.05)
         master_alterar_plano(portal, Plano.objects.get(codigo='premium'))
         self.assertEqual(portais_com_plano_nao_identificado(), [])
 

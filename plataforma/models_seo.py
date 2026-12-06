@@ -57,6 +57,33 @@ class VisitaGA4Diaria(models.Model):
         constraints = [models.UniqueConstraint(fields=['portal', 'dia'], name='uniq_visita_ga4_dia')]
 
 
+class VisitaGA4Local(models.Model):
+    """Leitores por portal, dia, estado e cidade (GA4, dimensões regionId e city).
+
+    Só totais por lugar, vindos do Google; nada que identifique uma pessoa.
+    """
+
+    portal = models.ForeignKey('plataforma.Portal', on_delete=models.CASCADE, related_name='visitas_ga4_local')
+    dia = models.DateField(db_index=True)
+    uf = models.CharField(max_length=2, blank=True, help_text='Vazio: fora do Brasil ou estado não informado.')
+    cidade = models.CharField(max_length=80, blank=True)
+    usuarios = models.PositiveIntegerField(default=0)
+    sessoes = models.PositiveIntegerField(default=0)
+    visualizacoes = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        app_label = 'plataforma'
+        verbose_name = 'Visitas GA4 por local'
+        verbose_name_plural = 'Visitas GA4 por local'
+        constraints = [
+            models.UniqueConstraint(fields=['portal', 'dia', 'uf', 'cidade'], name='uniq_visita_ga4_local'),
+        ]
+        indexes = [models.Index(fields=['portal', 'dia'], name='plataforma__ga4loc_idx')]
+
+    def __str__(self):
+        return f'{self.portal_id} {self.dia} {self.uf} {self.cidade}'
+
+
 class InspecaoIndexacao(models.Model):
     """Resultado da URL Inspection API. 'Indexada' só quando o Google confirmar."""
 

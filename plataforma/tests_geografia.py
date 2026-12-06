@@ -81,6 +81,69 @@ class GeografiaTests(TestCase):
         self.assertTrue(dados['poucos_dados'])
         self.assertEqual([o['tipo'] for o in dados['oportunidades']], ['base'])
 
+    def test_sincroniza_local_dos_leitores_com_mock(self):
+        from unittest import mock
+
+        from plataforma.models_seo import VisitaGA4Local
+        from plataforma.seo import google
+
+        def dims(*v):
+            return [{'value': x} for x in v]
+
+        def met(*v):
+            return [{'value': str(x)} for x in v]
+
+        d = self.hoje.strftime('%Y%m%d')
+        geral = {'rows': [{'dimensionValues': dims(d, 'geo-ro.test'), 'metricValues': met(5, 6, 9)}]}
+        organico = {'rows': []}
+        local = {'rows': [
+            {'dimensionValues': dims(d, 'geo-ro.test', 'Brazil', 'BR-RO', 'Rondônia', 'Ji-Paraná'), 'metricValues': met(3, 3, 4)},
+            {'dimensionValues': dims(d, 'geo-ro.test', 'Brazil', '', 'State of São Paulo', 'Campinas'), 'metricValues': met(1, 1, 1)},
+            {'dimensionValues': dims(d, 'geo-ro.test', 'Brazil', 'BR-RO', 'Rondônia', '(not set)'), 'metricValues': met(1, 1, 2)},
+            {'dimensionValues': dims(d, 'geo-ro.test', 'Portugal', 'PT-11', 'Lisbon', 'Lisbon'), 'metricValues': met(2, 2, 2)},
+            {'dimensionValues': dims(d, 'outro-host.test', 'Brazil', 'BR-RO', 'Rondônia', 'Cacoal'), 'metricValues': met(9, 9, 9)},
+        ]}
+        with override_settings(GA4_PROPERTY_ID='123'), \
+                mock.patch.object(google, '_mapa_hosts', return_value={'geo-ro.test': self.ro}), \
+                mock.patch.object(google, '_post', side_effect=[geral, organico, local]):
+            reg = google.sincronizar_ga4(dias=7, sessao=object())
+        self.assertTrue(reg.ok)
+        self.assertIn('Local dos leitores: 4 linhas', reg.mensagem)
+        linhas = {(l.uf, l.cidade): l.usuarios for l in VisitaGA4Local.objects.all()}
+        self.assertEqual(linhas, {('RO', 'Ji-Paraná'): 3, ('SP', 'Campinas'): 1, ('RO', ''): 1, ('', ''): 2})
+
+    def test_local_falhando_nao_derruba_ga4(self):
+        from unittest import mock
+
+        from plataforma.seo import google
+
+        geral = {'rows': []}
+        with override_settings(GA4_PROPERTY_ID='123'), \
+                mock.patch.object(google, '_mapa_hosts', return_value={}), \
+                mock.patch.object(google, '_post', side_effect=[geral, geral, RuntimeError('dimensao invalida')]):
+            reg = google.sincronizar_ga4(dias=7, sessao=object())
+        self.assertTrue(reg.ok)
+        self.assertIn('Local dos leitores falhou', reg.mensagem)
+
+    def test_origem_dos_leitores_gera_oportunidades(self):
+        from plataforma.models_seo import VisitaGA4Local
+
+        hoje = self.hoje
+        VisitaGA4Local.objects.create(portal=self.ba, dia=hoje, uf='SP', cidade='Campinas', usuarios=25)
+        VisitaGA4Local.objects.create(portal=self.ba, dia=hoje, uf='BA', cidade='Salvador', usuarios=5)
+        VisitaGA4Local.objects.create(portal=self.ro, dia=hoje, uf='RO', cidade='Cacoal', usuarios=4)
+        dados = analisar_geografia(dias=30, usar_cache=False)
+        self.assertTrue(dados['tem_origem'])
+        ufs = {l['uf']: l for l in dados['ufs']}
+        self.assertEqual(ufs['SP']['leitores'], 25)
+        textos = ' '.join(o['texto'] for o in dados['oportunidades'])
+        self.assertIn('Portal Bahia', textos)
+        self.assertIn('fora de Bahia', textos)
+        self.assertIn('4 leitores vindos de lá', textos)
+        self.client.force_login(self.master)
+        detalhe = self.client.get(reverse('master_geografia'), {'uf': 'BA'}, HTTP_HOST='localhost')
+        self.assertContains(detalhe, 'De onde leem o portal de BA')
+
     def test_painel_master_e_permissoes(self):
         self.client.force_login(self.comum)
         self.assertEqual(self.client.get(reverse('master_geografia'), HTTP_HOST='localhost').status_code, 403)

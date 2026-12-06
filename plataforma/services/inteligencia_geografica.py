@@ -25,7 +25,8 @@ from plataforma.services.geografia import UFS, normalizar_uf
 CACHE_SEGUNDOS = 600
 MIN_LEITURAS = 30          # abaixo disso, o painel não recomenda
 MIN_MATERIAS_UF = 3        # amostra mínima de matérias por estado para comparar rendimento
-MIN_IMPRESSOES_CIDADE = 5  # busca mínima para apontar uma cidade sem cobertura
+MIN_LEITURAS_RENDE = 10    # leituras mínimas para afirmar que um lugar "rende" acima da média
+MIN_IMPRESSOES_CIDADE = 5 # busca mínima para apontar uma cidade sem cobertura
 MIN_LEITORES_CIDADE = 3    # leitores GA4 mínimos para apontar uma cidade sem cobertura
 FATOR_ALTO = 1.5           # rendimento 50% acima da média = interesse alto
 FATOR_BAIXO = 0.5
@@ -406,7 +407,8 @@ def _oportunidades(*, ufs, cidades, media, total_leit, qualidade, origem_por_por
     # Estado rende acima da média com poucas matérias: demanda não atendida.
     media_mat = sum(l['materias'] for l in ufs.values()) / max(sum(1 for l in ufs.values() if l['materias']), 1)
     for l in sorted(ufs.values(), key=lambda x: -(x['por_materia'] or 0)):
-        if l['materias'] >= MIN_MATERIAS_UF and l['por_materia'] and l['por_materia'] >= FATOR_ALTO * media:
+        if (l['materias'] >= MIN_MATERIAS_UF and l['leituras_novas'] >= MIN_LEITURAS_RENDE
+                and l['por_materia'] and l['por_materia'] >= FATOR_ALTO * media):
             msg = f'{l["estado"]}: cada matéria rende {l["por_materia"]} leituras, {round(l["por_materia"] / media, 1)}x a média da rede ({media}). '
             msg += ('Há espaço para publicar mais.' if l['materias'] < media_mat else 'Já recebe volume; mantenha o ritmo e repita as pautas que funcionaram.')
             lista.append({'nivel': 'ok', 'tipo': 'rende', 'uf': l['uf'], 'peso': l['por_materia'], 'texto': msg})
@@ -429,7 +431,8 @@ def _oportunidades(*, ufs, cidades, media, total_leit, qualidade, origem_por_por
                           'texto': f'{c["cidade"]} ({c["uf"]}) sem matéria no período, com {" e ".join(sinais)}. Vale uma pauta local.'})
     # Cidades que rendem muito.
     for c in cidades:
-        if c['materias'] >= 2 and c['por_materia'] and c['por_materia'] >= FATOR_ALTO * media:
+        if (c['materias'] >= 2 and c['leituras_novas'] >= MIN_LEITURAS_RENDE
+                and c['por_materia'] and c['por_materia'] >= FATOR_ALTO * media):
             lista.append({'nivel': 'ok', 'tipo': 'cidade', 'uf': c['uf'], 'peso': c['por_materia'],
                           'texto': f'{c["cidade"]} ({c["uf"]}): {c["materias"]} matérias com {c["por_materia"]} leituras cada ({round(c["por_materia"] / media, 1)}x a média). Publique mais daqui.'})
     # Leitores de outro estado.

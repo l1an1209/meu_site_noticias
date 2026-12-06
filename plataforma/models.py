@@ -985,4 +985,5 @@ from plataforma.models_seo import (  # noqa: E402,F401
     InspecaoIndexacao,
     SincronizacaoGoogle,
     VisitaGA4Diaria,
+    VisitaGA4Local,
 )
