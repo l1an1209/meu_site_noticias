@@ -1,18 +1,20 @@
 """Contagem de leitura no próprio Django, separada do analytics comercial.
 
-Visualização: um GET de página pública, não identificado como robô comum,
-no máximo uma vez a cada 30 minutos para a mesma página e a mesma assinatura
-grosseira. Visita: a primeira visualização dessa assinatura no portal, no dia.
+Visualização: um GET de página pública, não identificado como robô nem como
+equipe logada, no máximo uma vez a cada 30 minutos para a mesma página e o
+mesmo leitor. Visita: a primeira visualização desse leitor no portal, no dia.
 
-A assinatura é um hash de família do navegador e idioma. Não é gravada.
-Não usamos IP nem cookie novo. Duas pessoas com o mesmo navegador e o mesmo
-idioma podem contar como uma nesse intervalo. Isso é subcontagem, não inventário.
+O leitor é distinguido por um hash do IP, do navegador e do idioma, com um
+sal que muda todo dia (e inclui o portal). O hash vive só no cache, por no
+máximo 26 horas: o IP nunca é gravado no banco, e o mesmo leitor não pode ser
+reconhecido de um dia para o outro. Sem cookie novo.
 """
 import hashlib
 import logging
 from datetime import timedelta
 from urllib.parse import urlparse
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.db.models import F, Sum
@@ -27,15 +29,21 @@ LIMITE_POR_HORA = 60
 RETENCAO_DIAS = 730
 _ROBOS = (
     'bot', 'spider', 'crawl', 'slurp', 'mediapartners', 'facebookexternalhit',
-    'preview', 'wget', 'curl', 'python-requests', 'headless', 'scrapy',
+    'preview', 'wget', 'curl', 'python-requests', 'python-urllib', 'headless', 'scrapy',
+    'powershell', 'httpclient', 'libwww', 'go-http-client', 'java/', 'axios', 'node-fetch',
+    'postman', 'insomnia', 'monitor', 'uptime', 'pingdom', 'lighthouse', 'gtmetrix',
+    'feedfetcher', 'feedly', 'whatsapp/', 'embedly', 'skypeuripreview', 'validator',
+    'ahrefs', 'semrush', 'screaming frog', 'render/', 'okhttp/2',
 )
 
 
 def registrar_leitura(request, *, tipo, noticia=None, referencia=''):
+    """Registra a leitura. Devolve True só quando ela foi contada (leitor real e não repetido)."""
     try:
-        _registrar(request, tipo=tipo, noticia=noticia, referencia=referencia)
+        return bool(_registrar(request, tipo=tipo, noticia=noticia, referencia=referencia))
     except Exception:
         logger.exception('Falha ao registrar leitura do portal %s', getattr(getattr(request, 'portal', None), 'pk', None))
+        return False
 
 
 def painel_leituras(*, dias=30, portal_id=None, cidade=''):
@@ -117,24 +125,24 @@ def expirar_leituras(dias=RETENCAO_DIAS):
 
 def _registrar(request, *, tipo, noticia=None, referencia=''):
     if request is None or request.method != 'GET':
-        return
+        return False
     portal = getattr(request, 'portal', None)
     if portal is None:
-        return
-    if _prefetch(request) or _eh_robo(request):
-        return
+        return False
+    if _prefetch(request) or _eh_robo(request) or _eh_equipe(request):
+        return False
     dispositivo = _dispositivo(request)
     if dispositivo is None:
-        return
-    assinatura = _assinatura(request, dispositivo)
+        return False
+    assinatura = _assinatura(request, dispositivo, portal)
     taxa_chave = f'leitura-taxa:{portal.pk}:{assinatura}'
     taxa = cache.get(taxa_chave, 0)
     if taxa >= LIMITE_POR_HORA:
-        return
+        return False
     ref = (referencia or tipo)[:80]
     dedup = f'leitura:{portal.pk}:{tipo}:{ref}:{assinatura}'
     if cache.get(dedup):
-        return
+        return False
     hoje = timezone.localdate()
     visita_chave = f'visita:{portal.pk}:{assinatura}:{hoje.isoformat()}'
     nova_visita = not cache.get(visita_chave)
@@ -168,6 +176,17 @@ def _registrar(request, *, tipo, noticia=None, referencia=''):
     cache.set(taxa_chave, taxa + 1, 3600)
     if nova_visita:
         cache.set(visita_chave, 1, 60 * 60 * 26)
+    return True
+
+
+def _eh_equipe(request):
+    """Quem está logado como equipe (administrador ou membro de portal) não conta como leitor."""
+    usuario = getattr(request, 'user', None)
+    if usuario is None or not usuario.is_authenticated:
+        return False
+    return bool(
+        usuario.is_staff or usuario.is_superuser or getattr(request, 'membership', None)
+    )
 
 
 def _prefetch(request):
@@ -193,10 +212,23 @@ def _dispositivo(request):
     return LeituraDiaria.DISP_DESKTOP
 
 
-def _assinatura(request, dispositivo):
+def _assinatura(request, dispositivo, portal):
+    from plataforma.security import client_ip
+
     idioma = (request.META.get('HTTP_ACCEPT_LANGUAGE') or '')[:32]
-    bruto = f'{dispositivo}|{idioma}'
-    return hashlib.sha256(bruto.encode('utf-8')).hexdigest()[:20]
+    agente = (request.META.get('HTTP_USER_AGENT') or '')[:300]
+    sal = f'{settings.SECRET_KEY}|{timezone.localdate().isoformat()}|{portal.pk}'
+    bruto = f'{sal}|{client_ip(request) or ""}|{dispositivo}|{agente}|{idioma}'
+    return hashlib.sha256(bruto.encode('utf-8')).hexdigest()[:24]
+
+
+def assinatura_leitor(request):
+    """Mesma assinatura usada na contagem; None se não for um leitor contável."""
+    portal = getattr(request, 'portal', None)
+    if portal is None or _eh_robo(request) or _eh_equipe(request):
+        return None
+    dispositivo = _dispositivo(request)
+    return None if dispositivo is None else _assinatura(request, dispositivo, portal)
 
 
 def _origem(request):

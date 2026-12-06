@@ -36,7 +36,7 @@
     {% if cidade or portal_escolhido or dias != 30 %}<a class="mx-filters__clear" href="{% url 'master_audiencia' %}">Limpar</a>{% endif %}
     <span class="mx-filters__count">desde {{ inicio|date:"d/m/Y" }}</span>
 </form>
-<p class="mx-note"><i data-lucide="info"></i> Uma visualização é uma abertura de página, sem contar o recarregamento imediato nem robôs comuns. Uma visita é a primeira abertura daquele navegador no portal, no dia. Não guardamos IP. Duas pessoas com o mesmo navegador podem contar como uma.</p>
+<p class="mx-note"><i data-lucide="info"></i> Uma visualização é uma abertura de página, sem contar o recarregamento imediato nem robôs comuns. Uma visita é a primeira abertura daquele leitor no portal, no dia. O leitor é distinguido por um código embaralhado (IP, navegador e idioma) que muda todo dia e nunca é gravado no banco. Robôs conhecidos e a equipe logada ficam de fora.</p>
 
 {% if vazio %}
 <div class="ds-card empty-state">

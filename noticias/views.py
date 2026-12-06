@@ -178,14 +178,15 @@ class NoticiaDetailView(NoticiasBaseMixin, DetailView):
         if kwargs.get('slug') != slug_noticia(self.object):
             # Endereço antigo (/noticia/<id>/) ou slug desatualizado: 301 para a URL amigável.
             return redirect(self.object.get_absolute_url(), permanent=True)
-        Noticia.objects.filter(pk=self.object.pk).update(visualizacoes=F('visualizacoes') + 1)
-        self.object.refresh_from_db(fields=['visualizacoes'])
-        response = super().get(request, *args, **kwargs)
         from plataforma.services.leitura import registrar_leitura
-        registrar_leitura(
+        # O contador da notícia só sobe para leitor real e não repetido (sem robôs nem equipe).
+        contada = registrar_leitura(
             request, tipo='noticia', noticia=self.object, referencia=str(self.object.pk),
         )
-        return response
+        if contada:
+            Noticia.objects.filter(pk=self.object.pk).update(visualizacoes=F('visualizacoes') + 1)
+            self.object.refresh_from_db(fields=['visualizacoes'])
+        return super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
