@@ -59,7 +59,13 @@ def identidade_do_portal(portal, request=None):
     from plataforma.recursos import recursos_do_portal
     from plataforma.temas import tema_efetivo
 
+    from django.conf import settings
+    from plataforma.rede_estadual import MARCA
+
     recursos = recursos_do_portal(portal)
+    # Portais da própria rede sem e-mail cadastrado usam o contato público do PortalUP:
+    # página de contato sem nenhum canal reprova o veículo no AdSense e no Google News.
+    email = portal.email or (settings.EMAIL_CONTATO_REDE if portal.cliente_nome == MARCA else '')
     origin = ''
     if request is not None:
         origin = request.build_absolute_uri('/').rstrip('/')
@@ -89,8 +95,8 @@ def identidade_do_portal(portal, request=None):
     }
     if logo_abs:
         org['logo'] = logo_abs
-    if portal.email:
-        org['email'] = portal.email
+    if email:
+        org['email'] = email
     if portal.telefone:
         org['telephone'] = portal.telefone
     same = [u for u in (portal.facebook, portal.instagram, portal.youtube, portal.twitter, portal.tiktok) if u]
@@ -128,7 +134,7 @@ def identidade_do_portal(portal, request=None):
         'site_cor_primaria': portal.cor_primaria or '#0d9488',
         'site_cor_secundaria': portal.cor_secundaria or '#1a365d',
         'site_cor_destaque': portal.cor_destaque or '#ea580c',
-        'site_email': portal.email,
+        'site_email': email,
         'site_telefone': portal.telefone,
         'site_whatsapp': portal.whatsapp,
         'site_whatsapp_link': portal.whatsapp_link,

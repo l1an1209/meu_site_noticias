@@ -6,6 +6,9 @@ from plataforma.models import ConfiguracaoMonetizacao, Plano, Portal
 
 CACHE_CFG = 'monetizacao_cfg'
 PREFIXOS_PRIVADOS = ('/app/', '/master/', '/admin/')
+# Anúncio só onde há conteúdo editorial (capa e matéria). As políticas do AdSense não
+# permitem anúncio em página institucional, de login, de formulário ou sem conteúdo.
+PREFIXOS_COM_CONTEUDO = ('/noticia/',)
 # ID de certificação publicado pelo Google para linhas DIRECT do AdSense.
 CERTIFICACAO_GOOGLE = 'f08c47fec0942fa0'
 
@@ -55,7 +58,11 @@ def _pagina_publica(request):
     if request is None:
         return False
     path = request.path or '/'
-    return not any(path.startswith(prefixo) for prefixo in PREFIXOS_PRIVADOS)
+    if any(path.startswith(prefixo) for prefixo in PREFIXOS_PRIVADOS):
+        return False
+    if getattr(request, 'GET', {}).get('q'):
+        return False
+    return path == '/' or path.startswith(PREFIXOS_COM_CONTEUDO)
 
 
 def publisher_ads_txt(publisher_id):

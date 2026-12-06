@@ -15,6 +15,8 @@ from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from django.utils.text import slugify
 
+from plataforma.blog_imagens import IMAGENS
+
 AUTORIA = 'Redação PortalUP'
 PALAVRAS_POR_MINUTO = 200
 
@@ -48,6 +50,10 @@ class Artigo:
     publicado: date
     atualizado: date | None = None
     destaque: bool = False
+
+    @property
+    def imagem(self):
+        return IMAGENS.get(self.slug)
 
     @property
     def tema_obj(self):

@@ -129,7 +129,7 @@
                 {% for cat in nav_categorias %}
                 <li><a href="{% url 'noticias_por_categoria' cat.slug %}" class="jn-editorias__link{% if categoria.slug == cat.slug %} is-active{% endif %}"{% if categoria.slug == cat.slug %} aria-current="page"{% endif %}>{{ cat.nome }}</a></li>
                 {% endfor %}
-                <li><a href="{% url 'videos' %}" class="jn-editorias__link{% if request.resolver_match.url_name == 'videos' %} is-active{% endif %}">Vídeos</a></li>
+                {% if portal_tem_video %}<li><a href="{% url 'videos' %}" class="jn-editorias__link{% if request.resolver_match.url_name == 'videos' %} is-active{% endif %}">Vídeos</a></li>{% endif %}
                 {% if user_is_assinante and 'conteudo_exclusivo' in portal_recursos %}
                 <li><a href="{% url 'exclusivo' %}" class="jn-editorias__link"><i class="fas fa-star me-1"></i>Exclusivo</a></li>
                 {% endif %}
@@ -155,7 +155,7 @@
             <ul class="jn-menu__lista">
                 <li><a href="{% url 'index' %}">Início</a></li>
                 {% for cat in nav_categorias %}<li><a href="{% url 'noticias_por_categoria' cat.slug %}">{{ cat.nome }}</a></li>{% endfor %}
-                <li><a href="{% url 'videos' %}">Vídeos</a></li>
+                {% if portal_tem_video %}<li><a href="{% url 'videos' %}">Vídeos</a></li>{% endif %}
             </ul>
             <p class="jn-menu__rotulo">Serviços</p>
             <ul class="jn-menu__lista jn-menu__lista--sec">

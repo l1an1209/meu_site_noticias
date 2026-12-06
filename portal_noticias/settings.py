@@ -358,3 +358,6 @@ MASTER_2FA_OBRIGATORIO = _env_bool('MASTER_2FA_OBRIGATORIO', 'false')
 
 # Backups lógicos (manage.py backup_dados).
 BACKUP_DIR = os.environ.get('BACKUP_DIR', str(BASE_DIR.parent / 'backups' / 'dados'))
+
+# Contato público exibido nos portais da própria rede (o mesmo do site principal).
+EMAIL_CONTATO_REDE = os.environ.get('EMAIL_CONTATO_REDE', 'Lup4357@gmail.com')

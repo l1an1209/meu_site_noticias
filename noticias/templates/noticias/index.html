@@ -4,6 +4,7 @@
 {% block title %}{% if pagina_videos %}Vídeos — {{ site_name }}{% elif categoria %}{{ categoria.nome }} — {{ site_name }}{% else %}{{ site_seo_title }}{% endif %}{% endblock %}
 {% block meta_description %}{% if categoria %}{{ categoria.nome }}: últimas notícias de {{ site_region|default:site_city }}{% if site_state %} ({{ site_state }}){% endif %} no {{ site_name }}.{% else %}{{ site_description }}{% endif %}{% endblock %}
 {% block body_class %}page-capa{% endblock %}
+{% block robots %}{% if busca or request.GET.q or not noticias %}noindex, follow{% else %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% endif %}{% endblock %}
 
 {% block content %}
 {% if not categoria and not busca and not pagina_videos and page_obj.number == 1 %}

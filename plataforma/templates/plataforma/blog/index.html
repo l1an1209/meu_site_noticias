@@ -49,7 +49,7 @@
         {% with principal=destaques.0 %}
         <a class="bl-principal" href="{{ principal.url }}" style="--bl-cor: {{ principal.tema_obj.cor }}">
             <div class="bl-capa bl-capa--grande" aria-hidden="true">
-                <i data-lucide="{{ principal.tema_obj.icone }}"></i>
+                {% if principal.imagem %}<img src="{{ principal.imagem.url }}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">{% else %}<i data-lucide="{{ principal.tema_obj.icone }}"></i>{% endif %}
                 <span class="bl-capa__tema">{{ principal.tema_obj.nome }}</span>
             </div>
             <div class="bl-principal__texto">
@@ -85,8 +85,7 @@
             <article class="bl-card" style="--bl-cor: {{ a.tema_obj.cor }}">
                 <a class="bl-card__link" href="{{ a.url }}">
                     <div class="bl-capa" aria-hidden="true">
-                        <i data-lucide="{{ a.tema_obj.icone }}"></i>
-                        <span class="bl-capa__num">{{ forloop.counter|stringformat:"02d" }}</span>
+                        {% if a.imagem %}<img src="{{ a.imagem.url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">{% else %}<i data-lucide="{{ a.tema_obj.icone }}"></i>{% endif %}
                     </div>
                     <div class="bl-card__corpo">
                         <p class="bl-rotulo">{{ a.tema_obj.nome }}</p>

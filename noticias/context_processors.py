@@ -4,7 +4,7 @@ from django.db.models import Count, Q
 from plataforma.identity import identidade_do_portal, identidade_vazia
 from plataforma.resolvers import resolve_portal_from_host
 
-from .models import Categoria, Contribuicao
+from .models import Categoria, Contribuicao, Noticia
 from .utils import cache_key_portal
 
 
@@ -47,10 +47,19 @@ def site_context(request):
     nav_key = cache_key_portal('nav_categorias', portal)
     categorias = cache.get(nav_key)
     if categorias is None:
+        # Editoria sem notícia publicada não entra no menu (página vazia pesa contra o portal).
         categorias = list(
-            Categoria.objects.annotate(num_noticias=Count('noticias', filter=Q(noticias__publicada=True))).order_by('nome')[:12]
+            Categoria.objects.annotate(num_noticias=Count('noticias', filter=Q(noticias__publicada=True)))
+            .filter(num_noticias__gt=0).order_by('nome')[:12]
         )
         cache.set(nav_key, categorias, 300)
+
+    video_key = cache_key_portal('tem_video', portal)
+    tem_video = cache.get(video_key)
+    if tem_video is None:
+        # Mesmo critério da página /videos/.
+        tem_video = Noticia.objects.filter(publicada=True).exclude(video='').exclude(video__isnull=True).exists()
+        cache.set(video_key, tem_video, 300)
 
     pendentes = 0
     is_assinante = False
@@ -67,6 +76,7 @@ def site_context(request):
 
     data.update({
         'nav_categorias': categorias,
+        'portal_tem_video': tem_video,
         'envios_pendentes': pendentes,
         'user_is_assinante': is_assinante,
         'is_platform_master': getattr(request, 'is_platform_master', False),

@@ -72,6 +72,16 @@ body.bl .bl-capa svg { position: relative; z-index: 1; width: 52px; height: 52px
 .bl-capa--grande { aspect-ratio: 16 / 10; }
 body.bl .bl-capa--grande svg { width: 92px; height: 92px; }
 
+/* Foto real na capa: sem trama nem fundo colorido por cima. */
+.bl-capa > img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+.bl-capa:has(> img)::before, .bl-capa:has(> img)::after { display: none; }
+.bl-capa:has(> img) { background: #e9e7e2; }
+.bl-capa:has(> img) .bl-capa__tema { z-index: 2; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.bl-foto { margin: 0 0 2rem; }
+.bl-foto img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
+.bl-foto figcaption { margin-top: 0.5rem; font-family: var(--sans); font-size: 0.76rem; color: var(--cinza); }
+.bl-foto figcaption a { color: inherit; font-weight: 500; }
+
 /* ------------------------------------------------------------ Destaques */
 .bl-destaques { padding: 3rem 0; border-bottom: 1px solid var(--fio); }
 .bl-destaques__grade { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2.5rem; }
@@ -135,7 +145,7 @@ body.bl .bl-capa--grande svg { width: 92px; height: 92px; }
 
 /* Tipografia do corpo */
 .bl-texto { min-width: 0; font-family: var(--serifa); font-size: 1.16rem; line-height: 1.78; color: #23262b; }
-.bl-texto > p:first-child::first-letter {
+.bl-texto > p:first-of-type::first-letter {
     float: left; margin: 0.08em 0.12em 0 0; font-size: 3.6em; line-height: 0.82; font-weight: 700; color: var(--bl-cor);
 }
 .bl-texto p { margin: 0 0 1.35rem; }
@@ -210,7 +220,7 @@ body.bl .bl-capa--grande svg { width: 92px; height: 92px; }
 .bl-tabela code { font-size: 0.82em; padding: 0.1em 0.35em; border-radius: 4px; background: var(--papel-2); }
 
 /* Link "Blog" ativo no menu */
-body.bl .up-nav__links a[aria-current="page"] { color: var(--tinta); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; text-decoration-color: var(--marca); }
+body.bl .up-nav__links a[aria-current="page"] { color: #fff !important; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; text-decoration-color: var(--marca); }
 
 /* ------------------------------------------------------------ Responsivo */
 @media (max-width: 1100px) {
