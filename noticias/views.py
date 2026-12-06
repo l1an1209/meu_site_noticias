@@ -41,16 +41,17 @@ def _lista_populares():
 
 
 def _lista_destaques():
-    destaques = list(
-        _publicas().filter(destaque=True).order_by('-data_publicacao')[:5]
+    candidatas = list(
+        _publicas().filter(destaque=True).prefetch_related('fotos').order_by('-data_publicacao')[:15]
     )
-    if len(destaques) < 5:
-        ids = [n.id for n in destaques]
-        extras = list(
-            _publicas().exclude(id__in=ids).order_by('-data_publicacao')[: 5 - len(destaques)]
-        )
-        destaques = destaques + extras
-    return destaques
+    ids = [n.id for n in candidatas]
+    candidatas += list(
+        _publicas().exclude(id__in=ids).prefetch_related('fotos').order_by('-data_publicacao')[:15]
+    )
+    # Notícia com foto vem primeiro nas manchetes (sem foto vira um bloco de cor na capa).
+    # A ordenação é estável: dentro de cada grupo, mantém destaque e data.
+    candidatas.sort(key=lambda n: not (n.imagem or any(f.imagem for f in n.fotos.all())))
+    return candidatas[:5]
 
 
 def _qs_noticias():
