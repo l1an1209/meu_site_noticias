@@ -303,19 +303,19 @@ def _ga4_local(sessao, url, periodo, hosts):
     while True:
         resp = _post(sessao, url, {
             'dateRanges': periodo,
-            'dimensions': [{'name': n} for n in ('date', 'hostName', 'country', 'regionId', 'region', 'city')],
+            'dimensions': [{'name': n} for n in ('date', 'hostName', 'country', 'region', 'city')],
             'metrics': [{'name': 'activeUsers'}, {'name': 'sessions'}, {'name': 'screenPageViews'}],
             'limit': 100000, 'offset': offset,
         })
         linhas = resp.get('rows') or []
         for linha in linhas:
-            d, host, pais, regiao_id, regiao, cidade = (v['value'] for v in linha['dimensionValues'])
+            d, host, pais, regiao, cidade = (v['value'] for v in linha['dimensionValues'])
             portal = hosts.get(host.lower())
             if portal is None:
                 continue
             uf, cid = '', ''
             if pais == 'Brazil':
-                uf = _uf_do_ga4(regiao_id, regiao)
+                uf = _uf_do_ga4('', regiao)
                 if uf and cidade and cidade != '(not set)':
                     cid = cidade[:80]
             m = [int(float(v['value'])) for v in linha['metricValues']]

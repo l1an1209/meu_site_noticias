@@ -97,11 +97,11 @@ class GeografiaTests(TestCase):
         geral = {'rows': [{'dimensionValues': dims(d, 'geo-ro.test'), 'metricValues': met(5, 6, 9)}]}
         organico = {'rows': []}
         local = {'rows': [
-            {'dimensionValues': dims(d, 'geo-ro.test', 'Brazil', 'BR-RO', 'Rondônia', 'Ji-Paraná'), 'metricValues': met(3, 3, 4)},
-            {'dimensionValues': dims(d, 'geo-ro.test', 'Brazil', '', 'State of São Paulo', 'Campinas'), 'metricValues': met(1, 1, 1)},
-            {'dimensionValues': dims(d, 'geo-ro.test', 'Brazil', 'BR-RO', 'Rondônia', '(not set)'), 'metricValues': met(1, 1, 2)},
-            {'dimensionValues': dims(d, 'geo-ro.test', 'Portugal', 'PT-11', 'Lisbon', 'Lisbon'), 'metricValues': met(2, 2, 2)},
-            {'dimensionValues': dims(d, 'outro-host.test', 'Brazil', 'BR-RO', 'Rondônia', 'Cacoal'), 'metricValues': met(9, 9, 9)},
+            {'dimensionValues': dims(d, 'geo-ro.test', 'Brazil', 'Rondônia', 'Ji-Paraná'), 'metricValues': met(3, 3, 4)},
+            {'dimensionValues': dims(d, 'geo-ro.test', 'Brazil', 'State of São Paulo', 'Campinas'), 'metricValues': met(1, 1, 1)},
+            {'dimensionValues': dims(d, 'geo-ro.test', 'Brazil', 'Rondônia', '(not set)'), 'metricValues': met(1, 1, 2)},
+            {'dimensionValues': dims(d, 'geo-ro.test', 'Portugal', 'Lisbon', 'Lisbon'), 'metricValues': met(2, 2, 2)},
+            {'dimensionValues': dims(d, 'outro-host.test', 'Brazil', 'Rondônia', 'Cacoal'), 'metricValues': met(9, 9, 9)},
         ]}
         with override_settings(GA4_PROPERTY_ID='123'), \
                 mock.patch.object(google, '_mapa_hosts', return_value={'geo-ro.test': self.ro}), \
