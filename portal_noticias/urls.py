@@ -15,6 +15,7 @@ from plataforma.views_vendas import (
     PaginaVendasView,
 )
 from plataforma.views_blog import BlogArtigoView, BlogIndexView, PaginaSobreView
+from plataforma import views_motor_api as motor_api
 from plataforma.views_webhooks import kiwify_webhook
 from plataforma.views_analytics import collect_analytics
 from plataforma.views_campanha import CampanhaIrView
@@ -26,6 +27,8 @@ urlpatterns = [
     path('entrar/2fa/', Verificar2FAView.as_view(), name='verificar_2fa'),
     path('admin/', admin.site.urls),
     path('webhooks/kiwify/', kiwify_webhook, name='webhook_kiwify'),
+    path('webhooks/motor/pauta/', motor_api.pauta, name='motor_api_pauta'),
+    path('webhooks/motor/materias/', motor_api.materias, name='motor_api_materias'),
     path('a/collect/', collect_analytics, name='analytics_collect'),
     path('anuncio/<int:pk>/ir/', CampanhaIrView.as_view(), name='campanha_ir'),
     path('comece/<slug:codigo>/', PaginaCheckoutPlanoView.as_view(), name='pagina_checkout_plano'),

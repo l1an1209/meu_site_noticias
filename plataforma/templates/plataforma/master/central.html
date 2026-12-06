@@ -1,0 +1,73 @@
+{% extends "plataforma/app/base.html" %}
+{% block title %}Central de publicação{% endblock %}
+{% block heading %}Central de Publicação{% endblock %}
+{% block subheading %}Matérias redigidas pelo motor, por estado, prontas para revisar{% endblock %}
+{% block content %}
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="inbox"></i> Motor nacional</p>
+        <h1>Central de Publicação</h1>
+        <p>Nada vai ao ar sem a sua aprovação. A matéria só é publicada no portal do próprio estado.</p>
+    </div>
+    <div class="mx-head__actions">
+        <nav class="ui-segment" aria-label="Situação">
+            <a href="?ver=pendentes" class="{% if filtro == 'pendentes' %}is-active{% endif %}">Para revisar ({{ contagens.pendentes }})</a>
+            <a href="?ver=aprovadas" class="{% if filtro == 'aprovadas' %}is-active{% endif %}">Aprovadas ({{ contagens.aprovadas }})</a>
+            <a href="?ver=publicadas" class="{% if filtro == 'publicadas' %}is-active{% endif %}">Publicadas ({{ contagens.publicadas }})</a>
+            <a href="?ver=rejeitadas" class="{% if filtro == 'rejeitadas' %}is-active{% endif %}">Rejeitadas ({{ contagens.rejeitadas }})</a>
+        </nav>
+    </div>
+</header>
+
+{% for uf, materias in grupos %}
+<section class="ds-card mx-panel mb-3">
+    <div class="mx-panel__head"><div><h2>{{ uf }}</h2><p>{{ materias|length }} matéria{{ materias|length|pluralize }}</p></div></div>
+    {% for m in materias %}
+    <article class="border-top pt-3 mt-3">
+        <h3 class="h5 mb-1">{{ m.central.titulo }}</h3>
+        <p class="text-muted mb-2">{{ m.subtitulo }}</p>
+        <p class="small mb-2">
+            <strong>Categoria:</strong> {{ m.central.categoria_nome }} ·
+            <strong>Local:</strong> {{ m.local_fato|default:m.cidade|default:m.uf }} ·
+            <strong>Fato:</strong> {% if m.data_fato %}{{ m.data_fato|date:"d/m/Y" }}{% else %}não informado{% endif %} ·
+            <strong>Enviada:</strong> {{ m.criado_em|date:"d/m H:i" }}
+        </p>
+        <p class="small mb-2"><strong>Fontes:</strong>
+            {% for f in m.fontes %}<a href="{{ f.url }}" target="_blank" rel="noopener noreferrer nofollow">{{ f.nome }}</a>{% if f.acessivel %} <span title="O servidor abriu esta fonte">✓</span>{% elif f.acessivel == False %} <span title="O servidor não conseguiu abrir">⚠</span>{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}
+        </p>
+        <p class="small mb-2"><strong>SEO:</strong> {{ m.titulo_seo }} — {{ m.meta_descricao }}<br><strong>Palavras-chave:</strong> {{ m.central.tags }}</p>
+        {% if m.fatos_confirmados %}<p class="small mb-1"><strong>Confirmado:</strong> {{ m.fatos_confirmados|join:"; " }}</p>{% endif %}
+        {% if m.nao_confirmados %}<p class="small mb-2 text-warning-emphasis"><strong>Ainda não confirmado:</strong> {{ m.nao_confirmados|join:"; " }}</p>{% endif %}
+        {% if m.imagem_sugestao.descricao %}<p class="small mb-2"><strong>Imagem sugerida:</strong> {{ m.imagem_sugestao.descricao }}{% if m.imagem_sugestao.origem_url %} — <a href="{{ m.imagem_sugestao.origem_url }}" target="_blank" rel="noopener noreferrer nofollow">origem</a>{% endif %}{% if m.imagem_sugestao.licenca %} · licença: {{ m.imagem_sugestao.licenca }}{% endif %} <em>(confira os direitos; não é anexada sozinha)</em></p>{% endif %}
+        {% if m.motivo_pauta %}<p class="small text-muted mb-2">Por que esta pauta: {{ m.motivo_pauta }}</p>{% endif %}
+        {% for a in m.alertas %}<p class="small mb-1 text-warning-emphasis">⚠ {{ a }}</p>{% endfor %}
+        {% if m.aprovacao == 'rejeitada' %}<p class="small text-danger mb-2">Rejeitada: {{ m.motivo_rejeicao }}</p>{% endif %}
+
+        <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'master_rede_previa' m.central_id %}">Visualizar</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'master_rede_editar' m.central_id %}">Editar</a>
+            {% if m.aprovacao == 'pendente' %}
+            <form method="post" class="d-flex gap-2 align-items-center">{% csrf_token %}
+                <input type="hidden" name="materia" value="{{ m.pk }}"><input type="hidden" name="ver" value="{{ filtro }}"><input type="hidden" name="acao" value="aprovar">
+                {% if not m.fonte_conferida %}<label class="small"><input type="checkbox" name="fonte_conferida" value="1" required> Conferi a fonte</label>{% endif %}
+                <button class="btn btn-sm btn-success">Aprovar</button>
+            </form>
+            <form method="post" class="d-flex gap-2 align-items-center">{% csrf_token %}
+                <input type="hidden" name="materia" value="{{ m.pk }}"><input type="hidden" name="ver" value="{{ filtro }}"><input type="hidden" name="acao" value="rejeitar">
+                <input name="motivo" class="form-control form-control-sm" placeholder="Motivo da rejeição" maxlength="300">
+                <button class="btn btn-sm btn-outline-danger">Rejeitar</button>
+            </form>
+            {% elif m.aprovacao == 'aprovada' and m.central.status != 'publicada' %}
+            <form method="post">{% csrf_token %}
+                <input type="hidden" name="materia" value="{{ m.pk }}"><input type="hidden" name="ver" value="{{ filtro }}"><input type="hidden" name="acao" value="publicar">
+                <button class="btn btn-sm btn-primary">Publicar em {{ m.uf }}</button>
+            </form>
+            {% elif m.central.status == 'publicada' %}<span class="small text-success">Publicada em {{ m.central.publicado_em|date:"d/m H:i" }}</span>{% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% empty %}
+<section class="ds-card mx-panel"><p class="text-muted mb-0">Nenhuma matéria nesta situação. O agente diário envia os rascunhos aqui; assim que chegarem, aparecem por estado.</p></section>
+{% endfor %}
+{% endblock %}

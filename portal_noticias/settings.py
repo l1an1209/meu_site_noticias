@@ -247,6 +247,9 @@ SEO_NOME_PUBLICACAO = os.environ.get('SEO_NOME_PUBLICACAO', '').strip()
 
 # Placeholders comerciais (preenchidos nas etapas Kiwify / AdSense por portal)
 KIWIFY_WEBHOOK_SECRET = os.environ.get('KIWIFY_WEBHOOK_SECRET', '')
+# Motor Nacional: token (24+ caracteres) do agente diário que envia matérias para revisão. Vazio = porta fechada.
+MOTOR_API_TOKEN = os.environ.get('MOTOR_API_TOKEN', '').strip()
+MOTOR_VERIFICAR_FONTES = os.environ.get('MOTOR_VERIFICAR_FONTES', '1') != '0'
 ADSENSE_PLATFORM_CLIENT_ID = os.environ.get('ADSENSE_PLATFORM_CLIENT_ID', '')
 DEFAULT_STORAGE = os.environ.get('DEFAULT_FILE_STORAGE', '')
 AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID', '')
