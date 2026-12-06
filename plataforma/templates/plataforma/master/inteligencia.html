@@ -64,7 +64,7 @@
         {% for g in google.itens %}<li class="{% if g.ok %}is-ok{% else %}is-falha{% endif %}"><i data-lucide="{% if g.ok %}circle-check{% else %}circle-x{% endif %}"></i><span><strong>{{ g.nome }}</strong> — {{ g.detalhe }}</span></li>{% endfor %}
         </ul>
         <p class="small mb-2 mt-3"><strong>Últimas sincronizações:</strong>
-        {% for fonte, s in sincronizacoes.items %}{% if s %}{{ s.get_fonte_display }}: {{ s.iniciado_em|date:"d/m H:i" }} {% if not s.concluido_em %}em andamento{% elif s.ok %}ok — {{ s.mensagem|truncatechars:80 }}{% else %}erro — {{ s.mensagem|truncatechars:160 }}{% endif %}; {% endif %}{% empty %}nenhuma{% endfor %}
+        {% for fonte, s in sincronizacoes.items %}{% if s %}{{ s.get_fonte_display }}: {{ s.iniciado_em|date:"d/m H:i" }} {% if not s.concluido_em %}em andamento{% elif s.ok %}ok — {{ s.mensagem|truncatechars:320 }}{% else %}erro — {{ s.mensagem|truncatechars:160 }}{% endif %}; {% endif %}{% empty %}nenhuma{% endfor %}
         {% if not sincronizacoes.search_console and not sincronizacoes.ga4 and not sincronizacoes.inspecao %}nenhuma ainda.{% endif %}</p>
         <p class="small text-muted mb-0">Rotina diária: <code>python manage.py sincronizar_google</code>. Sitemaps de cada portal: <code>/sitemap.xml</code> e <code>/news-sitemap.xml</code>.</p>
     </section>
