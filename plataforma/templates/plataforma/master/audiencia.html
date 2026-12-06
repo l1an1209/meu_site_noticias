@@ -78,9 +78,9 @@
     <section class="ds-card mx-panel dash-col-6">
         <div class="mx-panel__head"><div><h2>Como os leitores leem</h2><p>Tempo ativo e fim do texto, medidos nas notícias</p></div></div>
         {% if analise.comportamento.medidas %}
-        <div class="mx-bar-row"><span>Tempo médio de leitura</span><span></span><b>{{ analise.comportamento.tempo_medio }}s</b></div>
-        <div class="mx-bar-row"><span>Ficaram 30s ou mais</span><span class="meter"><i style="width:{{ analise.comportamento.pct_engajadas }}%"></i></span><b>{{ analise.comportamento.pct_engajadas }}%</b></div>
-        <div class="mx-bar-row"><span>Chegaram ao fim do texto</span><span class="meter"><i style="width:{{ analise.comportamento.pct_fim }}%"></i></span><b>{{ analise.comportamento.pct_fim }}%</b></div>
+        <div class="mx-bar-row"><span>Tempo médio</span><span></span><b>{{ analise.comportamento.tempo_medio }}s</b></div>
+        <div class="mx-bar-row"><span>Ficaram 30s+</span><span class="meter"><i style="width:{{ analise.comportamento.pct_engajadas }}%"></i></span><b>{{ analise.comportamento.pct_engajadas }}%</b></div>
+        <div class="mx-bar-row"><span>Leram até o fim</span><span class="meter"><i style="width:{{ analise.comportamento.pct_fim }}%"></i></span><b>{{ analise.comportamento.pct_fim }}%</b></div>
         <p class="text-muted small mb-0">Base: {{ analise.comportamento.medidas|milhar }} leituras medidas{% if analise.comportamento.cobertura %} ({{ analise.comportamento.cobertura }}% das leituras de notícia){% endif %}. Só entra quem passou de 3 segundos na página.</p>
         {% else %}
         <p class="text-muted mb-0">A medição começou agora: os números aparecem conforme os leitores terminam de ler.</p>
