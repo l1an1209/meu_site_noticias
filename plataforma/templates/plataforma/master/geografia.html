@@ -1,0 +1,137 @@
+{% extends "plataforma/app/base.html" %}
+{% load master_ui %}
+{% block title %}Geografia{% endblock %}
+{% block heading %}Inteligência Geográfica{% endblock %}
+{% block subheading %}Onde publicar, onde se lê e o que se busca, por estado, região e município{% endblock %}
+{% block content %}
+<style>
+.geo-mapa{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:62px;gap:6px;max-width:640px}
+.geo-tile{--h:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;text-decoration:none;
+  background:color-mix(in srgb,#0f766e calc(var(--h) * 1%),#e8f1ef);color:#12312d;border:1px solid rgba(15,118,110,.18);line-height:1.15}
+.geo-tile b{font-size:.95rem}.geo-tile span{font-size:.72rem;opacity:.85}
+.geo-tile.is-hot{color:#fff}.geo-tile.is-vazio{background:#f3f4f6;color:#9ca3af;border-style:dashed}
+.geo-tile.is-ativo{outline:2px solid #0f172a}
+.geo-nivel{display:inline-block;min-width:1.4em;text-align:center;font-weight:700}
+.geo-tabela{width:100%;font-size:.88rem;border-collapse:collapse}
+.geo-tabela th{font-weight:600;color:#64748b;text-align:right;padding:.35rem .5rem;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+.geo-tabela td{text-align:right;padding:.35rem .5rem;border-bottom:1px solid #f1f5f9}
+.geo-tabela th:first-child,.geo-tabela td:first-child{text-align:left}
+.geo-scroll{overflow-x:auto}
+</style>
+
+<header class="mx-head">
+    <div>
+        <p class="mx-eyebrow"><i data-lucide="map"></i> Inteligência</p>
+        <h1>Inteligência Geográfica</h1>
+        <p>Cruza o que publicamos, o que é lido, o que se busca no Google e de onde vêm os leitores. Cada recomendação mostra o número que a sustenta.</p>
+    </div>
+    <div class="mx-head__actions">
+        <nav class="ui-segment" aria-label="Período">
+            <a href="?dias=7&metrica={{ metrica }}" class="{% if dias == 7 %}is-active{% endif %}">7 dias</a>
+            <a href="?dias=30&metrica={{ metrica }}" class="{% if dias == 30 %}is-active{% endif %}">30 dias</a>
+            <a href="?dias=90&metrica={{ metrica }}" class="{% if dias == 90 %}is-active{% endif %}">90 dias</a>
+        </nav>
+    </div>
+</header>
+<p class="mx-note"><i data-lucide="info"></i> Lugar de cada matéria: classificador do IBGE (5.570 municípios), sem IA; na dúvida vale o estado do portal e a matéria aparece em "sem lugar identificado". "Leituras por matéria" = leituras no período das matérias novas ÷ quantidade delas. Desde {{ inicio|date:"d/m/Y" }}. Atualizado {{ gerado_em|date:"H:i" }} (<a href="?dias={{ dias }}&metrica={{ metrica }}&atualizar=1">recalcular</a>).</p>
+
+<section class="mx-kpis mx-kpis--hero" aria-label="Totais">
+    <div class="mx-kpi mx-kpi--hero"><span class="mx-kpi__label"><i data-lucide="newspaper"></i> Matérias novas</span><strong class="mx-kpi__value">{{ totais.materias|milhar }}</strong><span class="mx-kpi__meta">{{ totais.ufs_com_materia }} de 27 estados com matéria</span></div>
+    <div class="mx-kpi"><span class="mx-kpi__label"><i data-lucide="eye"></i> Leituras</span><strong class="mx-kpi__value">{{ totais.leituras|milhar }}</strong><span class="mx-kpi__meta">{% if totais.media_rendimento %}{{ totais.media_rendimento }} por matéria nova{% else %}sem matérias novas{% endif %}</span></div>
+    <div class="mx-kpi"><span class="mx-kpi__label"><i data-lucide="map-pin"></i> Municípios</span><strong class="mx-kpi__value">{{ totais.cidades_cobertas|milhar }}</strong><span class="mx-kpi__meta">com matéria sobre eles</span></div>
+    <div class="mx-kpi"><span class="mx-kpi__label"><i data-lucide="search"></i> Google</span><strong class="mx-kpi__value">{% if totais.impressoes is None %}—{% else %}{{ totais.impressoes|milhar }}{% endif %}</strong><span class="mx-kpi__meta">{% if tem_origem %}{{ totais.leitores|milhar }} leitores localizados (GA4){% else %}impressões; origem dos leitores ainda não sincronizada{% endif %}</span></div>
+</section>
+
+<div class="dash-grid">
+    <section class="ds-card mx-panel dash-col-12">
+        <div class="mx-panel__head"><div><h2>Oportunidades geográficas</h2><p>Calculadas só com dados reais; onde a base é pequena, o painel não recomenda</p></div></div>
+        <ul class="mx-rank">
+        {% for o in oportunidades %}
+            <li class="mx-rank--text"><span class="mx-rank__pos">{% if o.nivel == 'alerta' %}!{% elif o.nivel == 'atencao' %}•{% elif o.nivel == 'ok' %}✓{% else %}i{% endif %}</span><span class="mx-rank__name">{{ o.texto }}{% if o.uf %} <a href="?dias={{ dias }}&metrica={{ metrica }}&uf={{ o.uf }}#detalhe" class="small">ver {{ o.uf }}</a>{% endif %}</span></li>
+        {% empty %}
+            <li class="text-muted">Nada a destacar neste período.</li>
+        {% endfor %}
+        </ul>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head"><div><h2>Mapa de blocos</h2><p>{{ metrica_nome }} por estado — clique para detalhar</p></div></div>
+        <nav class="ui-segment mb-3" aria-label="Métrica do mapa">
+            {% for chave, nome in metricas.items %}<a href="?dias={{ dias }}&metrica={{ chave }}{% if uf_foco %}&uf={{ uf_foco }}{% endif %}" class="{% if metrica == chave %}is-active{% endif %}">{{ nome }}</a>{% endfor %}
+        </nav>
+        <div class="geo-mapa" role="list">
+        {% for l in ufs %}{% if l.grade %}
+            <a role="listitem" class="geo-tile{% if l.calor > 55 %} is-hot{% endif %}{% if not l.valor %} is-vazio{% endif %}{% if uf_foco == l.uf %} is-ativo{% endif %}" style="--h:{{ l.calor }};grid-column:{{ l.grade.0 }};grid-row:{{ l.grade.1|add:1 }}" href="?dias={{ dias }}&metrica={{ metrica }}&uf={{ l.uf }}#detalhe" title="{{ l.estado }}: {{ l.valor|default_if_none:'sem dados' }}"><b>{{ l.uf }}</b><span>{% if l.valor is None %}—{% else %}{{ l.valor }}{% endif %}</span></a>
+        {% endif %}{% endfor %}
+        </div>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head"><div><h2>Regiões</h2><p>Soma dos estados de cada região</p></div></div>
+        <div class="geo-scroll"><table class="geo-tabela">
+            <tr><th>Região</th><th>Matérias</th><th>Leituras</th><th>Por matéria</th><th>Google</th></tr>
+            {% for r in regioes %}<tr><td>{{ r.regiao }}</td><td>{{ r.materias }}</td><td>{{ r.leituras|milhar }}</td><td>{% if r.por_materia is None %}—{% else %}{{ r.por_materia }}{% endif %}</td><td>{% if tem_busca %}{{ r.busca|milhar }}{% else %}—{% endif %}</td></tr>{% endfor %}
+        </table></div>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-12">
+        <div class="mx-panel__head"><div><h2>Por estado</h2><p>Oferta, interesse, busca e leitura aprofundada</p></div></div>
+        <div class="geo-scroll"><table class="geo-tabela">
+            <tr><th>Estado</th><th>Matérias</th><th>Leituras</th><th>Por matéria</th><th>Tempo médio</th><th>Até o fim</th><th>Impr. Google</th><th>Cliques</th><th>Leitores GA4</th></tr>
+            {% for l in ufs %}<tr><td><a href="?dias={{ dias }}&metrica={{ metrica }}&uf={{ l.uf }}#detalhe">{{ l.estado }}</a> <span class="mx-uf">{{ l.uf }}</span>{% if not l.portal %} <small class="text-muted">sem portal</small>{% endif %}</td><td>{{ l.materias }}</td><td>{{ l.leituras|milhar }}</td><td>{% if l.por_materia is None %}—{% else %}{{ l.por_materia }}{% endif %}</td><td>{% if l.tempo_medio is None %}—{% else %}{{ l.tempo_medio }}s{% endif %}</td><td>{% if l.pct_fim is None %}—{% else %}{{ l.pct_fim }}%{% endif %}</td><td>{% if tem_busca %}{{ l.busca|milhar }}{% else %}—{% endif %}</td><td>{% if tem_busca %}{{ l.cliques|milhar }}{% else %}—{% endif %}</td><td>{% if tem_origem %}{{ l.leitores|milhar }}{% else %}—{% endif %}</td></tr>{% endfor %}
+        </table></div>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head"><div><h2>Municípios em destaque</h2><p>Matérias, leituras, busca e leitores por cidade identificada</p></div></div>
+        <div class="geo-scroll"><table class="geo-tabela">
+            <tr><th>Município</th><th>Matérias</th><th>Leituras</th><th>Google</th><th>Leitores</th></tr>
+            {% for c in cidades %}<tr><td>{{ c.cidade }} <span class="mx-uf">{{ c.uf }}</span></td><td>{{ c.materias }}</td><td>{{ c.leituras }}</td><td>{% if tem_busca %}{{ c.busca }}{% else %}—{% endif %}</td><td>{% if tem_origem %}{{ c.leitores }}{% else %}—{% endif %}</td></tr>
+            {% empty %}<tr><td colspan="5" class="text-muted">Nenhuma matéria com município identificado neste período.</td></tr>{% endfor %}
+        </table></div>
+    </section>
+
+    <section class="ds-card mx-panel dash-col-6">
+        <div class="mx-panel__head"><div><h2>Demanda sem cobertura</h2><p>Cidades com busca ou leitores, mas sem matéria no período</p></div></div>
+        {% for c in cidades_sem_cobertura %}
+        <div class="mx-bar-row mx-bar-row--wide"><span>{{ c.cidade }} <span class="mx-uf">{{ c.uf }}</span></span><span>{% if tem_busca %}{{ c.busca }} impr.{% endif %}{% if tem_origem %} · {{ c.leitores }} leitores{% endif %}</span><b>pauta</b></div>
+        {% empty %}
+        <p class="text-muted mb-0">{% if tem_busca or tem_origem %}Nenhuma cidade com demanda e sem matéria.{% else %}Aparece quando o Google estiver sincronizado (Intelligence · SEO → Sincronizar).{% endif %}</p>
+        {% endfor %}
+    </section>
+
+    <section class="ds-card mx-panel dash-col-12">
+        <div class="mx-panel__head"><div><h2>Qualidade geográfica</h2><p>{{ qualidade.pct_por_texto|default_if_none:0 }}% das {{ qualidade.total }} matérias novas tiveram o lugar confirmado pelo texto</p></div></div>
+        {% if qualidade.n_sem_lugar %}<p class="mb-1"><strong>{{ qualidade.n_sem_lugar }}</strong> sem lugar identificado com segurança (valem o estado do portal):</p>
+        <ul class="small">{% for m in qualidade.sem_lugar %}<li>{{ m.titulo }} <span class="text-muted">· {{ m.portal }}</span></li>{% endfor %}</ul>{% endif %}
+        {% if qualidade.n_fora %}<p class="mb-1"><strong>{{ qualidade.n_fora }}</strong> parecem tratar de outro estado que o do portal:</p>
+        <ul class="small">{% for m in qualidade.fora_do_estado %}<li>{{ m.titulo }} <span class="text-muted">· {{ m.portal }} → {{ m.uf }}</span></li>{% endfor %}</ul>{% endif %}
+        {% if not qualidade.n_sem_lugar and not qualidade.n_fora %}<p class="text-muted mb-0">Nenhum problema de localização nas matérias novas.</p>{% endif %}
+    </section>
+
+    {% if detalhe %}
+    <section class="ds-card mx-panel dash-col-12" id="detalhe">
+        <div class="mx-panel__head"><div><h2>{{ detalhe.linha.estado }} ({{ detalhe.linha.uf }})</h2><p>{{ detalhe.linha.regiao }} · {{ detalhe.linha.materias }} matérias novas, {{ detalhe.linha.leituras|milhar }} leituras{% if detalhe.linha.portal %} · portal: {{ detalhe.linha.portal.nome }}{% endif %}</p></div><a class="mx-filters__clear" href="?dias={{ dias }}&metrica={{ metrica }}">Fechar</a></div>
+        <div class="dash-grid">
+            <div class="dash-col-6">
+                <h3 class="h6">Editorias que mais rendem</h3>
+                <div class="geo-scroll"><table class="geo-tabela"><tr><th>Editoria</th><th>Matérias</th><th>Leituras</th><th>Por matéria</th></tr>
+                {% for c in detalhe.categorias %}<tr><td>{{ c.categoria }}</td><td>{{ c.materias }}</td><td>{{ c.leituras }}</td><td>{% if c.por_materia is None %}—{% else %}{{ c.por_materia }}{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted">Sem dados.</td></tr>{% endfor %}</table></div>
+            </div>
+            <div class="dash-col-6">
+                <h3 class="h6">Municípios de {{ detalhe.linha.uf }}</h3>
+                <div class="geo-scroll"><table class="geo-tabela"><tr><th>Município</th><th>Matérias</th><th>Leituras</th><th>Google</th><th>Leitores</th></tr>
+                {% for c in detalhe.cidades %}<tr><td>{{ c.cidade }}</td><td>{{ c.materias }}</td><td>{{ c.leituras }}</td><td>{% if tem_busca %}{{ c.busca }}{% else %}—{% endif %}</td><td>{% if tem_origem %}{{ c.leitores }}{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="text-muted">Nenhum município identificado.</td></tr>{% endfor %}</table></div>
+            </div>
+            {% if detalhe.origem %}
+            <div class="dash-col-12">
+                <h3 class="h6">De onde leem o portal de {{ detalhe.linha.uf }}</h3>
+                <p class="mb-1">{{ detalhe.origem.total }} leitores localizados; <strong>{{ detalhe.origem.pct_fora }}%</strong> fora do estado.</p>
+                <p class="small text-muted mb-0">{% for o in detalhe.origem.ufs %}{{ o.uf }} {{ o.leitores }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
