@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     {% if seo_adsense_conta %}<meta name="google-adsense-account" content="{{ seo_adsense_conta }}">{% endif %}
     <title>PortalUP — Plataforma profissional para portais de notícias</title>
-    <meta name="description" content="Plataforma profissional para portais de notícias: marca própria, layout jornalístico, painel editorial, SEO e gestão de equipe. Planos a partir de R$ {% with p=vitrine.itens.0 %}{{ p.reais }},{{ p.centavos }}{% endwith %} por mês.">
+    <meta name="description" content="Plataforma profissional para portais de notícias: marca própria, layout jornalístico, painel editorial, SEO e gestão de equipe. {% with p=vitrine.itens.0 %}{% if p.gratuito %}Comece com o plano gratuito.{% else %}Planos a partir de R$ {{ p.reais }},{{ p.centavos }} por mês.{% endif %}{% endwith %}">
     <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}/">
     <meta name="theme-color" content="#0e1a2e">
     <meta property="og:type" content="website">
@@ -65,7 +65,7 @@
                     {% endif %}
                 </div>
                 <ul class="ed-capa__fatos">
-                    {% with p=vitrine.itens.0 %}{% if p %}<li><i data-lucide="check"></i> A partir de <strong>R$ {{ p.reais }},{{ p.centavos }}/mês</strong></li>{% endif %}{% endwith %}
+                    {% with p=vitrine.itens.0 %}{% if p.gratuito %}<li><i data-lucide="check"></i> <strong>Plano gratuito</strong>, sem cartão</li>{% elif p %}<li><i data-lucide="check"></i> A partir de <strong>R$ {{ p.reais }},{{ p.centavos }}/mês</strong></li>{% endif %}{% endwith %}
                     <li><i data-lucide="check"></i> Sem fidelidade</li>
                     <li><i data-lucide="check"></i> Marca personalizada</li>
                     <li><i data-lucide="check"></i> SEO pronto para o Google</li>
