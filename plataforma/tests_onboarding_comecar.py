@@ -176,7 +176,7 @@ class AppComecarOnboardingTests(TestCase):
         self.assertEqual(self.portal.nome, 'Jornal de Campinas')
         self.assertEqual(self.portal.slug, 'jornal-campinas')
         self.assertTrue(self.portal.setup_concluido)
-        self.assertEqual(resp['Location'], 'http://jornal-campinas.test/app/')
+        self.assertTrue(resp['Location'].startswith('http://jornal-campinas.test/app/entrada/?t='), resp['Location'])
 
     def test_apos_confirmacao_nao_reconfigura(self):
         self._login_admin()
@@ -255,10 +255,7 @@ class AppComecarOnboardingTests(TestCase):
                 'nome': 'Jornal de Campinas',
                 'slug': 'jornal-campinas',
             })
-            self.assertEqual(
-                resp_post['Location'],
-                'http://jornal-campinas.portalnoticias.com.br/app/',
-            )
+            self.assertTrue(resp_post['Location'].startswith('http://jornal-campinas.portalnoticias.com.br/app/entrada/?t='), resp_post['Location'])
 
     def test_integrity_error_slug_nao_gera_500(self):
         self._login_admin()

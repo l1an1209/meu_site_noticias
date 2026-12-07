@@ -161,13 +161,22 @@ class CadastroForm(UserCreationForm):
 
 
 class LoginForm(AuthenticationForm):
+    def clean_username(self):
+        valor = (self.cleaned_data.get('username') or '').strip()
+        if '@' in valor and not User.objects.filter(username=valor).exists():
+            # Só troca quando o e-mail pertence a uma única conta.
+            nomes = list(User.objects.filter(email__iexact=valor).values_list('username', flat=True)[:2])
+            if len(nomes) == 1:
+                return nomes[0]
+        return valor
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # O login é pelo nome de usuário (não há backend por e-mail): o texto não promete e-mail.
-        self.fields['username'].label = 'Nome de usuário'
+        # Aceita e-mail ou nome de usuário (ver clean_username).
+        self.fields['username'].label = 'E-mail ou nome de usuário'
         self.fields['username'].widget.attrs.update({
             'class': 'form-control form-control-lg',
-            'placeholder': 'Seu nome de usuário',
+            'placeholder': 'Seu e-mail ou usuário',
             'autocomplete': 'username',
             'autocapitalize': 'none',
             'spellcheck': 'false',

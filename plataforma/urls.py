@@ -14,9 +14,12 @@ from plataforma.views_ajuda import (
     AppAjudaConversaView, AppAjudaListView, AppAjudaPollView,
 )
 
+from plataforma.views_entrada import AppEntradaView
+
 urlpatterns = [
     path('', AppHomeView.as_view(), name='app_home'),
     path('comecar/', AppComecarView.as_view(), name='app_comecar'),
+    path('entrada/', AppEntradaView.as_view(), name='app_entrada'),
     path('ativar/', AppAtivarView.as_view(), name='app_ativar'),
     path('noticias/', AppNoticiaListView.as_view(), name='app_noticias'),
     path('noticias/nova/', AppNoticiaCreateView.as_view(), name='app_noticia_nova'),

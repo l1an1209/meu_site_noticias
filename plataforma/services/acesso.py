@@ -127,6 +127,8 @@ def enviar_boas_vindas_gratuito(usuario, portal, request=None, cliente=None):
         f'para configurar o portal.\n\n'
         f'Acessar o PortalUP:\n'
         f'{entrar}\n\n'
+        f'Seu login: {usuario.email}\n'
+        f'Senha: a que você criou no cadastro.\n\n'
         f'Se você não fez este cadastro, ignore este e-mail.\n\n'
         f'Equipe PortalUP\n'
     )

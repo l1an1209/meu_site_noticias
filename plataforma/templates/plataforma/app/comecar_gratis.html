@@ -51,7 +51,7 @@
         {% if form.plano.errors %}<div class="comecar__erro">{{ form.plano.errors }}</div>{% endif %}
 
         {% if request.user.is_authenticated %}
-        <p class="comecar__conta">Conta: {{ request.user.email }}</p>
+        <p class="comecar__conta">Você está conectado como <strong>{{ request.user.email|default:request.user.username }}</strong>. O portal será vinculado a esta conta. <a href="{% url 'sair' %}">Sair para cadastrar outro e-mail</a></p>
         <input type="hidden" name="nome_pessoa" value="{{ form.nome_pessoa.value|default:request.user.get_full_name|default:request.user.username }}">
         <input type="hidden" name="email" value="{{ request.user.email }}">
         {% else %}

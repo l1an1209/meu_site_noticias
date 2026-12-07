@@ -177,10 +177,7 @@ class FluxoSaasIntegradoAuditoriaTests(MockResendMixin, TestCase):
         self.assertTrue(portal.setup_concluido)
         self.assertEqual(portal.host_previsto, 'noticias-campinas.portalnoticias.com.br')
         self.assertNotEqual(ok['Location'], f'https://{slug_provisorio}.portalnoticias.com.br/app/')
-        self.assertEqual(
-            ok['Location'],
-            'http://noticias-campinas.portalnoticias.com.br/app/',
-        )
+        self.assertTrue(ok['Location'].startswith('http://noticias-campinas.portalnoticias.com.br/app/entrada/?t='), ok['Location'])
 
         self.client.defaults.update(self._host('noticias-campinas'))
         resp_painel = self.client.get(reverse('app_home'))

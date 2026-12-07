@@ -16,6 +16,7 @@ from django.views.generic import (
 from noticias.models import Anuncio, Categoria, Contribuicao, Noticia, NoticiaImagem
 from noticias.utils import limpar_cache_portal
 from noticias.utils_noticia import criar_noticia_de_contribuicao
+from plataforma.services.entrada import url_com_entrada
 from plataforma.forms import (
     AnuncioForm, AparenciaForm, CategoriaForm, ConfigForm, EquipeForm,
     CadastroPortalForm, NoticiaForm, PortalOnboardingForm, SeoForm,
@@ -1044,7 +1045,8 @@ class AppComecarView(AppAccessMixin, FormView):
         if not request.user.is_authenticated:
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         messages.success(request, 'Portal criado. Você já pode publicar.')
-        return redirect(_url_app_no_novo_host(request, resultado['portal']))
+        destino = _url_app_no_novo_host(request, resultado['portal'])
+        return redirect(url_com_entrada(destino, user, resultado['portal']))
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -1120,4 +1122,7 @@ class AppComecarView(AppAccessMixin, FormView):
             self.request,
             'Portal configurado. Este endereço não poderá ser alterado.',
         )
-        return redirect(_url_app_no_novo_host(self.request, portal))
+        destino = _url_app_no_novo_host(self.request, portal)
+        if self.request.get_host().split(':')[0] != destino.split('/')[2].split(':')[0]:
+            destino = url_com_entrada(destino, self.request.user, portal)
+        return redirect(destino)
