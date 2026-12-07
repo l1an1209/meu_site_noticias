@@ -65,7 +65,7 @@ def enviar_acesso(usuario, portal, request=None, tipo=EmailLog.TIPO_ONBOARDING, 
         assunto = 'Seu acesso à plataforma foi criado'
         corpo = (
             f'Olá, {usuario.get_short_name() or usuario.username}.\n\n'
-            f'Pagamento confirmado!\n\n'
+            f'Confirmamos o seu pagamento.\n\n'
             f'Seu acesso à plataforma foi criado.\n\n'
             f'Antes de acessar o painel, você precisa concluir a configuração '
             f'inicial do seu portal.\n\n'
@@ -80,7 +80,8 @@ def enviar_acesso(usuario, portal, request=None, tipo=EmailLog.TIPO_ONBOARDING, 
             f'Usuário: {usuario.username}\n\n'
             f'Defina sua senha neste link (válido por cerca de uma hora):\n'
             f'{link}\n\n'
-            f'Não compartilhe este link. Se você não esperava este e-mail, ignore-o.\n'
+            f'Não compartilhe este link. Se você não esperava este e-mail, ignore-o.\n\n'
+            f'Equipe PortalUP\n'
         )
     else:
         nome_portal = portal.nome if portal else 'seu portal'
@@ -89,7 +90,7 @@ def enviar_acesso(usuario, portal, request=None, tipo=EmailLog.TIPO_ONBOARDING, 
         assunto = f'Acesso ao {nome_portal}'
         corpo = (
             f'Olá, {usuario.get_short_name() or usuario.username}.\n\n'
-            f'Seu portal foi criado com sucesso.\n\n'
+            f'O seu portal foi criado e está disponível.\n\n'
             f'Acessar meu site\n'
             f'{site}\n\n'
             f'Administrar meu portal\n'
@@ -126,7 +127,8 @@ def enviar_boas_vindas_gratuito(usuario, portal, request=None, cliente=None):
         f'para configurar o portal.\n\n'
         f'Acessar o PortalUP:\n'
         f'{entrar}\n\n'
-        f'Se você não fez este cadastro, ignore este e-mail.\n'
+        f'Se você não fez este cadastro, ignore este e-mail.\n\n'
+        f'Equipe PortalUP\n'
     )
     return enviar_email(
         usuario.email,

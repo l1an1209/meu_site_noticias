@@ -4,22 +4,22 @@
 {% block content %}
 <div class="ds-card p-4 p-md-5 ativar-card">
     {% if pronto %}
-    <h1>Portal pronto!</h1>
+    <h1>Portal configurado</h1>
     <p class="ativar-card__lead">Você configurou seu portal, publicou sua primeira notícia e já compartilhou seu conteúdo.</p>
     <div class="ativar-card__acoes">
         <a class="btn btn-contribuir" href="{% url 'app_home' %}">Ir para meu painel</a>
     </div>
     {% elif primeiro_etapa == 'compartilhar' or request.GET.mostrar == 'ver' and primeiro_etapa == 'compartilhar' %}
     {% if request.GET.mostrar == 'ver' %}
-    <h1>Seu portal está no ar!</h1>
+    <h1>Seu portal está no ar</h1>
     <p class="ativar-card__lead">A notícia <strong>{{ noticia.titulo }}</strong> já pode ser vista.</p>
     <div class="ativar-card__acoes">
         <a class="btn btn-contribuir" href="{{ link_noticia }}" target="_blank" rel="noopener">Ver notícia</a>
         <a class="btn btn-ds-ghost" href="{{ portal_publico }}" target="_blank" rel="noopener">Ver meu portal</a>
     </div>
     {% else %}
-    <h1>Agora compartilhe sua primeira notícia.</h1>
-    <p class="ativar-card__lead">Seu portal já está no ar. Compartilhe para começar a divulgar.</p>
+    <h1>Compartilhe a primeira notícia.</h1>
+    <p class="ativar-card__lead">Seu portal já está no ar. Compartilhe para iniciar a divulgação.</p>
     <p class="ativar-card__url">{{ link_noticia }}</p>
     <div class="ativar-card__acoes">
         <button type="button" class="btn btn-contribuir" id="btnShare" data-titulo="{{ noticia.titulo }}" data-texto="Confira esta notícia no {{ site_name }}." data-url="{{ link_noticia }}">Compartilhar</button>
@@ -33,13 +33,13 @@
     </form>
     {% endif %}
     {% else %}
-    <h1>Sua primeira notícia foi publicada!</h1>
-    <p class="ativar-card__lead"><strong>{{ noticia.titulo }}</strong> já está no ar. Abra o portal para ver como ficou.</p>
+    <h1>Primeira notícia publicada</h1>
+    <p class="ativar-card__lead"><strong>{{ noticia.titulo }}</strong> já está no ar. Abra o portal para conferir a publicação.</p>
     <div class="ativar-card__acoes">
         <a class="btn btn-contribuir" href="{{ link_noticia }}" target="_blank" rel="noopener">Ver notícia</a>
         <a class="btn btn-ds-ghost" href="{{ portal_publico }}" target="_blank" rel="noopener">Ver meu portal</a>
     </div>
-    <form method="post" class="ativar-card__acoes">{% csrf_token %}<button class="btn btn-contribuir" name="acao" value="viu" type="submit">Já vi meu portal</button></form>
+    <form method="post" class="ativar-card__acoes">{% csrf_token %}<button class="btn btn-contribuir" name="acao" value="viu" type="submit">Já conferi o portal</button></form>
     {% endif %}
 </div>
 {% endblock %}

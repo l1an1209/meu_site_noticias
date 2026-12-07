@@ -122,7 +122,7 @@ class AuthUITests(TestCase):
         Noticia.all_objects.create(portal=self.portal, titulo='Exclusiva do Portal Auth', conteudo='x', publicada=True, exclusivo_assinantes=True)
         Noticia.all_objects.create(portal=outro, titulo='Manchete de outro portal', conteudo='x', publicada=True)
         html = self.client.get(reverse('entrar'), **self.host).content.decode()
-        self.assertIn('A redação do Portal Auth começa aqui.', html)
+        self.assertIn('Acesso à redação do Portal Auth.', html)
         self.assertIn('Manchete do Portal Auth', html)
         self.assertNotIn('Exclusiva do Portal Auth', html)
         self.assertNotIn('Manchete de outro portal', html)
@@ -131,5 +131,5 @@ class AuthUITests(TestCase):
         from noticias.models import Noticia
         Noticia.all_objects.create(portal=self.portal, titulo='Noticia de cliente', conteudo='x', publicada=True)
         html = self.client.get(reverse('entrar'), HTTP_HOST='localhost').content.decode()
-        self.assertIn('A sua redação está a um login de distância.', html)
+        self.assertIn('Acesso seguro ao ambiente da sua redação.', html)
         self.assertNotIn('Noticia de cliente', html)

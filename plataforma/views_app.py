@@ -224,7 +224,7 @@ class AppAtivarView(AppAccessMixin, View):
             log_audit(request, COMPARTILHOU, objeto='Portal', objeto_id=request.portal.pk)
             if request.POST.get('canal') == 'copiar':
                 messages.success(request, 'Link copiado!')
-            messages.success(request, 'Portal pronto!')
+            messages.success(request, 'Configuração do portal concluída.')
             return redirect(reverse('app_ativar') + '?pronto=1')
         return redirect('app_ativar')
 

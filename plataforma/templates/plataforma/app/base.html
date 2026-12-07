@@ -65,7 +65,7 @@
                             <a class="app-notif__item {% if item.nivel == 'falha' %}is-falha{% else %}is-alerta{% endif %}" href="{{ item.url|default:'#' }}"><i data-lucide="{% if item.nivel == 'falha' %}circle-alert{% else %}triangle-alert{% endif %}"></i><span>{{ item.texto }}</span></a>
                             {% endfor %}
                             {% if not total_alertas and not atendimento_nao_lidas %}
-                            <div class="app-notif__empty"><i data-lucide="circle-check" class="d-block mx-auto mb-2 text-success"></i>Tudo em ordem por aqui.</div>
+                            <div class="app-notif__empty"><i data-lucide="circle-check" class="d-block mx-auto mb-2 text-success"></i>Nenhuma pendência no momento.</div>
                             {% endif %}
                         </div>
                     </div>

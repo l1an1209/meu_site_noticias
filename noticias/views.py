@@ -375,7 +375,7 @@ class AprovarEnvioView(PortalRoleRequiredMixin, View):
         contrib.status = 'aprovado'
         contrib.save(update_fields=['status'])
         limpar_cache_portal(request.portal)
-        messages.success(request, f'"{contrib.titulo}" publicado no portal!')
+        messages.success(request, f'"{contrib.titulo}" publicado no portal.')
         return redirect('painel')
 
 

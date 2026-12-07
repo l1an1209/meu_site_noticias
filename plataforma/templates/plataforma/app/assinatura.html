@@ -63,7 +63,7 @@
 {% if vitrine %}
 <section class="plan-compare" id="planos">
     <div class="plan-compare__head">
-        <h2>{% if pode_upgrade %}Leve seu portal para o próximo nível{% else %}Compare os planos{% endif %}</h2>
+        <h2>{% if pode_upgrade %}Amplie a estrutura do seu portal{% else %}Compare os planos{% endif %}</h2>
         <p>{% if pode_upgrade %}Mais espaço, equipe maior e recursos profissionais. Você mantém todo o conteúdo ao mudar de plano.{% else %}Para mudar de plano, fale com o suporte pelo painel. O conteúdo do portal é mantido.{% endif %}</p>
     </div>
 
@@ -133,6 +133,6 @@
 <section class="plan-trust">
     <div><i data-lucide="shield-check"></i><span><strong>Pagamento seguro</strong>Cobrança processada pela Kiwify.</span></div>
     <div><i data-lucide="archive"></i><span><strong>Conteúdo preservado</strong>Mudar ou cancelar o plano não apaga suas notícias.</span></div>
-    <div><i data-lucide="life-buoy"></i><span><strong>Ajuda no painel</strong><a href="{% url 'app_ajuda' %}">Abra uma conversa</a> com o suporte quando precisar.</span></div>
+    <div><i data-lucide="life-buoy"></i><span><strong>Ajuda no painel</strong><a href="{% url 'app_ajuda' %}">Abra uma conversa</a> com o suporte sempre que necessário.</span></div>
 </section>
 {% endblock %}

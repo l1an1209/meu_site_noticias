@@ -69,7 +69,7 @@ class PrimeiroAcessoTests(TestCase):
         resp = self.client.get('/app/', **self._host(antigo))
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'Seu portal está no ar')
-        self.assertNotContains(resp, 'Comece por aqui')
+        self.assertNotContains(resp, 'Primeiros passos')
 
     def test_app_bloqueado_ate_concluir_e_url_do_proprio_portal(self):
         resp = self.client.get('/app/', **self._host())
@@ -106,7 +106,7 @@ class PrimeiroAcessoTests(TestCase):
         self.assertFalse(Noticia.all_objects.filter(portal=self.outro, titulo='Primeira do novo').exists())
 
         pagina = self.client.get(reverse('app_ativar'), **self._host())
-        self.assertContains(pagina, 'Sua primeira notícia foi publicada!')
+        self.assertContains(pagina, 'Primeira notícia publicada')
         link = url_noticia_publica(self.portal, noticia)
         self.assertIn(link, pagina.content.decode())
         self.assertIn('portal-novo.test', link)
@@ -125,7 +125,7 @@ class PrimeiroAcessoTests(TestCase):
         fim = self.client.post(reverse('app_ativar'), {'acao': 'compartilhar', 'canal': 'copiar'}, **self._host())
         self.assertIn('pronto=1', fim['Location'])
         pronto = self.client.get(fim['Location'], **self._host())
-        self.assertContains(pronto, 'Portal pronto!')
+        self.assertContains(pronto, 'Portal configurado')
         self.assertContains(pronto, 'Link copiado!')
         painel = self.client.get('/app/', **self._host())
         self.assertEqual(painel.status_code, 200)

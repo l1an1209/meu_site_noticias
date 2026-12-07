@@ -216,7 +216,7 @@ class MasterClienteReenviarView(MasterRequiredMixin, View):
             user, portal, request=request, tipo=EmailLog.TIPO_REENVIO, cliente=item,
         )
         if resultado.ok:
-            messages.success(request, '✅ Acesso reenviado com sucesso.')
+            messages.success(request, 'Acesso reenviado.')
         else:
             motivo = (resultado.erro or 'Falha no envio.').strip()
             messages.error(request, f'Não foi possível enviar o e-mail. {motivo}')

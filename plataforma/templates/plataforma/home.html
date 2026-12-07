@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     {% if seo_adsense_conta %}<meta name="google-adsense-account" content="{{ seo_adsense_conta }}">{% endif %}
-    <title>PortalUP — Portal de notícias profissional com a sua marca</title>
-    <meta name="description" content="Tenha um portal de notícias com cara de grande veículo: a sua marca, layout de jornal, painel de publicação, SEO e equipe. Planos a partir de R$ {% with p=vitrine.itens.0 %}{{ p.reais }},{{ p.centavos }}{% endwith %} por mês.">
+    <title>PortalUP — Plataforma profissional para portais de notícias</title>
+    <meta name="description" content="Plataforma profissional para portais de notícias: marca própria, layout jornalístico, painel editorial, SEO e gestão de equipe. Planos a partir de R$ {% with p=vitrine.itens.0 %}{{ p.reais }},{{ p.centavos }}{% endwith %} por mês.">
     <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}/">
     <meta name="theme-color" content="#0e1a2e">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="PortalUP">
-    <meta property="og:title" content="PortalUP — Portal de notícias profissional com a sua marca">
-    <meta property="og:description" content="Layout de jornal, painel de publicação e SEO prontos. Você cuida da notícia; o PortalUP cuida do resto.">
+    <meta property="og:title" content="PortalUP — Plataforma profissional para portais de notícias">
+    <meta property="og:description" content="Layout jornalístico, painel editorial e SEO técnico. Você conduz o jornalismo; o PortalUP sustenta a tecnologia.">
     <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}/">
     <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/landing/portal-regional.webp' %}">
     <meta property="og:locale" content="pt_BR">
@@ -54,8 +54,8 @@
         <div class="ed-capa__grade">
             <div class="ed-capa__texto">
                 <p class="ed-kicker">Plataforma de portais de notícias</p>
-                <h1 id="ed-capa-titulo" class="ed-capa__titulo">Seu portal de notícias com padrão de <em>grande jornal</em>.</h1>
-                <p class="ed-capa__linha-fina">Sua marca, painel de publicação e SEO técnico prontos para usar. Você cuida da notícia; a PortalUP cuida da tecnologia.</p>
+                <h1 id="ed-capa-titulo" class="ed-capa__titulo">Tecnologia profissional para o seu <em>portal de notícias</em>.</h1>
+                <p class="ed-capa__linha-fina">Plataforma completa, com marca própria, painel editorial e SEO técnico. Você conduz o jornalismo; o PortalUP sustenta a tecnologia.</p>
                 <div class="ed-capa__acoes">
                     <a class="up-btn up-btn--primary up-btn--lg" href="#planos" data-pup-event="click_subscribe">Conheça os planos <i data-lucide="arrow-right"></i></a>
                     {% if manchetes_rede %}
@@ -122,8 +122,8 @@
     <div class="up-wrap">
         <header class="ed-cabeca">
             <p class="ed-kicker">A rede</p>
-            <h2 id="ed-rede-titulo" class="ed-h2">Um padrão de jornal. A identidade de cada portal.</h2>
-            <p class="ed-cabeca__sub">Todo portal sai com a mesma estrutura dos grandes veículos — manchete, editorias, faixa ao vivo, mais lidas — e com a cara de quem publica.</p>
+            <h2 id="ed-rede-titulo" class="ed-h2">Um padrão editorial. A identidade de cada veículo.</h2>
+            <p class="ed-cabeca__sub">Todos os portais contam com a mesma estrutura jornalística — manchete, editorias, faixa ao vivo e mais lidas — aplicada à identidade de cada veículo.</p>
         </header>
         <div class="ed-rede">
             <figure class="ed-rede__item lp-reveal"><img src="{% static 'img/landing/rede-sp.webp' %}" width="960" height="560" loading="lazy" alt="Portal São Paulo: cabeçalho na cor do portal e manchetes do dia."><figcaption><strong>Portal São Paulo</strong> Rede Estadual PortalUP</figcaption></figure>
@@ -133,8 +133,8 @@
 
         <div class="ed-acabamentos">
             <div class="ed-acabamentos__texto">
-                <h3 class="ed-h3">{{ temas|length }} acabamentos, a mesma qualidade.</h3>
-                <p>O alinhamento, o menu, a leitura no celular e o SEO são iguais em todos. O acabamento muda o tom: {{ temas_livres|join:" e " }} vêm em todos os planos; {{ temas_premium|join:", " }} são premium{% if plano_temas_premium %}, a partir do {{ plano_temas_premium }}{% endif %}.</p>
+                <h3 class="ed-h3">{{ temas|length }} acabamentos, um único padrão de qualidade.</h3>
+                <p>O alinhamento, o menu, a leitura no celular e o SEO são iguais em todos. O acabamento define o estilo editorial: {{ temas_livres|join:" e " }} vêm em todos os planos; {{ temas_premium|join:", " }} são premium{% if plano_temas_premium %}, a partir do {{ plano_temas_premium }}{% endif %}.</p>
             </div>
             <div class="ed-acabamentos__grade">
                 <figure class="lp-reveal"><img src="{% static 'img/landing/portal-regional.webp' %}" width="1440" height="960" loading="lazy" alt="Acabamento Regional: barra na cor do portal e títulos sem serifa."><figcaption>Regional <span class="ed-selo">Todos os planos</span></figcaption></figure>
@@ -151,7 +151,7 @@
     <div class="up-wrap">
         <header class="ed-cabeca">
             <p class="ed-kicker">Por dentro da redação</p>
-            <h2 id="ed-produto-titulo" class="ed-h2">O leitor vê um jornal. Você trabalha num painel simples.</h2>
+            <h2 id="ed-produto-titulo" class="ed-h2">Para o leitor, um jornal. Para a redação, um painel objetivo.</h2>
         </header>
         <div class="ed-abas" data-lp-tabs>
             <div class="ed-abas__lista" role="tablist" aria-label="Telas do produto">
@@ -193,9 +193,9 @@
         <header class="ed-cabeca ed-cabeca--lado">
             <div>
                 <p class="ed-kicker">Recursos</p>
-                <h2 id="ed-recursos-titulo" class="ed-h2">Tudo o que faz um portal parecer grande.</h2>
+                <h2 id="ed-recursos-titulo" class="ed-h2">Recursos de uma operação editorial profissional.</h2>
             </div>
-            <p class="ed-cabeca__sub">A base vem em todos os planos. O restante você libera quando a redação crescer.</p>
+            <p class="ed-cabeca__sub">A estrutura essencial está em todos os planos. Os recursos avançados acompanham o crescimento da redação.</p>
         </header>
         <ol class="ed-indice">
             <li class="lp-reveal"><span class="ed-indice__n">01</span><div><h3>Faixa de manchetes ao vivo</h3><p>Últimas notícias passando abaixo do menu, com selo de urgente, pausa e atualização automática.</p><span class="ed-selo">Todos os planos</span></div></li>
@@ -213,13 +213,13 @@
 <section class="ed-secao ed-secao--tinta" id="para-quem" aria-labelledby="ed-quem-titulo">
     <div class="up-wrap">
         <header class="ed-cabeca">
-            <p class="ed-kicker ed-kicker--claro">Para quem informa</p>
-            <h2 id="ed-quem-titulo" class="ed-h2">Feito para quem vive de notícia.</h2>
+            <p class="ed-kicker ed-kicker--claro">Para quem é</p>
+            <h2 id="ed-quem-titulo" class="ed-h2">Soluções para quem produz informação.</h2>
         </header>
         <div class="ed-colunas">
             <article class="lp-reveal">
                 <h3>Jornalistas e criadores</h3>
-                <p>Seu nome em um portal próprio, com cara de veículo. Publique do celular, mostre seu trabalho e construa audiência fora das redes sociais.</p>
+                <p>Um veículo próprio, com o seu nome. Publique também pelo celular e construa audiência independente das redes sociais.</p>
                 <ul><li>Portal no ar sem programar</li><li>Publicação pelo celular</li><li>SEO para aparecer no Google</li></ul>
             </article>
             <article class="lp-reveal">
@@ -241,8 +241,8 @@
     <div class="up-wrap">
         <header class="ed-cabeca ed-cabeca--centro">
             <p class="ed-kicker">Planos</p>
-            <h2 id="up-planos-titulo" class="ed-h2">Escolha o plano da sua redação.</h2>
-            <p class="ed-cabeca__sub">Assinatura mensal, sem fidelidade. Preços, limites e recursos exatamente como o sistema aplica no seu portal.</p>
+            <h2 id="up-planos-titulo" class="ed-h2">Planos para cada estágio da sua redação.</h2>
+            <p class="ed-cabeca__sub">Assinatura mensal, sem fidelidade. Preços, limites e recursos apresentados com total transparência.</p>
         </header>
 
         <div class="up-plans{% if vitrine.itens|length == 4 %} up-plans--4{% endif %}">
@@ -370,17 +370,17 @@
         <header class="ed-cabeca">
             <p class="ed-kicker">Dúvidas</p>
             <h2 id="ed-faq-titulo" class="ed-h2">Perguntas frequentes</h2>
-            <p class="ed-cabeca__sub">Não encontrou a resposta? <a href="{% url 'pagina_contato' %}">Fale com a equipe</a>.</p>
+            <p class="ed-cabeca__sub">Precisa de mais informações? <a href="{% url 'pagina_contato' %}">Fale com a equipe</a>.</p>
         </header>
         <div class="ed-faq__lista">
-            <details open><summary>Preciso saber programar ou contratar hospedagem?</summary><p>Não. O PortalUP já inclui o site, o painel, a hospedagem e a segurança. Você administra tudo pelo navegador, no computador ou no celular.</p></details>
+            <details open><summary>É necessário saber programar ou contratar hospedagem?</summary><p>Não. O PortalUP já inclui o site, o painel, a hospedagem e a segurança. Você administra tudo pelo navegador, no computador ou no celular.</p></details>
             <details><summary>Como funciona o pagamento?</summary><p>Os planos são assinaturas mensais pagas pelo checkout da Kiwify. Com o pagamento aprovado, o portal é criado e o acesso chega no e-mail usado na compra.</p></details>
             <details><summary>Qual a diferença entre os planos?</summary><p>{% for item in vitrine.itens %}{% if not item.gratuito %}<strong>{{ item.plano.nome }}</strong>: {% if item.herda_de %}tudo do {{ item.herda_de.nome }}, mais {% endif %}{% for r in item.novos %}{{ r.nome|lower }}{% if not forloop.last %}, {% endif %}{% empty %}o portal completo com a sua marca{% endfor %}; {{ item.equipe_texto|lower }} e {{ item.limites.storage_mb|armazenamento }} de mídia.{% if not forloop.last %}<br>{% endif %}{% endif %}{% endfor %}<br>A tabela de comparação mostra cada recurso, plano a plano.</p></details>
             <details><summary>Posso mudar de plano depois?</summary><p>Sim. Mudar de plano não apaga notícias, fotos nem a equipe. Ao subir de plano, os recursos novos são liberados assim que o pagamento é confirmado.</p></details>
             <details><summary>E se eu atingir um limite do plano?</summary><p>Nada é apagado. O painel avisa e bloqueia só o que passa do limite: novas pessoas na equipe ou novos envios de mídia. Você pode liberar espaço ou mudar de plano.</p></details>
             <details><summary>Se eu cancelar, perco o conteúdo?</summary><p>Não. O conteúdo continua guardado. Os recursos do plano deixam de ficar disponíveis e um acabamento premium volta a um acabamento incluído em todos os planos.</p></details>
             {% if vitrine.minimos.dominio_proprio %}<details><summary>Posso usar o meu próprio domínio?</summary><p>Sim, a partir do {{ vitrine.minimos.dominio_proprio.nome }}. Nos demais planos, o portal fica em um endereço dentro da plataforma, como sua-cidade.portalnoticias.com.br.</p></details>{% endif %}
-            <details><summary>Posso ganhar dinheiro com publicidade no portal?</summary><p>{% if vitrine.minimos.publicidade_propria %}A partir do {{ vitrine.minimos.publicidade_propria.nome }}, você{% else %}Com o recurso de publicidade própria, você{% endif %} vende espaços para anunciantes e usa o seu AdSense. É uma possibilidade de negócio, não uma renda garantida.</p></details>
+            <details><summary>O portal permite receita com publicidade?</summary><p>{% if vitrine.minimos.publicidade_propria %}A partir do {{ vitrine.minimos.publicidade_propria.nome }}, você{% else %}Com o recurso de publicidade própria, você{% endif %} vende espaços para anunciantes e usa o seu AdSense. É uma possibilidade de negócio, não uma renda garantida.</p></details>
             {% if oferta_gratuita %}<details><summary>Existe plano gratuito?</summary><p>Sim. O {{ oferta_gratuita.nome }} cria o portal sem cartão, no endereço da plataforma; ele pode exibir publicidade do PortalUP e mostra o selo “Feito com PortalUP”.</p></details>{% endif %}
             <details><summary>Os dados de um portal ficam separados dos outros?</summary><p>Sim. Cada portal tem o seu conteúdo, a sua equipe e a sua audiência, isolados dos demais portais da plataforma.</p></details>
         </div>
@@ -392,16 +392,16 @@
     <div class="up-wrap ed-fecho__grade">
         <div>
             <p class="ed-kicker ed-kicker--claro">Quem somos</p>
-            <h2 id="ed-fecho-titulo" class="ed-fecho__titulo">Tecnologia de grande redação, ao alcance de quem informa.</h2>
-            <p class="ed-fecho__chamada">Seu portal pode estar no ar hoje.</p>
+            <h2 id="ed-fecho-titulo" class="ed-fecho__titulo">Estrutura tecnológica para veículos de comunicação.</h2>
+            <p class="ed-fecho__chamada">Coloque o seu veículo no ar com estrutura profissional.</p>
             <div class="ed-capa__acoes">
                 <a class="up-btn up-btn--primary up-btn--lg" href="#planos" data-pup-event="click_subscribe">Ver planos e preços <i data-lucide="arrow-right"></i></a>
                 <a class="ed-link-seta ed-link-seta--claro" href="{% url 'pagina_contato' %}">Falar com a equipe <i data-lucide="arrow-up-right"></i></a>
             </div>
         </div>
         <div class="ed-fecho__texto">
-            <p>O PortalUP é uma plataforma para criar e administrar portais de notícias. Nasceu para que jornalistas, veículos e empresas tenham um portal moderno, seguro e com a própria marca, sem precisar desenvolver o sistema do zero.</p>
-            <p>Cuidamos da infraestrutura, da segurança e da evolução do produto. Você cuida do que importa: a informação.</p>
+            <p>O PortalUP é uma plataforma para criar e administrar portais de notícias. Oferece a jornalistas, veículos e empresas um portal moderno, seguro e com marca própria, sem a necessidade de desenvolver um sistema.</p>
+            <p>Respondemos pela infraestrutura, pela segurança e pela evolução do produto, para que a sua equipe se dedique à informação.</p>
         </div>
     </div>
 </section>

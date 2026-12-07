@@ -44,7 +44,7 @@ class EmailOnboardingIncompletoTests(MockResendMixin, TestCase):
     def test_mensagem_configuracao_inicial(self):
         assunto, corpo = self._enviar()
         self.assertEqual(assunto, 'Seu acesso à plataforma foi criado')
-        self.assertIn('Pagamento confirmado', corpo)
+        self.assertIn('Confirmamos o seu pagamento', corpo)
         self.assertIn('configuração inicial', corpo.lower())
 
     def test_nao_expoe_slug_provisorio_como_url_principal(self):
@@ -99,7 +99,7 @@ class EmailPortalConfiguradoTests(MockResendMixin, TestCase):
         payload = self.resend_payloads[-1]
         self.assertEqual(payload['subject'], 'Acesso ao Jornal Completo')
         corpo = payload['text']
-        self.assertIn('Seu portal foi criado com sucesso.', corpo)
+        self.assertIn('O seu portal foi criado e está disponível.', corpo)
         self.assertIn('https://jornal-completo-mail.portalnoticias.com.br/', corpo)
         self.assertIn('https://jornal-completo-mail.portalnoticias.com.br/app/', corpo)
         self.assertIn('/senha/redefinir/', corpo)

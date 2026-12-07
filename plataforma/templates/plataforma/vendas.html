@@ -28,8 +28,8 @@
     <div class="lp-hero__bg" aria-hidden="true"></div>
     <div class="lp-wrap pl-hero__inner">
         <p class="lp-eyebrow"><span class="lp-eyebrow__dot" aria-hidden="true"></span> Planos e preços</p>
-        <h1 id="pl-titulo" class="lp-display">Tenha seu próprio portal profissional.</h1>
-        <p class="pl-hero__lead">{% if oferta_gratuita %}Comece grátis e mude de plano quando a redação crescer. {% endif %}Os preços, limites e recursos abaixo são exatamente o que cada plano libera no seu portal.</p>
+        <h1 id="pl-titulo" class="lp-display">Planos para o seu portal de notícias.</h1>
+        <p class="pl-hero__lead">{% if oferta_gratuita %}Comece grátis e mude de plano quando a redação crescer. {% endif %}Preços, limites e recursos correspondem ao que cada plano libera no portal.</p>
         <ul class="lp-hero__facts pl-hero__facts">
             {% if oferta_gratuita %}<li><i data-lucide="check"></i> Plano gratuito sem cartão</li>{% else %}<li><i data-lucide="check"></i> Assinatura mensal, sem fidelidade</li>{% endif %}
             <li><i data-lucide="check"></i> Pagamento mensal pela Kiwify</li>
@@ -193,7 +193,7 @@
     <div class="lp-wrap">
         <header class="lp-head lp-head--center">
             <p class="lp-kicker">Como contratar</p>
-            <h2 id="pl-como-titulo" class="lp-display lp-h2">Poucos passos, sem surpresa.</h2>
+            <h2 id="pl-como-titulo" class="lp-display lp-h2">Contratação simples e transparente.</h2>
         </header>
         <div class="pl-paths">
             {% if oferta_gratuita %}<article class="pl-path">
@@ -225,7 +225,7 @@
     <div class="lp-wrap lp-faq">
         <header class="lp-head">
             <p class="lp-kicker">Dúvidas</p>
-            <h2 id="pl-faq-titulo" class="lp-display lp-h2">Antes de escolher</h2>
+            <h2 id="pl-faq-titulo" class="lp-display lp-h2">Perguntas frequentes</h2>
         </header>
         <div class="lp-faq__list">
             {% if oferta_gratuita %}<details>
@@ -259,15 +259,15 @@
                 <p>Sim. Notícias, mídia, equipe e audiência pertencem só ao seu portal, separados dos demais portais da plataforma.</p>
             </details>
         </div>
-        <p class="pl-faq__more">Ainda com dúvida? <a href="{% url 'pagina_contato' %}">Fale com a equipe</a> ou escreva para <a href="mailto:Lup4357@gmail.com">Lup4357@gmail.com</a>.</p>
+        <p class="pl-faq__more">Precisa de mais informações? <a href="{% url 'pagina_contato' %}">Fale com a equipe</a> ou escreva para <a href="mailto:Lup4357@gmail.com">Lup4357@gmail.com</a>.</p>
     </div>
 </section>
 
 <!-- ===================================================== CTA final -->
 <section class="lp-final" aria-labelledby="pl-final-titulo">
     <div class="lp-wrap lp-final__inner">
-        <h2 id="pl-final-titulo" class="lp-display">Comece hoje, cresça no seu ritmo.</h2>
-        <p>Escolha o plano e publique a primeira notícia hoje. Mude de plano quando precisar.</p>
+        <h2 id="pl-final-titulo" class="lp-display">Estruture o seu veículo e evolua com segurança.</h2>
+        <p>Escolha o plano adequado à sua operação e mude quando a redação exigir.</p>
         <div class="lp-hero__cta lp-hero__cta--center">
             {% if oferta_gratuita %}<a class="lp-btn lp-btn--primary lp-btn--lg" data-pup-event="click_subscribe" href="{% url 'app_comecar' %}?plano={{ oferta_gratuita.codigo }}">Criar meu portal grátis</a>{% else %}<a class="lp-btn lp-btn--primary lp-btn--lg" href="#planos">Escolher meu plano</a>{% endif %}
             <a class="lp-btn lp-btn--light lp-btn--lg" href="#planos">Ver os planos</a>

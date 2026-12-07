@@ -84,7 +84,7 @@ class SairView(View):
     def _sair(self, request):
         if request.user.is_authenticated:
             logout(request)
-            messages.success(request, 'Você saiu da sua conta. Até logo!')
+            messages.success(request, 'Sessão encerrada com segurança.')
         return redirect('index')
 
 

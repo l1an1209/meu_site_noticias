@@ -15,7 +15,7 @@
     <header class="comecar__intro">
         {% if oferta_gratuita %}
         <h1 class="display-font">Crie seu portal de notícias gratuitamente</h1>
-        <p>Publique notícias, construa sua audiência e evolua seu portal quando quiser.</p>
+        <p>Publique, desenvolva sua audiência e amplie os recursos conforme a sua operação crescer.</p>
         <p class="comecar__apoio">Comece em poucos minutos. Sem cartão de crédito.</p>
         {% else %}
         <h1 class="display-font">Escolha o plano do seu portal</h1>
@@ -46,7 +46,7 @@
         {% csrf_token %}
         <input type="hidden" name="plano" value="{{ oferta_gratuita.codigo }}">
         <h2>Crie os dados do seu portal</h2>
-        <p class="comecar__lead">Preencha os dados abaixo para colocar seu portal no ar.</p>
+        <p class="comecar__lead">Informe os dados abaixo para publicar o seu portal.</p>
         {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
         {% if form.plano.errors %}<div class="comecar__erro">{{ form.plano.errors }}</div>{% endif %}
 
@@ -116,7 +116,7 @@
 {% endblock %}
 {% block sales_footer %}
 <footer class="sales-footer">
-    <p class="mb-0">PortalUP — plataforma online para criar e administrar o seu portal.</p>
+    <p class="mb-0">PortalUP — tecnologia para portais de notícias.</p>
     <p class="sales-footer__legal">
         <a href="mailto:Lup4357@gmail.com">Lup4357@gmail.com</a>
         <a href="{% url 'pagina_privacidade' %}">Privacidade</a>

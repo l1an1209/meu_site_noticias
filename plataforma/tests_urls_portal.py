@@ -76,7 +76,7 @@ class UrlsPortalClienteTests(MockResendMixin, TestCase):
         resultado = enviar_acesso(usuario, self.portal)
         self.assertTrue(resultado.ok)
         corpo = self.resend_payloads[-1]['text']
-        self.assertIn('Seu portal foi criado com sucesso.', corpo)
+        self.assertIn('O seu portal foi criado e está disponível.', corpo)
         self.assertIn('Acessar meu site', corpo)
         self.assertIn('https://cliente-demo.plataforma.com.br/', corpo)
         self.assertIn('Administrar meu portal', corpo)
@@ -150,6 +150,6 @@ class HostsPlataformaProducaoTests(TestCase):
         resp = self.client.get('/', HTTP_HOST='portalnoticias.com.br')
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'class="home-saas')
-        self.assertContains(resp, 'Escolha o plano da sua redação.')
+        self.assertContains(resp, 'Planos para cada estágio da sua redação.')
         self.assertNotContains(resp, 'Notícias Ji-Paraná')
 

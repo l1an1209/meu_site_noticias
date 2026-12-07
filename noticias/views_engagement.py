@@ -130,7 +130,7 @@ def adicionar_comentario(request, noticia_id):
 
     # Robô preencheu o campo invisível: finge sucesso e descarta.
     if form.cleaned_data.get('website'):
-        messages.success(request, 'Comentário publicado!')
+        messages.success(request, 'Comentário publicado.')
         return _voltar(noticia_id, '#comentarios')
     if not marca_tempo_ok(form.cleaned_data.get('tempo')):
         messages.error(request, 'Aguarde alguns segundos e envie o comentário novamente.')
@@ -155,7 +155,7 @@ def adicionar_comentario(request, noticia_id):
     if em_moderacao:
         messages.info(request, 'Recebemos seu comentário. Ele será publicado após a moderação.')
     else:
-        messages.success(request, 'Comentário publicado!')
+        messages.success(request, 'Comentário publicado.')
     response = _voltar(noticia_id, '#comentarios')
     if token:
         gravar_cookie(response, request, token)

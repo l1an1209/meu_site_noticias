@@ -69,9 +69,9 @@ class PainelUiTests(TestCase):
         cheio = self.client.get('/app/', **self._host(self.legado.slug))
         if Noticia.all_objects.filter(portal=self.legado).exists():
             self.assertContains(cheio, 'Seu portal está no ar')
-            self.assertNotContains(cheio, 'Comece por aqui')
+            self.assertNotContains(cheio, 'Primeiros passos')
         else:
-            self.assertContains(cheio, 'Comece por aqui')
+            self.assertContains(cheio, 'Primeiros passos')
         plano = Plano.objects.filter(codigo='gratuito').first() or self.legado.plano
         novo = Portal.objects.create(
             nome='Portal Guia',
@@ -85,7 +85,7 @@ class PainelUiTests(TestCase):
         Membership.objects.create(usuario=self.admin, portal=novo, papel=Membership.PAPEL_ADMIN)
         vazio = self.client.get('/app/', **self._host(novo.slug))
         self.assertEqual(vazio.status_code, 200)
-        self.assertContains(vazio, 'Comece por aqui')
+        self.assertContains(vazio, 'Primeiros passos')
         self.assertContains(vazio, 'Configurar portal')
         self.assertContains(vazio, reverse('app_noticia_nova'))
         self.assertIn(f'https://{novo.host_previsto}/', vazio.content.decode())
