@@ -375,6 +375,23 @@ body.ed .pl-plan__flag { box-shadow: 0 8px 20px -10px rgba(196, 32, 47, 0.8); }
 .ed-capa .ed-agora { border-top-color: var(--marca); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
 .ed-uf { background: var(--tinta); }
 
+/* Mapa do Brasil na capa: preenche a coluna do texto, ao lado do "Agora na rede" */
+.ed-mapa {
+    position: relative; margin: 2.25rem 0 0; overflow: hidden; border-radius: 22px; background: #030a1c;
+    border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 36px 70px -34px rgba(0, 0, 0, 0.75);
+}
+.ed-mapa img { display: block; width: 100%; height: auto; }
+.ed-mapa figcaption {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 2.5rem 1.35rem 1.1rem;
+    background: linear-gradient(180deg, transparent, rgba(3, 10, 28, 0.92));
+    font-size: 0.9rem; line-height: 1.45; color: rgba(255, 255, 255, 0.86);
+}
+.ed-mapa figcaption strong { display: block; font-family: var(--serifa); font-size: clamp(1.1rem, 2vw, 1.45rem); color: #fff; }
+@media (max-width: 600px) {
+    .ed-mapa { margin-top: 1.5rem; border-radius: 16px; }
+    .ed-mapa figcaption { position: static; padding: 0.85rem 1rem 1rem; background: none; }
+}
+
 /* ------------------------------------------------------------ Bordas arredondadas */
 :root { --r-sm: 10px; --r-md: 16px; --r-lg: 22px; }
 body.ed .up-btn { border-radius: 999px; }

@@ -69,6 +69,10 @@
                 <li>Marca personalizada</li>
                 <li>SEO pronto para o Google</li>
             </ul>
+            <figure class="ed-mapa">
+                <img src="{% static 'img/landing/mapa-brasil.webp' %}" width="1030" height="687" decoding="async" alt="Ilustração do Brasil iluminado, com linhas de conexão partindo do país para o mundo.">
+                <figcaption><strong>Do seu município para o Brasil.</strong>{% if numeros.estados %} Rede PortalUP com portais em {{ numeros.estados }} estados.{% endif %}</figcaption>
+            </figure>
         </div>
 
         {% if manchetes_rede %}
