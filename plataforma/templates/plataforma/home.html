@@ -50,60 +50,53 @@
 
 {# ===================================================== Primeira página #}
 <section class="ed-capa" aria-labelledby="ed-capa-titulo">
-    <div class="up-wrap ed-capa__grade">
-        <div class="ed-capa__texto">
-            <p class="ed-kicker">Plataforma de portais de notícias</p>
-            <h1 id="ed-capa-titulo" class="ed-capa__titulo">Tecnologia e estrutura para o seu jornalismo <em>crescer</em>.</h1>
-            <p class="ed-capa__linha-fina">Crie o seu portal de notícias com design de jornal, identidade visual própria, painel editorial e SEO técnico prontos. Uma plataforma completa para transformar informação em presença digital.</p>
-            <div class="ed-capa__acoes">
-                <a class="up-btn up-btn--primary up-btn--lg" href="#planos" data-pup-event="click_subscribe">Conheça os planos <i data-lucide="arrow-right"></i></a>
+    <div class="up-wrap">
+        <div class="ed-capa__grade">
+            <div class="ed-capa__texto">
+                <p class="ed-kicker">Plataforma de portais de notícias</p>
+                <h1 id="ed-capa-titulo" class="ed-capa__titulo">Seu portal de notícias com padrão de <em>grande jornal</em>.</h1>
+                <p class="ed-capa__linha-fina">Sua marca, painel de publicação e SEO técnico prontos para usar. Você cuida da notícia; a PortalUP cuida da tecnologia.</p>
+                <div class="ed-capa__acoes">
+                    <a class="up-btn up-btn--primary up-btn--lg" href="#planos" data-pup-event="click_subscribe">Conheça os planos <i data-lucide="arrow-right"></i></a>
+                    {% if manchetes_rede %}
+                    <a class="up-btn up-btn--lg ed-capa__vidro" href="{{ manchetes_rede.0.portal_url }}" target="_blank" rel="noopener">Ver um portal no ar <i data-lucide="arrow-up-right"></i></a>
+                    {% else %}
+                    <a class="up-btn up-btn--lg ed-capa__vidro" href="#produto">Ver o produto <i data-lucide="arrow-down"></i></a>
+                    {% endif %}
+                </div>
+                <ul class="ed-capa__fatos">
+                    {% with p=vitrine.itens.0 %}{% if p %}<li><i data-lucide="check"></i> A partir de <strong>R$ {{ p.reais }},{{ p.centavos }}/mês</strong></li>{% endif %}{% endwith %}
+                    <li><i data-lucide="check"></i> Sem fidelidade</li>
+                    <li><i data-lucide="check"></i> Marca personalizada</li>
+                    <li><i data-lucide="check"></i> SEO pronto para o Google</li>
+                </ul>
+            </div>
+
+            <div class="ed-palco">
+                <figure class="ed-mapa">
+                    <img src="{% static 'img/landing/mapa-brasil.webp' %}" width="1030" height="687" fetchpriority="high" alt="Ilustração do Brasil iluminado, com linhas de conexão partindo do país para o mundo.">
+                    <figcaption><strong>Do seu município para o Brasil</strong></figcaption>
+                </figure>
                 {% if manchetes_rede %}
-                <a class="ed-link-seta" href="{{ manchetes_rede.0.portal_url }}" target="_blank" rel="noopener">Abrir um portal que está no ar <i data-lucide="arrow-up-right"></i></a>
-                {% else %}
-                <a class="ed-link-seta" href="#produto">Ver o produto <i data-lucide="arrow-down"></i></a>
+                <div class="ed-aovivo">
+                    <p class="ed-aovivo__selo"><span class="ed-ao-vivo" aria-hidden="true"></span> Agora na rede</p>
+                    <ul class="ed-aovivo__giro ed-aovivo__giro--{{ manchetes_rede|slice:':4'|length }}">
+                        {% for m in manchetes_rede|slice:":4" %}
+                        <li><a href="{{ m.url }}" target="_blank" rel="noopener"><span>{{ m.portal }} · {{ m.publicada|ha_quanto }}</span><strong>{{ m.titulo }}</strong></a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
                 {% endif %}
             </div>
-            <ul class="ed-capa__fatos">
-                {% with p=vitrine.itens.0 %}{% if p %}<li>A partir de <strong>R$ {{ p.reais }},{{ p.centavos }}/mês</strong></li>{% endif %}{% endwith %}
-                <li>Sem fidelidade</li>
-                <li>Marca personalizada</li>
-                <li>SEO pronto para o Google</li>
-            </ul>
-            <figure class="ed-mapa">
-                <img src="{% static 'img/landing/mapa-brasil.webp' %}" width="1030" height="687" decoding="async" alt="Ilustração do Brasil iluminado, com linhas de conexão partindo do país para o mundo.">
-                <figcaption><strong>Do seu município para o Brasil.</strong>{% if numeros.estados %} Rede PortalUP com portais em {{ numeros.estados }} estados.{% endif %}</figcaption>
-            </figure>
         </div>
 
-        {% if manchetes_rede %}
-        <aside class="ed-agora" aria-labelledby="ed-agora-titulo">
-            <header class="ed-agora__head">
-                <h2 id="ed-agora-titulo" class="ed-agora__titulo"><span class="ed-ao-vivo" aria-hidden="true"></span> Agora na rede</h2>
-                <p class="ed-agora__sub">Notícias reais, publicadas nos portais da PortalUP.</p>
-            </header>
-            <ol class="ed-agora__lista">
-                {% for m in manchetes_rede|slice:":4" %}
-                <li{% if forloop.first %} class="ed-agora__destaque"{% endif %}>
-                    <a href="{{ m.url }}" target="_blank" rel="noopener">
-                        {% if forloop.first and m.imagem %}
-                        <span class="ed-agora__foto"><img src="{{ m.imagem }}" alt="" loading="eager" decoding="async"><span class="ed-uf ed-uf--foto">{{ m.uf|default:"BR" }}</span></span>
-                        {% elif m.imagem %}
-                        <span class="ed-agora__mini"><img src="{{ m.imagem }}" alt="" loading="lazy" decoding="async"></span>
-                        {% else %}
-                        <span class="ed-uf" title="{{ m.portal }}">{{ m.uf|default:"BR" }}</span>
-                        {% endif %}
-                        <span class="ed-agora__corpo">
-                            <span class="ed-agora__meta">{% if m.categoria %}{{ m.categoria }} · {% endif %}{{ m.portal }}</span>
-                            <span class="ed-agora__manchete">{{ m.titulo }}</span>
-                            {% if forloop.first and m.resumo %}<span class="ed-agora__resumo">{{ m.resumo }}</span>{% endif %}
-                            <span class="ed-agora__quando">{{ m.publicada|ha_quanto }}</span>
-                        </span>
-                    </a>
-                </li>
-                {% endfor %}
-            </ol>
-            <a class="ed-agora__rodape" href="#rede">Como a rede é feita <i data-lucide="arrow-down"></i></a>
-        </aside>
+        {% if numeros.portais_no_ar %}
+        <dl class="ed-placar" aria-label="A plataforma hoje, contada direto do sistema">
+            <div><dt>Portais no ar</dt><dd>{{ numeros.portais_no_ar }}</dd></div>
+            {% if numeros.estados %}<div><dt>Estados com portal</dt><dd>{{ numeros.estados }}</dd></div>{% endif %}
+            {% if numeros.noticias_publicadas %}<div><dt>Notícias publicadas</dt><dd>{{ numeros.noticias_publicadas }}</dd></div>{% endif %}
+            <div><dt>Acabamentos de layout</dt><dd>{{ temas|length }}</dd></div>
+        </dl>
         {% endif %}
     </div>
 </section>
@@ -123,20 +116,6 @@
         <p class="ed-legenda">Telas reais: o Portal Bahia, da rede estadual da PortalUP, no computador e no celular.</p>
     </div>
 </section>
-
-{% if numeros.portais_no_ar %}
-<section class="ed-numeros" aria-label="A plataforma hoje">
-    <div class="up-wrap">
-        <dl class="ed-numeros__lista">
-            <div><dt>Portais no ar</dt><dd>{{ numeros.portais_no_ar }}</dd></div>
-            {% if numeros.estados %}<div><dt>Estados com portal</dt><dd>{{ numeros.estados }}</dd></div>{% endif %}
-            {% if numeros.noticias_publicadas %}<div><dt>Notícias publicadas</dt><dd>{{ numeros.noticias_publicadas }}</dd></div>{% endif %}
-            <div><dt>Acabamentos de layout</dt><dd>{{ temas|length }}</dd></div>
-        </dl>
-        <p class="ed-numeros__nota">Números atuais, contados direto da plataforma.</p>
-    </div>
-</section>
-{% endif %}
 
 {# ===================================================== A rede #}
 <section class="ed-secao" id="rede" aria-labelledby="ed-rede-titulo">
