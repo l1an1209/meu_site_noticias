@@ -1,0 +1,42 @@
+<section class="guia-topo" aria-label="Passo a passo do primeiro acesso">
+    {% if primeiro_etapa == 'identidade' %}
+    <p class="guia-topo__num">Passo 1 de 5</p>
+    <h2>Apresente o seu portal</h2>
+    <ol>
+        <li>Confira o nome, a cidade e a UF.</li>
+        <li>Escreva uma frase curta sobre o portal. Logotipo e cores podem ficar para depois.</li>
+        <li>Role até o fim da página e clique em <strong>Continuar</strong>.</li>
+    </ol>
+    {% elif primeiro_etapa == 'categorias' %}
+    <p class="guia-topo__num">Passo 2 de 5</p>
+    <h2>Escolha os assuntos do portal</h2>
+    <ol>
+        <li>Categorias são as editorias do menu, como Política ou Esportes.</li>
+        <li>Toque nas sugestões que deseja usar. Se preferir, mantenha apenas a que já está na lista.</li>
+        <li>Clique no botão para continuar. Novas categorias podem ser criadas depois.</li>
+    </ol>
+    {% elif primeiro_etapa == 'noticia' %}
+    <p class="guia-topo__num">Passo 3 de 5</p>
+    <h2>Publique a sua primeira notícia</h2>
+    <ol>
+        <li>Escreva o <strong>título</strong> e o <strong>texto</strong>.</li>
+        <li>Em “Imagem principal”, escolha uma foto sua ou com autorização de uso.</li>
+        <li>Selecione a categoria e clique em <strong>Publicar</strong>.</li>
+    </ol>
+    {% elif primeiro_etapa == 'ver' %}
+    <p class="guia-topo__num">Passo 4 de 5</p>
+    <h2>Confira a notícia no ar</h2>
+    <ol>
+        <li>Clique em <strong>Ver notícia</strong>. Ela abre em outra aba.</li>
+        <li>Volte a esta tela e clique em <strong>Já conferi o portal</strong>.</li>
+    </ol>
+    {% elif primeiro_etapa == 'compartilhar' %}
+    <p class="guia-topo__num">Passo 5 de 5</p>
+    <h2>Leve a notícia aos leitores</h2>
+    <ol>
+        <li>Clique em <strong>Compartilhar no WhatsApp</strong> ou em <strong>Copiar link</strong>.</li>
+        <li>Depois disso, o painel completo é liberado.</li>
+    </ol>
+    {% endif %}
+    <a class="guia-topo__ajuda" href="{% url 'app_ajuda' %}">Preciso de ajuda</a>
+</section>

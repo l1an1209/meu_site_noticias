@@ -3,9 +3,6 @@
 {% block heading %}{{ page_title|default:'Notícia' }}{% endblock %}
 {% block subheading %}Publicação neste portal{% endblock %}
 {% block content %}
-{% if primeiro_etapa == 'noticia' %}
-<p class="passo-nota">Agora publique sua primeira notícia. Ao salvar, ela entra no ar.</p>
-{% endif %}
 {% if form.instance.origem_central_id %}
 <p class="passo-nota">Esta notícia veio da rede. Se você alterar o texto, as atualizações centrais deixam de substituir esta cópia.</p>
 {% endif %}

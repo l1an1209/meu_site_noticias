@@ -31,6 +31,9 @@ LIBERADAS = {
     'app_noticia_nova',
     'app_noticia_editar',
     'app_ativar',
+    'app_ajuda',
+    'app_ajuda_conversa',
+    'app_ajuda_poll',
 }
 
 

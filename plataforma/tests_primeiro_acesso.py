@@ -136,3 +136,8 @@ class PrimeiroAcessoTests(TestCase):
         de_novo = self.client.get('/app/', **self._host())
         self.assertEqual(de_novo.status_code, 200)
         self.assertNotContains(de_novo, 'Agora compartilhe')
+
+    def test_guia_mostra_o_passo_atual_e_ajuda_fica_acessivel(self):
+        pagina = self.client.get(reverse('app_aparencia'), **self._host())
+        self.assertContains(pagina, 'Passo 1 de 5')
+        self.assertEqual(self.client.get(reverse('app_ajuda'), **self._host()).status_code, 200)
